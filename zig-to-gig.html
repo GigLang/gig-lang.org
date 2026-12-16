@@ -125,7 +125,7 @@
                 <td data-label="How to Write It in Gig">Immutable <code>const</code> steps, <code>if</code>/<code>switch</code>/block expressions, destructuring (<a href="#mutability">&sect;1</a>)</td>
               </tr>
               <tr>
-                <td data-label="Standard Zig Pattern"><code>fn bump(s: *State) void { s.n += 1; }</code></td>
+                <td data-label="Standard Zig Pattern"><code class="code-wrap">fn bump(s: *State) void { s.n += 1; }</code></td>
                 <td data-label="Why It Fails in Gig">No mutable pointers (<code>*T</code>) or field assignment</td>
                 <td data-label="How to Write It in Gig">Consume-and-return on <code>unique State</code> with <code>move</code> and <code>with(move s, .{ ... })</code> (<a href="#mutability">&sect;1</a>)</td>
               </tr>
@@ -140,22 +140,22 @@
                 <td data-label="How to Write It in Gig"><code>const f = freeze(move x);</code> producing deeply immutable <code>frozen T</code> (<a href="#mutability">&sect;1</a>)</td>
               </tr>
               <tr>
-                <td data-label="Standard Zig Pattern"><code>while (i &lt; n) : (i += 1) { acc += xs[i]; }</code></td>
+                <td data-label="Standard Zig Pattern"><code class="code-wrap">while (i &lt; n) : (i += 1) { acc += xs[i]; }</code></td>
                 <td data-label="Why It Fails in Gig">No <code>var</code> and no <code>while (...) : (step)</code> clause</td>
                 <td data-label="How to Write It in Gig">Self-recursive <code>tail return</code> helper (guaranteed <em>O</em>(1) stack loop) (<a href="#loops">&sect;2</a>)</td>
               </tr>
               <tr>
-                <td data-label="Standard Zig Pattern"><code>var found: ?usize = null; for (xs) ...</code></td>
+                <td data-label="Standard Zig Pattern"><code class="code-wrap">var found: ?usize = null; for (xs) ...</code></td>
                 <td data-label="Why It Fails in Gig">Cannot mutate <code>found</code> from inside <code>for</code></td>
                 <td data-label="How to Write It in Gig">Direct <code>return</code> or <code>break :blk val</code> from a labeled block (<a href="#loops">&sect;2</a>)</td>
               </tr>
               <tr>
-                <td data-label="Standard Zig Pattern"><code>while (it.next()) |part| { ... }</code></td>
+                <td data-label="Standard Zig Pattern"><code class="code-wrap">while (it.next()) |part| { ... }</code></td>
                 <td data-label="Why It Fails in Gig"><code>it.next()</code> cannot mutate <code>&amp;it</code> in place</td>
-                <td data-label="How to Write It in Gig">Value-returning <code>const it1, const item = it0.next();</code> + <code>tail return</code> (<a href="#loops">&sect;2</a>)</td>
+                <td data-label="How to Write It in Gig">Value-returning <code class="code-wrap">const it1, const item = it0.next();</code> + <code>tail return</code> (<a href="#loops">&sect;2</a>)</td>
               </tr>
               <tr>
-                <td data-label="Standard Zig Pattern"><code>comptime var tbl: [N]u32 = undefined;</code></td>
+                <td data-label="Standard Zig Pattern"><code class="code-wrap">comptime var tbl: [N]u32 = undefined;</code></td>
                 <td data-label="Why It Fails in Gig">No <code>comptime var</code>, <code>undefined</code>, or comptime raw writes</td>
                 <td data-label="How to Write It in Gig"><code>inline for</code> for unrolling; <code>comptime</code> recursion with <code>++</code> for tables (<a href="#loops">&sect;2</a>)</td>
               </tr>
@@ -172,7 +172,7 @@
               <tr>
                 <td data-label="Standard Zig Pattern">Returning one of several input slices</td>
                 <td data-label="Why It Fails in Gig">Shortest input lifetime is assumed by default</td>
-                <td data-label="How to Write It in Gig"><code>fn pick(a: []u8, b: []u8) region(a) []u8</code> or <code>region(self.*)</code> (<a href="#pointers">&sect;3</a>)</td>
+                <td data-label="How to Write It in Gig"><code class="code-wrap">fn pick(a: []u8, b: []u8) region(a) []u8</code> or <code>region(self.*)</code> (<a href="#pointers">&sect;3</a>)</td>
               </tr>
               <tr>
                 <td data-label="Standard Zig Pattern"><code>gpa.alloc(T, n)</code> + <code>defer gpa.free(s)</code></td>
@@ -182,7 +182,7 @@
               <tr>
                 <td data-label="Standard Zig Pattern"><code>try list.append(x);</code> / <code>map.getPtr(k)</code></td>
                 <td data-label="Why It Fails in Gig">Containers cannot mutate through <code>*Self</code> or hand out <code>*V</code></td>
-                <td data-label="How to Write It in Gig"><code>const l1 = try l0.append(x);</code>, <code>const l2, const v = l1.pop();</code> (<a href="#allocation">&sect;4</a>)</td>
+                <td data-label="How to Write It in Gig"><code class="code-wrap">const l1 = try l0.append(x);</code>, <code class="code-wrap">const l2, const v = l1.pop();</code> (<a href="#allocation">&sect;4</a>)</td>
               </tr>
               <tr>
                 <td data-label="Standard Zig Pattern">Manual <code>defer x.deinit();</code> / <code>file.close()</code></td>
@@ -192,15 +192,15 @@
               <tr>
                 <td data-label="Standard Zig Pattern"><code>std.Thread.spawn</code> / legacy <code>async</code></td>
                 <td data-label="Why It Fails in Gig">Unstructured threads can outlive stack borrows</td>
-                <td data-label="How to Write It in Gig"><code>scope { const t = spawn f(x); join t; }</code> (<code>scope(io)</code> for OS threads) (<a href="#concurrency">&sect;5</a>)</td>
+                <td data-label="How to Write It in Gig"><code class="code-wrap">scope { const t = spawn f(x); join t; }</code> (<code>scope(io)</code> for OS threads) (<a href="#concurrency">&sect;5</a>)</td>
               </tr>
               <tr>
-                <td data-label="Standard Zig Pattern"><code>mutex.lock(); defer mutex.unlock(); x += 1;</code></td>
+                <td data-label="Standard Zig Pattern"><code class="code-wrap">mutex.lock(); defer mutex.unlock(); x += 1;</code></td>
                 <td data-label="Why It Fails in Gig">Lock is decoupled from the data it protects</td>
-                <td data-label="How to Write It in Gig"><code>const tok, const v0 = mtx.acquire(); mtx.release(move tok, move v1);</code> (<a href="#concurrency">&sect;5</a>)</td>
+                <td data-label="How to Write It in Gig"><code class="code-wrap">const tok, const v0 = mtx.acquire(); mtx.release(move tok, move v1);</code> (<a href="#concurrency">&sect;5</a>)</td>
               </tr>
               <tr>
-                <td data-label="Standard Zig Pattern"><code>var buf: [64]u8 = undefined; bufPrint(&amp;buf, ...)</code></td>
+                <td data-label="Standard Zig Pattern"><code class="code-wrap">var buf: [64]u8 = undefined; bufPrint(&amp;buf, ...)</code></td>
                 <td data-label="Why It Fails in Gig">No <code>undefined</code> buffers or mutable output slices</td>
                 <td data-label="How to Write It in Gig"><code>fmt.bufPrint(64, ...)</code> &rarr; <code>.{ [64]u8, usize }</code>; immutable <code>Io.Writer</code> (<a href="#io-main">&sect;6</a>)</td>
               </tr>
@@ -250,7 +250,7 @@ const clamped, const capped = blk: {
 
         <h3>1.2 Mutating Structs and Methods (<code>unique</code>, <code>move</code>, and <code>with</code>)</h3>
         <p>
-          Stateful types use exclusive ownership (<code>unique T</code>). Passing or returning a <code>unique T</code> consumes the old binding; <code>with(move s, .{ .field = val })</code> produces an updated <code>unique S</code>. Read-only methods take <code>self: &amp;Self</code>. Always evaluate expressions reading from <code>self</code> <em>before</em> <code>with(move self, ...)</code>.
+          Stateful types use exclusive ownership (<code>unique T</code>). Passing or returning a <code>unique T</code> consumes the old binding; <code class="code-wrap">with(move s, .{ .field = val })</code> produces an updated <code>unique S</code>. Read-only methods take <code>self: &amp;Self</code>. Always evaluate expressions reading from <code>self</code> <em>before</em> <code>with(move self, ...)</code>.
         </p>
 
         <div class="code-compare">
@@ -296,7 +296,7 @@ const seen = conn1.sentSoFar(); // auto-borrows &amp;conn1</code></pre>
 
         <h3>1.3 Updating Arrays and Filling Output Buffers</h3>
         <p>
-          Safe arrays (<code>[N]T</code>) and slices (<code>[]T</code>) cannot be written by index. Use <code>std.mem.arrayWith</code> / <code>arrayGenerate</code> for small fixed arrays, <code>unique OwnedSlice(T).set(i, v)</code> for O(1) in-place updates on heap buffers, or return arrays/slices by value instead of out-parameters.
+          Safe arrays (<code>[N]T</code>) and slices (<code>[]T</code>) cannot be written by index. Use <code>std.mem.arrayWith</code> / <code>arrayGenerate</code> for small fixed arrays, <code class="code-wrap">unique OwnedSlice(T).set(i, v)</code> for O(1) in-place updates on heap buffers, or return arrays/slices by value instead of out-parameters.
         </p>
         <pre><code>const std = @import("std");
 
@@ -542,7 +542,7 @@ alloc.free(u32, move s2);</code></pre>
 
         <h3>4.2 Standard Containers &amp; Automatic <code>deinit</code> vs. Linear <code>must_consume</code></h3>
         <p>
-          Managed containers (<code>ArrayList</code>, <code>HashMap</code>, <code>PriorityQueue</code>, <code>Deque</code>) are <code>unique</code> handles storing their allocator. Mutating methods consume <code>unique Self</code> and return the next handle (or <code>.{ next, popped }</code>); slot-pointer APIs like <code>getPtr</code> do not exist. Memory containers clean up automatically via <code>deinit</code>, while OS resources like <code>std.fs.File</code> declare <code>pub const must_consume = true;</code> so forgetting <code>defer file.close();</code> is a compile error.
+          Managed containers (<code>ArrayList</code>, <code>HashMap</code>, <code>PriorityQueue</code>, <code>Deque</code>) are <code>unique</code> handles storing their allocator. Mutating methods consume <code>unique Self</code> and return the next handle (or <code>.{ next, popped }</code>); slot-pointer APIs like <code>getPtr</code> do not exist. Memory containers clean up automatically via <code>deinit</code>, while OS resources like <code>std.fs.File</code> declare <code class="code-wrap">pub const must_consume = true;</code> so forgetting <code>defer file.close();</code> is a compile error.
         </p>
         <pre><code>const l0 = std.ArrayList(u64).init(alloc);
 const l1 = try l0.append(10);
@@ -572,7 +572,7 @@ try file.writeAll("hello\n");</code></pre>
 
         <h3>5.2 Type-Safe Synchronization with <code>std.sync.Mutex(T)</code></h3>
         <p>
-          Instead of a detached lock, <code>std.sync.Mutex(T)</code> owns <code>unique T</code> and declares <code>pub const is_sync = true;</code>. <code>acquire()</code> returns an affine <code>LockToken(T)</code> paired with the owned value; <code>release(move tok, move updated)</code> consumes both back to unlock—making unlocked access or forgotten unlocks compile errors.
+          Instead of a detached lock, <code>std.sync.Mutex(T)</code> owns <code>unique T</code> and declares <code>pub const is_sync = true;</code>. <code>acquire()</code> returns an affine <code>LockToken(T)</code> paired with the owned value; <code class="code-wrap">release(move tok, move updated)</code> consumes both back to unlock—making unlocked access or forgotten unlocks compile errors.
         </p>
         <pre><code>const Counter = struct { value: u64 };
 
@@ -587,7 +587,7 @@ fn add(mtx: &amp;std.sync.Mutex(Counter), delta: u64) void {
       <section id="io-main">
         <h2>6. Formatting, Streams, PRNGs, Hashers, and <code>main</code></h2>
         <p>
-          <code>std.fmt.bufPrint(N, ...)</code> returns <code>.{ [N]u8, usize }</code> by value without needing <code>undefined</code> buffers; <code>std.Io.Writer</code> and <code>std.Io.Reader</code> are immutable copyable handles (<code>w: &amp;std.Io.Writer</code>); PRNGs return <code>.{ next_rng, val }</code>; hashers consume-and-return on <code>.update()</code> while borrowing <code>&amp;Self</code> on <code>.final()</code>; and executables can receive explicit process capabilities via <code>pub fn main(init: std.process.Init) !void</code>.
+          <code>std.fmt.bufPrint(N, ...)</code> returns <code>.{ [N]u8, usize }</code> by value without needing <code>undefined</code> buffers; <code>std.Io.Writer</code> and <code>std.Io.Reader</code> are immutable copyable handles (<code>w: &amp;std.Io.Writer</code>); PRNGs return <code>.{ next_rng, val }</code>; hashers consume-and-return on <code>.update()</code> while borrowing <code>&amp;Self</code> on <code>.final()</code>; and executables can receive explicit process capabilities via <code class="code-wrap">pub fn main(init: std.process.Init) !void</code>.
         </p>
         <pre><code>const raw_buf, const len = try std.fmt.bufPrint(64, "item={d}", .{42});
 const msg: []u8 = raw_buf[0..len];
@@ -646,7 +646,7 @@ pub fn cStringLen(s: [:0]u8) usize {
                 <td data-label="Gig Replacement"><code>foo() catch fallback</code> (wildcard error capture <code>|_|</code> is rejected; named <code>|err|</code> works)</td>
               </tr>
               <tr>
-                <td data-label="Zig Construct"><code>errdefer |err| cleanup(err);</code></td>
+                <td data-label="Zig Construct"><code class="code-wrap">errdefer |err| cleanup(err);</code></td>
                 <td data-label="Gig Replacement"><code>errdefer cleanup();</code> (<code>errdefer</code> takes no error capture in Gig)</td>
               </tr>
               <tr>
@@ -654,8 +654,8 @@ pub fn cStringLen(s: [:0]u8) usize {
                 <td data-label="Gig Replacement"><code>@as([64]u8, @splat(0))</code> or <code>++</code> concatenation (<code>**</code> is removed)</td>
               </tr>
               <tr>
-                <td data-label="Zig Construct"><code>fn helper(x: unique anytype)</code></td>
-                <td data-label="Gig Replacement"><code>fn helper(x: anytype) @TypeOf(x)</code> (<code>anytype</code> must be bare; uniqueness is preserved)</td>
+                <td data-label="Zig Construct"><code class="code-wrap">fn helper(x: unique anytype)</code></td>
+                <td data-label="Gig Replacement"><code class="code-wrap">fn helper(x: anytype) @TypeOf(x)</code> (<code>anytype</code> must be bare; uniqueness is preserved)</td>
               </tr>
               <tr>
                 <td data-label="Zig Construct">Shadowing an outer container declaration</td>

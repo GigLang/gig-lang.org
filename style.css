@@ -145,8 +145,14 @@ code {
   color: #0e331c;
   padding: 0.08em 0.32em;
   border-radius: 2px;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+code.code-wrap {
+  white-space: normal;
   overflow-wrap: break-word;
-  word-break: break-word;
 }
 
 pre {
@@ -169,6 +175,7 @@ pre code {
   padding: 0;
   border-radius: 0;
   font-size: inherit;
+  white-space: pre;
   overflow-wrap: normal;
   word-break: normal;
 }
@@ -1191,6 +1198,7 @@ th.num {
   display: block;
   font-size: 0.9rem;
   padding: 0.32rem 0.55rem;
+  white-space: normal;
   overflow-wrap: anywhere;
   word-break: break-all;
 }

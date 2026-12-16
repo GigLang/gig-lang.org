@@ -218,7 +218,7 @@
             <strong>Syntax:</strong> Prefix type qualifier <code>unique &lt;TypeExpr&gt;</code> (e.g. <code>unique Connection</code>, <code>!unique Packet</code>, <code>?unique Box(u32)</code>).
           </p>
           <p>
-            <strong>Semantics:</strong> Marks sole affine ownership. Any aggregate containing a <code>unique</code> field becomes affine and cannot be implicitly copied. A <code>unique T</code> supports read-only shared borrows (<code>&amp;T</code>), ownership transfer (<code>move</code>), functional update (<code>with</code>), or sealing (<code>freeze</code>). If <code>T</code> defines <code>pub fn deinit(self: unique T) void</code>, the compiler inserts automatic scope-exit drops in reverse declaration order on every exit path. If <code>T</code> declares <code>pub const must_consume = true;</code>, dropping an unmoved value is a compile error.
+            <strong>Semantics:</strong> Marks sole affine ownership. Any aggregate containing a <code>unique</code> field becomes affine and cannot be implicitly copied. A <code>unique T</code> supports read-only shared borrows (<code>&amp;T</code>), ownership transfer (<code>move</code>), functional update (<code>with</code>), or sealing (<code>freeze</code>). If <code>T</code> defines <code class="code-wrap">pub fn deinit(self: unique T) void</code>, the compiler inserts automatic scope-exit drops in reverse declaration order on every exit path. If <code>T</code> declares <code class="code-wrap">pub const must_consume = true;</code>, dropping an unmoved value is a compile error.
           </p>
           <p>
             <strong>C11 lowering:</strong> Completely type-erased—<code>unique T</code> has the identical C layout and ABI as <code>T</code>, and live <code>gig_drop</code> sites expand directly into <code>T_deinit(a0)</code> calls.
@@ -259,7 +259,7 @@
         <article class="kw-entry" id="kw-with">
           <h3>1.3 <code>with</code></h3>
           <p>
-            <strong>Syntax:</strong> Primary expression <code>with(&lt;TargetExpr&gt;, &lt;UpdatesExpr&gt;)</code> where <code>&lt;TargetExpr&gt;</code> has type <code>unique S</code> (a non-tuple struct) and <code>&lt;UpdatesExpr&gt;</code> is an anonymous struct literal <code>.{ .field = val, ... }</code>.
+            <strong>Syntax:</strong> Primary expression <code class="code-wrap">with(&lt;TargetExpr&gt;, &lt;UpdatesExpr&gt;)</code> where <code>&lt;TargetExpr&gt;</code> has type <code>unique S</code> (a non-tuple struct) and <code>&lt;UpdatesExpr&gt;</code> is an anonymous struct literal <code>.{ .field = val, ... }</code>.
           </p>
           <p>
             <strong>Semantics &amp; C11 lowering:</strong> Consumes the target struct and produces an updated <code>unique S</code> with unmentioned fields preserved from the source. Compute any reads from the target struct before <code>move</code>. In the current compiler pass, <code>with</code> lowers to a local C struct initialized field-by-field (guaranteed in-place reuse / FBIP is planned).
@@ -273,7 +273,7 @@
         <article class="kw-entry" id="kw-freeze">
           <h3>2.1 <code>freeze</code></h3>
           <p>
-            <strong>Syntax:</strong> Parenthesized prefix expression <code>freeze(&lt;Expr&gt;)</code> (parentheses mandatory), e.g. <code>const req = freeze(move raw_req);</code>.
+            <strong>Syntax:</strong> Parenthesized prefix expression <code>freeze(&lt;Expr&gt;)</code> (parentheses mandatory), e.g. <code class="code-wrap">const req = freeze(move raw_req);</code>.
           </p>
           <p>
             <strong>Semantics &amp; C11 lowering:</strong> Requires a fully initialized <code>unique T</code> with <strong>zero active overlapping borrows</strong>. Consumes the owned value and returns <code>frozen T</code>. Lowers to zero C instructions on value/struct types and a <code>T const *</code> cast on pointer-backed types.
@@ -333,10 +333,10 @@ fn literalOnly(a: []u8) region() []u8 { ... }</code></pre>
         <article class="kw-entry" id="kw-spawn">
           <h3>4.2 <code>spawn</code></h3>
           <p>
-            <strong>Syntax:</strong> Prefix operator <code>spawn &lt;CalleeExpr&gt;(&lt;Args...&gt;)</code> inside a lexically enclosing <code>scope</code>.
+            <strong>Syntax:</strong> Prefix operator <code class="code-wrap">spawn &lt;CalleeExpr&gt;(&lt;Args...&gt;)</code> inside a lexically enclosing <code>scope</code>.
           </p>
           <p>
-            <strong>Semantics &amp; C11 lowering:</strong> Callee must be <code>comptime</code>-known (spawning an <code>unsafe fn</code> requires <code>unsafe</code>). Arguments must be plain copyable values, moved <code>unique</code> values, <code>frozen</code> values, or safe borrows (<code>is_sync = true</code> / plain immutable) that strictly outlive the enclosing <code>scope</code>. Returns an affine <code>std.lang.TaskWith(R, must_join)</code> handle. Lowers to packing runtime arguments into a tuple and calling a monomorphized <code>std_lang_Scope_spawnTask</code>.
+            <strong>Semantics &amp; C11 lowering:</strong> Callee must be <code>comptime</code>-known (spawning an <code>unsafe fn</code> requires <code>unsafe</code>). Arguments must be plain copyable values, moved <code>unique</code> values, <code>frozen</code> values, or safe borrows (<code>is_sync = true</code> / plain immutable) that strictly outlive the enclosing <code>scope</code>. Returns an affine <code class="code-wrap">std.lang.TaskWith(R, must_join)</code> handle. Lowers to packing runtime arguments into a tuple and calling a monomorphized <code>std_lang_Scope_spawnTask</code>.
           </p>
         </article>
 
@@ -357,7 +357,7 @@ fn literalOnly(a: []u8) region() []u8 { ... }</code></pre>
         <article class="kw-entry" id="kw-tail">
           <h3>5.1 <code>tail</code></h3>
           <p>
-            <strong>Syntax:</strong> Must be followed immediately by <code>return</code> and a direct call: <code>tail return &lt;CalleeExpr&gt;(&lt;Args...&gt;)</code>.
+            <strong>Syntax:</strong> Must be followed immediately by <code>return</code> and a direct call: <code class="code-wrap">tail return &lt;CalleeExpr&gt;(&lt;Args...&gt;)</code>.
           </p>
           <p>
             <strong>Semantics:</strong> Gig’s primary mechanism for stateful loops without <code>var</code>. Rejected inside active <code>scope</code>, <code>region</code>, or <code>defer</code>/<code>errdefer</code> blocks, when unmoved local destructors or <code>must_consume</code> values remain, or when any argument borrows local stack memory of the retiring frame.
@@ -383,7 +383,7 @@ zig_loop_0:
             </div>
           </div>
           <p>
-            Cross-function tail calls (<code>tail return otherFn(...)</code>) lower in C11 to <code>zig_always_tail return otherFn(...)</code> backed by <code>__attribute__((musttail))</code> (supported on C and LLVM backends; rejected on native backends).
+            Cross-function tail calls (<code>tail return otherFn(...)</code>) lower in C11 to <code class="code-wrap">zig_always_tail return otherFn(...)</code> backed by <code>__attribute__((musttail))</code> (supported on C and LLVM backends; rejected on native backends).
           </p>
         </article>
       </section>
@@ -394,7 +394,7 @@ zig_loop_0:
         <article class="kw-entry" id="kw-unsafe">
           <h3>6.1 <code>unsafe</code></h3>
           <p>
-            <strong>Syntax:</strong> Block expression (<code>unsafe { ... }</code> / <code>unsafe blk: { break :blk x; }</code>), function declaration modifier (<code>pub unsafe fn f(...)</code>, <code>unsafe extern "c" fn puts(...)</code>), and function pointer type (<code>&amp;unsafe fn (...) void</code>).
+            <strong>Syntax:</strong> Block expression (<code>unsafe { ... }</code> / <code class="code-wrap">unsafe blk: { break :blk x; }</code>), function declaration modifier (<code>pub unsafe fn f(...)</code>, <code class="code-wrap">unsafe extern "c" fn puts(...)</code>), and function pointer type (<code>&amp;unsafe fn (...) void</code>).
           </p>
           <p>
             <strong>Semantics &amp; C11 lowering:</strong> Sets <code>Block.unsafe_ctx = true</code> in Sema (nested safe functions reset it to <code>false</code>). Safe functions coerce to <code>unsafe fn</code> pointers, never the reverse. Gates calling <code>unsafe fn</code> / <code>extern fn</code>, dereferencing/indexing/mutating raw pointers, <code>undefined</code>, untagged/extern union access, inline <code>asm</code>, provenance casts (<code>@ptrCast</code>, <code>@constCast</code>, <code>@ptrFromInt</code>, <code>@intFromPtr</code>, non-POD <code>@bitCast</code>), raw memory builtins (<code>@memcpy</code>, <code>@memset</code>, <code>@atomic*</code>), and <code>@export</code>/<code>@extern</code>. Automatic drops are paused inside <code>unsafe</code>. Completely erased in C11 codegen.

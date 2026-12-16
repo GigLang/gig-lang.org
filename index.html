@@ -272,7 +272,7 @@ fn handle(io: std.Io, conn: unique Connection) !void {
 
         <div class="goal-row">
           <h3>Deterministic Automatic &amp; Linear Cleanup</h3>
-          <p>Types defining <code>deinit(self: unique T)</code> clean up automatically in strict LIFO order on every exit path (normal, <code>try</code>, <code>break</code>, <code>return</code>), while <code>pub const must_consume = true;</code> makes dropped resources a compile error.</p>
+          <p>Types defining <code>deinit(self: unique T)</code> clean up automatically in strict LIFO order on every exit path (normal, <code>try</code>, <code>break</code>, <code>return</code>), while <code class="code-wrap">pub const must_consume = true;</code> makes dropped resources a compile error.</p>
         </div>
 
         <div class="goal-row">

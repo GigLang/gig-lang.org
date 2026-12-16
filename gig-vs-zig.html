@@ -159,7 +159,7 @@
               <tr>
                 <td><strong>Concurrency</strong></td>
                 <td data-label="Zig 0.17.1"><code>std.Io</code> / detached threads</td>
-                <td data-label="Gig"><code>scope { spawn f(x); join t }</code>: no task outlives its scope; fibers default, OS threads via <code>scope(io)</code></td>
+                <td data-label="Gig"><code class="code-wrap">scope { spawn f(x); join t }</code>: no task outlives its scope; fibers default, OS threads via <code>scope(io)</code></td>
               </tr>
               <tr>
                 <td><strong>Loops with state</strong></td>
@@ -194,7 +194,7 @@ const l1 = push(move l0, 1); // `l0` is moved; using it again is a compile error
 
         <h3>Automatic Destructors and Linear <code>must_consume</code> Types</h3>
         <p>
-          Defining <code>pub fn deinit(self: unique T) void</code> registers automatic cleanup on every exit path (normal completion, <code>try</code>, early <code>return</code>/<code>break</code>, and <code>tail return</code>). Adding <code>pub const must_consume = true;</code> makes a type <strong>linear</strong>: silently dropping it at scope exit is a compile error, forcing callers to consume it explicitly (for example, <code>file.close()</code> or <code>conn.close(io)</code>).
+          Defining <code class="code-wrap">pub fn deinit(self: unique T) void</code> registers automatic cleanup on every exit path (normal completion, <code>try</code>, early <code>return</code>/<code>break</code>, and <code>tail return</code>). Adding <code class="code-wrap">pub const must_consume = true;</code> makes a type <strong>linear</strong>: silently dropping it at scope exit is a compile error, forcing callers to consume it explicitly (for example, <code>file.close()</code> or <code>conn.close(io)</code>).
         </p>
 
         <h3>Structured Concurrency Without Function Coloring</h3>
@@ -234,7 +234,7 @@ const l1 = push(move l0, 1); // `l0` is moved; using it again is a compile error
           <li>
             <strong>Safety Verifier (<code>src/Gig/Check.zig</code>):</strong> Runs four analysis passes over Annotated AIR immediately after <code>Sema.analyzeFnBody</code>:
             <ul>
-              <li><em>Pass A (Places, Moves &amp; Linear Types):</em> Tracks places across <code>initialized | moved | maybe_moved | empty</code>, detects use-after-move, partial-move conflicts, loop back-edge moves, and leaked <code>must_consume</code> values, and synthesizes 1-byte drop flags for conditionally moved destructors.</li>
+              <li><em>Pass A (Places, Moves &amp; Linear Types):</em> Tracks places across <code class="code-wrap">initialized | moved | maybe_moved | empty</code>, detects use-after-move, partial-move conflicts, loop back-edge moves, and leaked <code>must_consume</code> values, and synthesizes 1-byte drop flags for conditionally moved destructors.</li>
               <li><em>Pass B (Borrows, <code>freeze</code> &amp; Regions):</em> Enforces borrow-vs-move exclusivity, zero-alias verification for <code>freeze</code>, lexical region escape checking, local stack escape rejection, and <code>region(...)</code> return contract verification.</li>
               <li><em>Pass C (Structured Concurrency):</em> Verifies that task handles never escape their <code>scope</code> and that memory borrowed by spawned tasks strictly outlives the <code>scope</code>.</li>
               <li><em>Pass D (Tail-Call Safety):</em> Rejects <code>tail return</code> inside active <code>scope</code>/<code>region</code>/<code>defer</code> contexts, when unmoved local destructors remain, or when arguments borrow from the retiring stack frame.</li>
