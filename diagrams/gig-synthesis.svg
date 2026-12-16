@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 480" role="img" aria-label="Infographic: How Gig synthesizes Zig's explicit systems core, Rust's memory safety without lifetimes, Go's stackful coroutines without a runtime, and functional immutability and structured concurrency at systems level">
+  <defs>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .grid-bg { fill: #f4f8f5; stroke: #c5d6ca; stroke-width: 1; }
+      .card { fill: #ffffff; stroke: #132a1c; stroke-width: 1.5; }
+      .card-head { fill: #e8f4ec; stroke: #132a1c; stroke-width: 1.5; }
+      .card-bar { fill: #16a34a; }
+      .card-title { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; font-weight: 700; fill: #0a140d; }
+      .card-sub { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; font-weight: 600; fill: #116a34; }
+      .keep { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.8px; fill: #141d17; }
+      .plus { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; fill: #16a34a; }
+      .drop-box { fill: #f4f8f5; stroke: #c5d6ca; stroke-width: 1; }
+      .drop { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #4a5b50; }
+      .minus { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; font-weight: 700; fill: #4a5b50; }
+      .hub { fill: #ffffff; stroke: #116a34; stroke-width: 2.2; }
+      .hub-top { fill: #0f291a; }
+      .hub-title { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 20px; font-weight: 700; fill: #ffffff; letter-spacing: 0.04em; }
+      .hub-kicker { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 10px; font-weight: 600; fill: #86efac; }
+      .hub-item { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; font-weight: 600; fill: #0a140d; }
+      .hub-pill { fill: #dcfce7; stroke: #76c595; stroke-width: 1; }
+      .hub-pill-txt { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; font-weight: 700; fill: #0a4622; }
+      .conn { stroke: #16a34a; stroke-width: 2.2; fill: none; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="980" height="480"/>
+
+  <!-- Top-Left: Best of Zig -->
+  <g transform="translate(20, 18)">
+    <rect class="card" width="336" height="206"/>
+    <rect class="card-head" width="336" height="48"/>
+    <rect class="card-bar" width="336" height="4"/>
+    <text x="14" y="24" class="card-title">Best of Zig</text>
+    <text x="14" y="40" class="card-sub">Explicit systems core &amp; comptime</text>
+
+    <text x="14" y="72" class="plus">+</text>
+    <text x="28" y="72" class="keep">comptime generics, reflection, zero macros</text>
+    <text x="14" y="92" class="plus">+</text>
+    <text x="28" y="92" class="keep">Error unions (!T), optionals (?T), defer</text>
+    <text x="14" y="112" class="plus">+</text>
+    <text x="28" y="112" class="keep">Explicit allocators &amp; direct C ABI interop</text>
+    <text x="14" y="132" class="plus">+</text>
+    <text x="28" y="132" class="keep">Native x86_64 binaries &amp; readable C11 output</text>
+
+    <rect class="drop-box" x="12" y="146" width="312" height="48"/>
+    <text x="22" y="166" class="minus">−</text>
+    <text x="36" y="166" class="drop">Drops: var, compound assignment, [*c]T</text>
+    <text x="22" y="184" class="minus">−</text>
+    <text x="36" y="184" class="drop">Drops: unchecked *T aliasing &amp; manual UAF</text>
+  </g>
+
+  <!-- Top-Right: Rust Memory Safety Without Lifetimes -->
+  <g transform="translate(624, 18)">
+    <rect class="card" width="336" height="206"/>
+    <rect class="card-head" width="336" height="48"/>
+    <rect class="card-bar" width="336" height="4"/>
+    <text x="14" y="24" class="card-title">Rust Safety — No Lifetimes</text>
+    <text x="14" y="40" class="card-sub">Compile-time ownership without 'a sigils</text>
+
+    <text x="14" y="72" class="plus">+</text>
+    <text x="28" y="72" class="keep">Affine unique T &amp; move: zero use-after-move</text>
+    <text x="14" y="92" class="plus">+</text>
+    <text x="28" y="92" class="keep">Automatic LIFO deinit &amp; linear must_consume</text>
+    <text x="14" y="112" class="plus">+</text>
+    <text x="28" y="112" class="keep">Compile-time data-race &amp; escape rejection</text>
+    <text x="14" y="132" class="plus">+</text>
+    <text x="28" y="132" class="keep">Auditable unsafe { } &amp; *raw T isolation</text>
+
+    <rect class="drop-box" x="12" y="146" width="312" height="48"/>
+    <text x="22" y="166" class="minus">−</text>
+    <text x="36" y="166" class="drop">Drops: lifetime annotations (&lt;'a, 'b&gt;)</text>
+    <text x="22" y="184" class="minus">−</text>
+    <text x="36" y="184" class="drop">Drops: &amp;mut references &amp; trait-bound sprawl</text>
+  </g>
+
+  <!-- Bottom-Left: Go Coroutines Without a Runtime -->
+  <g transform="translate(20, 252)">
+    <rect class="card" width="336" height="206"/>
+    <rect class="card-head" width="336" height="48"/>
+    <rect class="card-bar" width="336" height="4"/>
+    <text x="14" y="24" class="card-title">Go Coroutines — No Runtime</text>
+    <text x="14" y="40" class="card-sub">Stackful fibers without a GC or scheduler</text>
+
+    <text x="14" y="72" class="plus">+</text>
+    <text x="28" y="72" class="keep">Guard-paged stackful fibers (1 MiB stacks)</text>
+    <text x="14" y="92" class="plus">+</text>
+    <text x="28" y="92" class="keep">Zero async/await function coloring</text>
+    <text x="14" y="112" class="plus">+</text>
+    <text x="28" y="112" class="keep">Same code scales to OS threads via scope(io)</text>
+    <text x="14" y="132" class="plus">+</text>
+    <text x="28" y="132" class="keep">One-shot affine Continuation handles</text>
+
+    <rect class="drop-box" x="12" y="146" width="312" height="48"/>
+    <text x="22" y="166" class="minus">−</text>
+    <text x="36" y="166" class="drop">Drops: garbage collector &amp; stop-the-world</text>
+    <text x="22" y="184" class="minus">−</text>
+    <text x="36" y="184" class="drop">Drops: detached goroutines &amp; hidden runtime</text>
+  </g>
+
+  <!-- Bottom-Right: Functional Concurrency & Immutability at Systems Level -->
+  <g transform="translate(624, 252)">
+    <rect class="card" width="336" height="206"/>
+    <rect class="card-head" width="336" height="48"/>
+    <rect class="card-bar" width="336" height="4"/>
+    <text x="14" y="24" class="card-title">Functional — Bare-Metal Form</text>
+    <text x="14" y="40" class="card-sub">Immutability &amp; structured concurrency</text>
+
+    <text x="14" y="72" class="plus">+</text>
+    <text x="28" y="72" class="keep">const-only bindings; zero mutable globals</text>
+    <text x="14" y="92" class="plus">+</text>
+    <text x="28" y="92" class="keep">Deep transitive freeze / frozen T sharing</text>
+    <text x="14" y="112" class="plus">+</text>
+    <text x="28" y="112" class="keep">Pure consume-and-return updates via with</text>
+    <text x="14" y="132" class="plus">+</text>
+    <text x="28" y="132" class="keep">O(1) stack tail return &amp; lexical region/scope</text>
+
+    <rect class="drop-box" x="12" y="146" width="312" height="48"/>
+    <text x="22" y="166" class="minus">−</text>
+    <text x="36" y="166" class="drop">Drops: virtual machine &amp; boxed heap values</text>
+    <text x="22" y="184" class="minus">−</text>
+    <text x="36" y="184" class="drop">Drops: implicit allocations &amp; lazy thunks</text>
+  </g>
+
+  <!-- Center Hub: GIG -->
+  <g transform="translate(394, 104)">
+    <rect class="hub" width="192" height="268"/>
+    <rect class="hub-top" width="192" height="72"/>
+
+    <!-- Miniature Gig F-clef emblem in hub header -->
+    <g transform="translate(26, 13) scale(0.31)">
+      <path fill="#4ade80" d="M 53 66 C 42 66, 35 57, 35 45 C 35 24, 53 8, 76 8 C 101 8, 118 26, 118 51 C 118 85, 91 115, 36 140 L 30 131 C 72 108, 94 82, 94 52 C 94 32, 84 22, 71 22 C 58 22, 49 29, 48 39 C 50 36, 54 35, 57 35 C 66 35, 72 42, 72 51 C 72 59, 65 66, 56 66 Z"/>
+    </g>
+    <text x="78" y="37" class="hub-title">GIG</text>
+    <text x="78" y="55" class="hub-kicker">.gig · stage-0</text>
+
+    <line x1="16" y1="92" x2="176" y2="92" stroke="#dde8e0" stroke-width="1"/>
+    <text x="96" y="114" text-anchor="middle" class="hub-item">Zero GC · Zero VM</text>
+    <text x="96" y="138" text-anchor="middle" class="hub-item">Zero var · Zero &amp;mut</text>
+    <text x="96" y="162" text-anchor="middle" class="hub-item">Zero 'a Lifetimes</text>
+    <text x="96" y="186" text-anchor="middle" class="hub-item">Zero async Coloring</text>
+    <line x1="16" y1="204" x2="176" y2="204" stroke="#dde8e0" stroke-width="1"/>
+
+    <rect class="hub-pill" x="18" y="218" width="156" height="32"/>
+    <text x="96" y="238" text-anchor="middle" class="hub-pill-txt">12 New + 40 Zig Kw</text>
+  </g>
+
+  <!-- Crisp Orthogonal Connectors into Hub -->
+  <path class="conn" d="M 356 121 L 374 121 L 374 196 L 390 196" marker-end="url(#arr-g)"/>
+  <path class="conn" d="M 624 121 L 606 121 L 606 196 L 590 196" marker-end="url(#arr-g)"/>
+  <path class="conn" d="M 356 355 L 374 355 L 374 286 L 390 286" marker-end="url(#arr-g)"/>
+  <path class="conn" d="M 624 355 L 606 355 L 606 286 L 590 286" marker-end="url(#arr-g)"/>
+</svg>

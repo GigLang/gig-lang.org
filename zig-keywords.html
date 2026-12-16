@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retained &amp; Removed Zig Keywords — Gig Programming Language</title>
+  <meta name="description" content="Complete inventory of the 40 Zig 0.17.1 keywords retained in Gig (with Gig-specific behavioral changes and C11 lowering) and the 6 Zig keywords removed by design.">
+  <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
+  <link rel="canonical" href="https://gig-lang.org/zig-keywords.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Gig Programming Language">
+  <meta property="og:title" content="Retained &amp; Removed Zig Keywords — Gig">
+  <meta property="og:description" content="Which 40 Zig 0.17.1 keywords remain in Gig, which 6 were removed, and how Gig's safety rules refine each construct.">
+  <meta property="og:url" content="https://gig-lang.org/zig-keywords.html">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-brand" href="index.html">
+        <img class="topbar-logo" src="logo.svg" width="34" height="34" alt="">
+        <span class="topbar-title">Gig</span>
+
+      </a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+        <a href="gig-keywords.html">Gig Keywords</a>
+        <a href="zig-keywords.html" aria-current="page">Zig Keywords</a>
+        <a href="gig-vs-zig.html">Architecture</a>
+        <a href="stdlib.html">Stdlib</a>
+        <a href="status.html">Status</a>
+        <a href="support.html">Support</a>
+        <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="doc-banner">
+    <div class="wrap">
+      <h1>Retained &amp; Removed Zig Keywords in Gig</h1>
+      <p class="doc-meta">52 reserved keywords total: 40 retained from Zig 0.17.1 + 12 new Gig keywords &middot; 6 Zig keywords removed &middot; Source: <code>doc/zig-keywords.md</code></p>
+      <p class="doc-lead">Gig inherits <strong>40 keywords</strong> from Zig 0.17.1—preserving Zig’s control flow, composite types, error unions, <code>comptime</code> generics, and low-level ABI qualifiers—while removing <strong>6 legacy keywords</strong> that conflict with immutability and stackful structured concurrency.</p>
+    </div>
+  </section>
+
+  <div class="wrap doc-shell">
+    <aside class="doc-sidebar" aria-label="Page navigation">
+      <div class="sidebar-group">
+        <p class="sidebar-title">On This Page</p>
+        <ul class="sidebar-list">
+          <li><a href="#removed">Removed Zig Keywords (6)</a></li>
+          <li><a href="#bindings">1. Bindings &amp; Fns</a></li>
+          <li><a href="#types">2. Composite Types</a></li>
+          <li><a href="#control">3. Control Flow</a></li>
+          <li><a href="#errors">4. Errors &amp; Cleanup</a></li>
+          <li><a href="#comptime">5. Comptime &amp; Inlining</a></li>
+          <li><a href="#logic">6. Logic &amp; Divergence</a></li>
+          <li><a href="#memory">7. Memory Qualifiers</a></li>
+          <li><a href="#abi">8. ABI, Asm &amp; Test</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <p class="sidebar-title">Documentation</p>
+        <ul class="sidebar-list">
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="zig-to-gig.html">From Zig to Gig</a></li>
+          <li><a href="gig-keywords.html">New Gig Keywords (12)</a></li>
+          <li><a href="zig-keywords.html" aria-current="page">Retained &amp; Removed Zig Keywords</a></li>
+          <li><a href="gig-vs-zig.html">Gig vs. Zig &amp; Architecture</a></li>
+          <li><a href="stdlib.html">Standard Library</a></li>
+          <li><a href="status.html">Language Status</a></li>
+          <li><a href="support.html">Support &amp; Sponsors</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="doc-main">
+      <section id="removed">
+        <h2>6 Removed Zig Keywords &amp; Retired Syntax</h2>
+        <p>
+          These 6 keywords from Zig 0.17.1 are no longer reserved tokens in Gig’s lexer (<code>src/frontend/tokenizer.zig</code>) and are replaced by compile-time safe Gig constructs:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Removed Zig Keyword</th>
+                <th>Why Removed in Gig</th>
+                <th>Gig Replacement</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>var</code></td>
+                <td>Violates zero-mutable-variable invariant and enables hidden aliasing</td>
+                <td><code>const</code> bindings, <code>unique T</code> + <code>with(move s, ...)</code>, and <code>tail return</code> loops</td>
+              </tr>
+              <tr>
+                <td><code>threadlocal</code></td>
+                <td>Mutable per-thread global state undermines explicit capability passing</td>
+                <td>Pass <code>unique</code> state explicitly, <code>std.process.Init</code>, or <code>std.sync.Mutex(T)</code></td>
+              </tr>
+              <tr>
+                <td><code>anyframe</code></td>
+                <td>Belonged to Zig’s retired stackless frame-based async system</td>
+                <td>Stackful fibers via <code>scope</code> / <code>spawn</code> / <code>join</code> and one-shot <code>unique Continuation</code></td>
+              </tr>
+              <tr>
+                <td><code>suspend</code></td>
+                <td>Replaced by uncolored stackful coroutine suspension</td>
+                <td><code>std.lang.yieldNow()</code> / <code>try io.yield()</code> inside any ordinary function</td>
+              </tr>
+              <tr>
+                <td><code>resume</code></td>
+                <td>Replaced by structured task joining and affine continuations</td>
+                <td><code>join task</code> or atomic one-shot <code>Continuation.@"resume"</code></td>
+              </tr>
+              <tr>
+                <td><code>nosuspend</code></td>
+                <td>No function coloring means no stackless suspend-frame annotation needed</td>
+                <td>Ordinary synchronous calls; explicit <code>yieldNow()</code> suspension points</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          In addition to these 6 keywords, Gig removes compound assignment operators (<code>+=</code>, <code>-=</code>, <code>*=</code>, etc.), C pointers (<code>[*c]T</code>), bare <code>*T</code> / <code>*const T</code> / <code>[]const T</code> (without <code>raw</code>), <code>while (cond) : (step)</code> continue expressions, <code>**</code> array repetition, <code>const _ = expr;</code>, wildcard error captures <code>|_|</code>, and <code>errdefer |err|</code>.
+        </p>
+        <p class="doc-meta">
+          Note: Builtin primitive names (<code>bool</code>, <code>void</code>, <code>noreturn</code>, <code>type</code>, <code>anyerror</code>, <code>anyopaque</code>, <code>u0..u65535</code>, <code>i1..i65535</code>, <code>f16..f128</code>, <code>usize</code>, <code>true</code>, <code>false</code>, <code>null</code>, <code>undefined</code>) are builtin identifiers rather than lexer keywords.
+        </p>
+      </section>
+
+      <section id="bindings">
+        <h2>1. Bindings, Visibility, and Functions (4 Keywords)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Keyword</th>
+                <th>Role</th>
+                <th>Gig Semantics &amp; Differences vs. Zig 0.17.1</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>const</code></td>
+                <td>Binding &amp; raw-ptr modifier</td>
+                <td><strong>Only</strong> binding form (<code>var</code> removed); every local must be initialized; shallow on values (use <code>frozen</code> for deep immutability); redundant on safe <code>[]T</code>; registers automatic LIFO <code>gig_drop</code> for owned bindings; <code>comptime const</code> diagnosed as redundant.</td>
+              </tr>
+              <tr>
+                <td><code>pub</code></td>
+                <td>Visibility modifier</td>
+                <td>Unchanged; exposes container declarations across files and modules; erased in C11 codegen.</td>
+              </tr>
+              <tr>
+                <td><code>fn</code></td>
+                <td>Function decl &amp; type</td>
+                <td>Adds <code>unsafe fn</code> and optional <code>region(a, b.*)</code> return-lifetime clauses; runtime function pointers are spelled <code>&amp;fn (...) R</code> (or <code>&amp;unsafe fn (...) R</code>).</td>
+              </tr>
+              <tr>
+                <td><code>return</code></td>
+                <td>Function exit</td>
+                <td>Implicitly wraps bare affine identifiers in <code>move</code>; triggers LIFO <code>gig_drop</code>, <code>Region.deinit</code>, and <code>Scope.cancel</code>/<code>drain</code> cleanups; checked against region and local stack escape.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="types">
+        <h2>2. Composite and User-Defined Types (5 Keywords)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Keyword</th>
+                <th>Role</th>
+                <th>Gig Semantics &amp; Differences vs. Zig 0.17.1</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>struct</code></td>
+                <td>Composite type</td>
+                <td>Becomes affine if any field is affine; supports automatic <code>pub fn deinit(self: unique Self) void</code> and linear <code>pub const must_consume = true;</code>; updated via <code>with(move s, .{ ... })</code>.</td>
+              </tr>
+              <tr>
+                <td><code>enum</code></td>
+                <td>Sum tag type</td>
+                <td>Copyable scalar tag; supports exhaustive and non-exhaustive (<code>_</code>) forms with methods; lowers to C integer typedefs.</td>
+              </tr>
+              <tr>
+                <td><code>union</code></td>
+                <td>Tagged / overlay sum</td>
+                <td>Tagged <code>union(enum)</code> is safe and recursively drops affine payloads; accessing fields of untagged or <code>extern union</code> requires <code>unsafe</code>.</td>
+              </tr>
+              <tr>
+                <td><code>opaque</code></td>
+                <td>Unsized type</td>
+                <td>Used behind safe <code>&amp;T</code> or <code>*raw T</code> handles; cannot be instantiated by value.</td>
+              </tr>
+              <tr>
+                <td><code>packed</code></td>
+                <td>Bit-packed layout</td>
+                <td>Integer-backed <code>packed struct</code> / <code>packed union</code>; bit-range pointers use <code>*align(N:lo:hi) raw T</code> inside <code>unsafe</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="control">
+        <h2>3. Conditionals, Pattern Matching, and Loops (7 Keywords)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Keyword</th>
+                <th>Role</th>
+                <th>Gig Semantics &amp; Differences vs. Zig 0.17.1</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>if</code></td>
+                <td>Conditional</td>
+                <td><code>Check.zig</code> refines optional/error states per branch, tracks conditional moves via synthesized 1-byte drop flags, and scopes <code>if (x) |v|</code> owned payload drops.</td>
+              </tr>
+              <tr>
+                <td><code>else</code></td>
+                <td>Fallback branch</td>
+                <td>Used with <code>if</code>, <code>while</code>, <code>for</code>, and <code>switch</code>; wildcard <code>else |_|</code> on error unions is rejected (use named <code>|err|</code> or bare <code>else</code>).</td>
+              </tr>
+              <tr>
+                <td><code>switch</code></td>
+                <td>Pattern match</td>
+                <td>Exhaustive matching, inclusive ranges <code>a...b</code>, labeled <code>lbl: switch</code> with <code>continue :lbl val</code>; tracks per-prong affine moves.</td>
+              </tr>
+              <tr>
+                <td><code>while</code></td>
+                <td>Conditional loop</td>
+                <td><code>: (continue_expr)</code> step clause is <strong>removed</strong>; moving an outer affine binding inside a loop body is rejected on the back-edge check. Use <code>tail return</code> for stateful loops.</td>
+              </tr>
+              <tr>
+                <td><code>for</code></td>
+                <td>Element/range loop</td>
+                <td>Multi-sequence and <code>a..b</code> range iteration; pointer captures on safe slices (<code>|*x|</code>) yield immutable <code>&amp;T</code> borrows, never mutable pointers.</td>
+              </tr>
+              <tr>
+                <td><code>break</code></td>
+                <td>Block/loop exit</td>
+                <td>Implicitly moves bare affine identifiers; enforces lexical <code>region</code> and <code>scope</code> non-escape rules on labeled break values.</td>
+              </tr>
+              <tr>
+                <td><code>continue</code></td>
+                <td>Next iteration / dispatch</td>
+                <td>Runs per-iteration <code>defer</code> and <code>gig_drop</code> cleanups; supports <code>continue :sw expr</code> state-machine dispatch on labeled switches.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="errors">
+        <h2>4. Error Handling, Optionals, and Scope Cleanup (6 Keywords)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Keyword</th>
+                <th>Role</th>
+                <th>Gig Semantics &amp; Differences vs. Zig 0.17.1</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>error</code></td>
+                <td>Error set &amp; literal</td>
+                <td>Declares <code>error{ ... }</code> sets and <code>error.Name</code> values; lowers to compact integer error codes in C11.</td>
+              </tr>
+              <tr>
+                <td><code>try</code></td>
+                <td>Error propagation</td>
+                <td>On error, fires <code>errdefer</code>, <code>Scope.cancel</code>, <code>Scope.drain</code>, <code>Region.deinit</code>, and automatic <code>gig_drop</code> cleanups in strict LIFO order.</td>
+              </tr>
+              <tr>
+                <td><code>catch</code></td>
+                <td>Error handler</td>
+                <td>Binary fallback (<code>x catch val</code> or <code>x catch |err| expr</code>); <code>catch |*e|</code> and wildcard <code>catch |_|</code> are rejected.</td>
+              </tr>
+              <tr>
+                <td><code>orelse</code></td>
+                <td>Optional unwrap</td>
+                <td>Unwraps <code>?T</code> or evaluates fallback/diverging RHS; refines null path as <code>.empty</code> in <code>Check.zig</code>.</td>
+              </tr>
+              <tr>
+                <td><code>defer</code></td>
+                <td>Unconditional cleanup</td>
+                <td>Interleaves in strict LIFO order with automatic <code>gig_drop</code>, <code>region</code>, and <code>scope</code> cleanups; blocks <code>tail return</code> while active.</td>
+              </tr>
+              <tr>
+                <td><code>errdefer</code></td>
+                <td>Error-path cleanup</td>
+                <td>Runs on error return / <code>try</code> failure; takes <strong>no <code>|err|</code> payload capture</strong> in Gig; blocks <code>tail return</code> while active.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="comptime">
+        <h2>5. Compile-Time Evaluation, Generics, and Inlining (4 Keywords)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Keyword</th>
+                <th>Role</th>
+                <th>Gig Semantics &amp; Differences vs. Zig 0.17.1</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>comptime</code></td>
+                <td>Compile-time eval</td>
+                <td>Preserves full Zig <code>comptime</code> generics and reflection (<code>@typeInfo</code>); rejects runtime-only constructs (<code>region</code>, <code>scope</code>, <code>spawn</code>, <code>join</code>) and raw-pointer writes at <code>comptime</code>.</td>
+              </tr>
+              <tr>
+                <td><code>anytype</code></td>
+                <td>Generic parameter</td>
+                <td>Must appear bare (<code>unique anytype</code> and <code>&amp;anytype</code> do not parse); preserves <code>unique</code> / <code>frozen</code> / <code>&amp;</code> ownership seamlessly at monomorphization sites.</td>
+              </tr>
+              <tr>
+                <td><code>inline</code></td>
+                <td>Forced unroll/inline</td>
+                <td>Applies to <code>inline fn</code>, <code>inline for</code>, <code>inline while</code>, and <code>switch</code> prongs; unrolled in <code>Sema</code> before codegen.</td>
+              </tr>
+              <tr>
+                <td><code>noinline</code></td>
+                <td>Inlining barrier</td>
+                <td>Prevents Sema/backend inlining; composes freely with <code>unsafe</code> (<code>noinline unsafe fn</code> or <code>unsafe noinline fn</code>).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="logic">
+        <h2>6. Boolean Logic and Control-Flow Divergence (3 Keywords)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Keyword</th>
+                <th>Role</th>
+                <th>Gig Semantics &amp; Differences vs. Zig 0.17.1</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>and</code></td>
+                <td>Short-circuit AND</td>
+                <td>Strict <code>bool</code> operands; RHS evaluated conditionally (lowers to <code>if</code> + <code>goto</code> in C11).</td>
+              </tr>
+              <tr>
+                <td><code>or</code></td>
+                <td>Short-circuit OR</td>
+                <td>Strict <code>bool</code> operands (note: <code>||</code> merges error sets, while <code>or</code> is boolean disjunction).</td>
+              </tr>
+              <tr>
+                <td><code>unreachable</code></td>
+                <td>Diverging assertion</td>
+                <td><code>noreturn</code> expression; panics in safety-checked modes and marks branches diverging in <code>Check.zig</code> so unreachable moves/drops are excluded from merges.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="memory">
+        <h2>7. Pointer and Memory Type Qualifiers (5 Keywords)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Keyword</th>
+                <th>Role</th>
+                <th>Gig Semantics &amp; Differences vs. Zig 0.17.1</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>align</code></td>
+                <td>Alignment specifier</td>
+                <td>Valid on <code>const</code> declarations, struct fields, <code>fn</code> prototypes, <code>*raw</code> pointers, and <code>[]</code> slices (not on safe <code>&amp;T</code> or <code>fn</code> types).</td>
+              </tr>
+              <tr>
+                <td><code>addrspace</code></td>
+                <td>Address-space spec</td>
+                <td>Valid on globals, <code>fn</code> prototypes, <code>*raw</code> pointers, and <code>[]</code> slices.</td>
+              </tr>
+              <tr>
+                <td><code>allowzero</code></td>
+                <td>Zero-address modifier</td>
+                <td>Valid on <code>*raw</code> / <code>[*]raw</code> / <code>[]</code> modifiers; disables null-pointer optional optimization.</td>
+              </tr>
+              <tr>
+                <td><code>volatile</code></td>
+                <td>MMIO / side-effect ptr</td>
+                <td>Valid on <code>*raw</code> / <code>[*]raw</code> / <code>[]</code> modifiers; discarding requires <code>@volatileCast</code> inside <code>unsafe</code>; emits C <code>volatile</code>.</td>
+              </tr>
+              <tr>
+                <td><code>noalias</code></td>
+                <td>Parameter aliasing</td>
+                <td>Parameter prefix (<code>noalias p: ...</code>) asserting non-overlapping pointer access; lowers to C <code>restrict</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="abi">
+        <h2>8. ABI, Linkage, Inline Assembly, and Testing (6 Keywords)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Keyword</th>
+                <th>Role</th>
+                <th>Gig Semantics &amp; Differences vs. Zig 0.17.1</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>extern</code></td>
+                <td>Foreign ABI / linkage</td>
+                <td>Calling an <code>extern fn</code>, reading <code>extern const</code>, or accessing an <code>extern union</code> field requires <code>unsafe</code>.</td>
+              </tr>
+              <tr>
+                <td><code>export</code></td>
+                <td>Symbol export</td>
+                <td>Exports <code>fn</code> or global <code>const</code> to the object symbol table (note: the <code>@export</code> builtin requires <code>unsafe</code>).</td>
+              </tr>
+              <tr>
+                <td><code>callconv</code></td>
+                <td>Calling convention</td>
+                <td>Selects ABI (<code>.auto</code>, <code>.c</code>, <code>.@"inline"</code>, <code>.naked</code>, target-specific); strict coercion between mismatched conventions.</td>
+              </tr>
+              <tr>
+                <td><code>linksection</code></td>
+                <td>Object section</td>
+                <td>Places a function or global <code>const</code> into a named ELF/Mach-O/COFF section (emits <code>__attribute__((section(...)))</code> in C11).</td>
+              </tr>
+              <tr>
+                <td><code>asm</code></td>
+                <td>Inline assembly</td>
+                <td><strong>Requires <code>unsafe</code></strong> inside functions; idiomatically uses value-returning <code>-&gt; Type</code> outputs (since Gig has no <code>var</code> locals). Module-level <code>comptime { asm (...); }</code> supported.</td>
+              </tr>
+              <tr>
+                <td><code>test</code></td>
+                <td>Unit test block</td>
+                <td>Compiled only in <code>gig test</code> mode into <code>std.lang.TestFn</code> entries (<code>&amp;fn () anyerror!void</code>) with automatic leak verification via <code>std.testing.allocator</code>; omitted from normal builds.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <nav class="page-pager" aria-label="Adjacent pages">
+        <a href="gig-keywords.html">&larr; New Gig Keywords (12)</a>
+        <a href="stdlib.html">Next: Standard Library &rarr;</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="logo.svg" width="28" height="28" alt="">
+          <span>Gig Programming Language</span>
+        </div>
+        <p>
+          Memory-safe, runtime-less systems programming derived from Zig. Distributed under the MIT License.
+        </p>
+        <p>
+          Pure HTML5 &amp; CSS3 &mdash; no JavaScript, animations, cookies, or trackers.
+        </p>
+      </div>
+
+      <div>
+        <p class="footer-heading">Documentation</p>
+        <ul class="footer-links">
+          <li><a href="zig-to-gig.html">From Zig to Gig</a></li>
+          <li><a href="gig-keywords.html">New Gig Keywords (12)</a></li>
+          <li><a href="zig-keywords.html">Retained &amp; Removed Zig Keywords</a></li>
+          <li><a href="gig-vs-zig.html">Gig vs. Zig &amp; Architecture</a></li>
+          <li><a href="stdlib.html">Standard Library</a></li>
+          <li><a href="status.html">Language Status</a></li>
+          <li><a href="support.html">Support &amp; Sponsors</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-heading">Creator &amp; Affiliation</p>
+        <p>
+          Created by <strong>Dr Maxim Orlovsky</strong>.<br>
+          &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
+        </p>
+        <p>
+          Source repository: <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

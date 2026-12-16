@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gig — Memory-Safe, Runtime-Less Systems Programming Language</title>
+  <meta name="description" content="Gig is a memory-safe, runtime-less systems programming language derived from Zig by Dr Maxim Orlovsky at UBIDECO Labs: Rust-style ownership without lifetimes, Go-style stackful coroutines without a runtime, and functional immutability at bare-metal speed.">
+  <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
+  <link rel="canonical" href="https://gig-lang.org/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Gig Programming Language">
+  <meta property="og:title" content="Gig — Memory-Safe, Runtime-Less Systems Programming Language">
+  <meta property="og:description" content="Zig's explicit systems core + Rust memory safety without lifetimes + Go stackful coroutines without a runtime + functional immutability and structured concurrency.">
+  <meta property="og:url" content="https://gig-lang.org/">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-brand" href="index.html">
+        <img class="topbar-logo" src="logo.svg" width="34" height="34" alt="">
+        <span class="topbar-title">Gig</span>
+
+      </a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="index.html" aria-current="page">Overview</a>
+        <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+        <a href="gig-keywords.html">Gig Keywords</a>
+        <a href="zig-keywords.html">Zig Keywords</a>
+        <a href="gig-vs-zig.html">Architecture</a>
+        <a href="stdlib.html">Stdlib</a>
+        <a href="status.html">Status</a>
+        <a href="support.html">Support</a>
+        <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero-band" aria-label="Introduction">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="hero-id">
+          <img class="hero-mark" src="logo.svg" width="82" height="82" alt="Gig programming language emblem">
+          <h1>Gig</h1>
+        </div>
+        <p class="hero-tagline">
+          Memory-safe coroutine-based runtime-less</br>system programming
+        </p>
+        <p class="hero-desc">
+          No garbage collector, no VM, no mandatory scheduler, no mutable variables (<code>var</code>), no mutable borrows (<code>&amp;mut</code>), and no lifetime annotations (<code>'a</code>). Stackful runtime-less coroutines and continuations instead of <code>async/await</code>.
+        </p>
+        <div class="hero-pills">
+          <span class="pill">Zero runtime</span>
+          <span class="pill">Immutable</span>
+          <span class="pill">No Lifetimes</span>
+          <span class="pill">Coroutines</span>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="zig-to-gig.html">From Zig to Gig &rarr;</a>
+          <a class="btn btn-outline" href="support.html">Support development</a>
+          <a href="#synthesis">Four-Paradigm Synthesis</a>
+        </div>
+      </div>
+
+      <div class="code-window" aria-label="Canonical pure-Gig example">
+        <div class="code-window-bar">
+          <span class="code-window-file">handle.gig</span>
+          <span class="code-window-meta">pure Gig &middot; zero var &middot; zero lifetimes</span>
+        </div>
+        <pre><code>const std = @import("std");
+
+fn handle(io: std.Io, conn: unique Connection) !void {
+    const conn1, const raw = try readRequest(io, move conn);
+    const req = freeze(move raw); // deep immutable; zero borrows
+
+    const user, const rules = lookup: {
+        errdefer conn1.close(io);
+        scope(io) {
+            const profile = spawn loadProfile(io, req);
+            const policy  = spawn loadPolicy(io, req);
+
+            const u = try join profile; // error cancels siblings
+            const r = try join policy;
+            break :lookup .{ u, r };
+        }
+    };
+
+    const conn2 = try respond(io, move conn1, user, rules);
+    conn2.close(io); // linear must_consume: cannot be dropped
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="synthesis" class="home-section home-section-tint">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Four Paradigms, One Language</h2>
+        <p class="section-head-note">
+          Systems engineers should not have to choose between Zig&rsquo;s simplicity, Rust&rsquo;s safety, Go&rsquo;s concurrency, and functional immutability.
+        </p>
+      </div>
+
+      <p class="section-intro">
+        Gig distills the decisive strengths of four language families into a single bare-metal systems compiler &mdash; eliminating lifetime parameter sigils, mutable aliasing, garbage-collection pauses, and managed virtual machines at the same time.
+      </p>
+
+      <figure>
+        <img src="diagrams/gig-synthesis.svg" width="980" height="480" alt="Infographic showing how Gig unifies Zig's systems core, Rust's memory safety without lifetimes, Go's stackful coroutines without a runtime, and functional structured concurrency and immutability at bare-metal systems level">
+        <figcaption>
+          Gig&rsquo;s four-paradigm synthesis: keeping explicit control from Zig, compile-time ownership from Rust, uncolored stackful concurrency from Go, and deep immutability from functional languages &mdash; without lifetimes, <code>&amp;mut</code>, GC, or hidden runtimes.
+        </figcaption>
+      </figure>
+
+      <div class="lineage-grid">
+        <div class="lineage-col">
+          <div class="lineage-head">
+            <h3>Zig</h3>
+            <p class="lineage-sub">Explicit systems core</p>
+          </div>
+          <div class="lineage-body">
+            <p class="lineage-label lineage-keeps">+ Keeps</p>
+            <ul>
+              <li><code>comptime</code> generics &amp; reflection</li>
+              <li><code>!T</code> errors, <code>?T</code> optionals, <code>defer</code></li>
+              <li>Explicit allocators &amp; C ABI</li>
+              <li>Native x86_64 &amp; C11 backends</li>
+            </ul>
+            <p class="lineage-label lineage-drops">&minus; Leaves Behind</p>
+            <ul>
+              <li><code>var</code>, <code>+=</code>, and <code>[*c]T</code></li>
+              <li>Unchecked <code>*T</code> aliasing &amp; UAF</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="lineage-col">
+          <div class="lineage-head">
+            <h3>Rust</h3>
+            <p class="lineage-sub">Safety without lifetimes</p>
+          </div>
+          <div class="lineage-body">
+            <p class="lineage-label lineage-keeps">+ Keeps</p>
+            <ul>
+              <li>Affine <code>unique T</code> &amp; <code>move</code></li>
+              <li>Auto <code>deinit</code> &amp; <code>must_consume</code></li>
+              <li>Data-race &amp; escape rejection</li>
+              <li>Explicit <code>unsafe</code> boundary</li>
+            </ul>
+            <p class="lineage-label lineage-drops">&minus; Leaves Behind</p>
+            <ul>
+              <li><code>&lt;'a, 'b&gt;</code> lifetime parameters</li>
+              <li><code>&amp;mut</code> borrows &amp; macro sprawl</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="lineage-col">
+          <div class="lineage-head">
+            <h3>Go</h3>
+            <p class="lineage-sub">Coroutines without runtime</p>
+          </div>
+          <div class="lineage-body">
+            <p class="lineage-label lineage-keeps">+ Keeps</p>
+            <ul>
+              <li>1 MiB guard-paged stackful fibers</li>
+              <li>Zero <code>async</code>/<code>await</code> coloring</li>
+              <li>OS thread scaling via <code>scope(io)</code></li>
+              <li>One-shot affine continuations</li>
+            </ul>
+            <p class="lineage-label lineage-drops">&minus; Leaves Behind</p>
+            <ul>
+              <li>GC &amp; stop-the-world pauses</li>
+              <li>Detached goroutines &amp; hidden M:N runtime</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="lineage-col">
+          <div class="lineage-head">
+            <h3>Functional</h3>
+            <p class="lineage-sub">Immutability at bare metal</p>
+          </div>
+          <div class="lineage-body">
+            <p class="lineage-label lineage-keeps">+ Keeps</p>
+            <ul>
+              <li><code>const</code>-only bindings; no mutable globals</li>
+              <li>Deep transitive <code>freeze</code> / <code>frozen</code></li>
+              <li>Pure <code>with</code> updates &amp; <em>O</em>(1) <code>tail return</code></li>
+              <li>Lexical <code>region</code> &amp; structured <code>scope</code></li>
+            </ul>
+            <p class="lineage-label lineage-drops">&minus; Leaves Behind</p>
+            <ul>
+              <li>Virtual machines &amp; boxed heap data</li>
+              <li>Implicit allocations &amp; lazy thunks</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="goals" class="home-section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Language Goals &amp; Invariants</h2>
+        <p class="section-head-note">
+          Engineered for deterministic systems, cryptographic protocols, networking infrastructure, and high-assurance native software.
+        </p>
+      </div>
+
+      <p class="section-intro">
+        Created by <strong>Dr Maxim Orlovsky</strong> at <a href="https://ubideco.org">UBIDECO Labs</a> (Institute for Distributed and Cognitive Systems, Switzerland), Gig treats every safety guarantee as a compile-time invariant rather than a runtime tax:
+      </p>
+
+      <div class="goals-ledger">
+        <div class="goal-row">
+          <h3>Zero Runtime, Zero Garbage Collector</h3>
+          <p>No VM, no tracing GC, no hidden heap allocations, and no mandatory scheduler. Allocation is always explicit via <code>std.mem.Allocator</code> or stack-first <code>region</code> arenas, and safety qualifiers erase before machine codegen.</p>
+        </div>
+
+        <div class="goal-row">
+          <h3>Memory Safety Without Lifetime Annotations</h3>
+          <p>Removing <code>&amp;mut</code> and anchoring borrows to lexical scopes and named <code>region</code> blocks lets the compiler prove freedom from use-after-move, use-after-free, double-free, and dangling escapes without <code>'a</code> annotations on structs.</p>
+        </div>
+
+        <div class="goal-row">
+          <h3>Concurrency-Lifetime Rule &amp; Data-Race Freedom</h3>
+          <p>Every spawned task must terminate before any memory it borrows can be reclaimed &mdash; even across deep suspension calls. Shared state is transitively <code>frozen T</code>, plain immutable, or explicitly wrapped in <code>std.sync.Mutex(T)</code>.</p>
+        </div>
+
+        <div class="goal-row">
+          <h3>Functional Immutability at Bare-Metal Speed</h3>
+          <p>All bindings are <code>const</code> and zero mutable globals exist. Uniqueness (<code>unique T</code>) guarantees alias count one with zero live borrows, enabling pure <code>with</code> updates and guaranteed <em>O</em>(1)-stack <code>tail return</code> loops.</p>
+        </div>
+
+        <div class="goal-row">
+          <h3>Deterministic Automatic &amp; Linear Cleanup</h3>
+          <p>Types defining <code>deinit(self: unique T)</code> clean up automatically in strict LIFO order on every exit path (normal, <code>try</code>, <code>break</code>, <code>return</code>), while <code>pub const must_consume = true;</code> makes dropped resources a compile error.</p>
+        </div>
+
+        <div class="goal-row">
+          <h3>Explicit, Auditable <code>unsafe</code> Boundary</h3>
+          <p>Hardware access, inline <code>asm</code>, C FFI, atomics, and raw pointers (<code>*raw T</code>) remain first-class capabilities, strictly contained inside <code>unsafe { ... }</code> or <code>unsafe fn</code> so security reviews concentrate on tiny, typed cores.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section id="features" class="home-section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Language Features</h2>
+          <p class="section-head-note">
+            Forked from Zig 0.17.1 &middot; <strong>12 new keywords</strong> + <strong>40 retained Zig keywords</strong>
+          </p>
+        </div>
+
+        <div class="feature-matrix">
+          <article class="feature-tile">
+            <h3><a href="gig-keywords.html#ownership">Zero <code>var</code> &amp; Pure Affine Ownership</a></h3>
+            <p class="feature-chips"><code>unique</code> &middot; <code>move</code> &middot; <code>with</code></p>
+            <p>
+              Every binding is <code>const</code>; <code>var</code>, <code>&amp;mut</code>, and <code>+=</code> do not exist. State updates consume an exclusively owned <code>unique T</code> via <code>move</code> or <code>with</code> and return the updated value. Use-after-move is a compile error; <code>deinit</code> and linear <code>must_consume</code> guarantee deterministic cleanup.
+            </p>
+            <div class="feature-snippet">const s1 = with(move s0, .{ .n = s0.n + 1 });</div>
+            <p class="feature-link"><a href="gig-keywords.html#ownership">Ownership &amp; <code>with</code> reference &rarr;</a></p>
+          </article>
+
+          <article class="feature-tile">
+            <h3><a href="gig-keywords.html#immutability">Deep Transitive Immutability</a></h3>
+            <p class="feature-chips"><code>freeze</code> &middot; <code>frozen</code></p>
+            <p>
+              Unlike shallow <code>const</code> in C or Zig, <code>freeze(move x)</code> consumes a <code>unique T</code> (rejecting any surviving live borrow) and yields <code>frozen T</code>, transitively locking every reachable field, slice, and pointer. Frozen graphs share across concurrent tasks with zero locks or atomic refcounts.
+            </p>
+            <div class="feature-snippet">const cfg: frozen Config = freeze(move raw);</div>
+            <p class="feature-link"><a href="gig-keywords.html#immutability"><code>freeze</code> &amp; <code>frozen</code> semantics &rarr;</a></p>
+          </article>
+
+          <article class="feature-tile">
+            <h3><a href="gig-keywords.html#regions">Lexical Regions Without Lifetimes</a></h3>
+            <p class="feature-chips"><code>region</code></p>
+            <p>
+              Every lexical scope defines an implicit lifetime, and named <code>region name { ... }</code> blocks provide chunked arenas whose first 2 KiB live directly in the caller&rsquo;s stack frame. Escaping a reference past its region is a compile error; optional <code>region(a, b.*)</code> disambiguates borrowed returns.
+            </p>
+            <div class="feature-snippet">region scratch { const a = scratch.allocator(); }</div>
+            <p class="feature-link"><a href="gig-keywords.html#regions">Lexical regions &amp; arenas &rarr;</a></p>
+          </article>
+
+          <article class="feature-tile">
+            <h3><a href="gig-keywords.html#concurrency">Structured Stackful Concurrency</a></h3>
+            <p class="feature-chips"><code>scope</code> &middot; <code>spawn</code> &middot; <code>join</code></p>
+            <p>
+              Every <code>spawn</code> belongs to an enclosing <code>scope</code>: no task can outlive its scope or borrow shorter-lived memory. Tasks run as 1 MiB guard-paged stackful fibers (zero <code>async</code>/<code>await</code> coloring) or on OS threads via <code>scope(io)</code> on <code>std.Io.Threaded</code>, with automatic error cancellation.
+            </p>
+            <div class="feature-snippet">scope(io) { const h = spawn work(req); try join h; }</div>
+            <p class="feature-link"><a href="gig-keywords.html#concurrency">Structured concurrency &rarr;</a></p>
+          </article>
+
+          <article class="feature-tile">
+            <h3><a href="zig-to-gig.html#loops">Guaranteed <em>O</em>(1) Tail-Call Loops</a></h3>
+            <p class="feature-chips"><code>tail</code></p>
+            <p>
+              Without <code>var</code> or <code>while (c) : (step)</code>, stateful iteration threads updated values and <code>unique</code> handles through <code>tail return</code>. Self tail calls lower before codegen into an in-frame loop with guaranteed <em>O</em>(1) stack space on every backend, rejecting active cleanups or stack escapes.
+            </p>
+            <div class="feature-snippet">tail return sumLoop(xs, i + 1, acc + xs[i]);</div>
+            <p class="feature-link"><a href="zig-to-gig.html#loops">Cycles &amp; loops in Gig &rarr;</a></p>
+          </article>
+
+          <article class="feature-tile">
+            <h3><a href="gig-keywords.html#unsafe">Explicit <code>unsafe</code> &amp; Raw Pointers</a></h3>
+            <p class="feature-chips"><code>unsafe</code> &middot; <code>raw</code></p>
+            <p>
+              Safe code uses only read-only <code>&amp;T</code> and <code>[]T</code> borrows. Raw pointers (<code>*raw T</code>, <code>[*]raw T</code>), inline <code>asm</code>, pointer casts, <code>undefined</code>, untagged unions, atomics, and C FFI are strictly gated behind <code>unsafe { ... }</code> or <code>unsafe fn</code>, isolating low-level cores for audit.
+            </p>
+            <div class="feature-snippet">unsafe { const ptr: *raw u8 = @ptrCast(buf); }</div>
+            <p class="feature-link"><a href="gig-keywords.html#unsafe"><code>unsafe</code> &amp; <code>raw</code> boundary &rarr;</a></p>
+          </article>
+        </div>
+
+        <div class="core-strip">
+          <div class="core-strip-top">
+            <h3>Zig&rsquo;s Systems Core Preserved &mdash; Zero Runtime, Zero GC</h3>
+            <a href="gig-vs-zig.html">Compare Gig vs. Zig &amp; compiler architecture &rarr;</a>
+          </div>
+          <div class="core-strip-grid">
+            <div class="core-stat">
+              <p class="core-stat-title"><code>comptime</code> &amp; <code>@typeInfo</code></p>
+              <p>Compile-time generics, type reflection, and zero-macro metaprogramming preserved verbatim.</p>
+            </div>
+            <div class="core-stat">
+              <p class="core-stat-title"><code>!T</code> Errors &amp; <code>?T</code> Optionals</p>
+              <p>Explicit <code>try</code>, <code>catch</code>, <code>orelse</code>, <code>defer</code>, and <code>errdefer</code> error-handling flow.</p>
+            </div>
+            <div class="core-stat">
+              <p class="core-stat-title">Explicit Allocators</p>
+              <p>No hidden heap allocation; <code>Allocator</code> returns affine <code>OwnedSlice</code> &amp; <code>OwnedBox</code>.</p>
+            </div>
+            <div class="core-stat">
+              <p class="core-stat-title">Native x86_64 &amp; C11</p>
+              <p>All safety qualifiers erase before codegen; emit native binaries or readable C11 (<code>-ofmt=c</code>).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="explore" class="home-section home-section-tint">
+      <div class="wrap split-band">
+        <div>
+          <h2>Guides &amp; Language Reference</h2>
+          <p>
+            Every part of Gig&rsquo;s transition from Zig is documented directly from the compiler specification and pure-Gig standard library:
+          </p>
+
+          <ul class="doc-dir">
+            <li>
+              <a href="zig-to-gig.html">
+                <span class="doc-dir-title">From Zig to Gig: Standard Patterns</span>
+                <span class="doc-dir-tag">7 chapters</span>
+                <span class="doc-dir-desc">Side-by-side Zig vs. Gig implementations for cycles (<code>tail return</code>), structs, arrays, iterators, regions, containers, concurrency, <code>Mutex(T)</code>, streams, and FFI.</span>
+              </a>
+            </li>
+            <li>
+              <a href="gig-keywords.html">
+                <span class="doc-dir-title">New Gig Keywords Reference</span>
+                <span class="doc-dir-tag">12 keywords</span>
+                <span class="doc-dir-desc">Complete syntax, compile-time rules, and C11 lowering for <code>unique</code>, <code>move</code>, <code>with</code>, <code>freeze</code>, <code>frozen</code>, <code>region</code>, <code>scope</code>, <code>spawn</code>, <code>join</code>, <code>tail</code>, <code>unsafe</code>, and <code>raw</code>.</span>
+              </a>
+            </li>
+            <li>
+              <a href="zig-keywords.html">
+                <span class="doc-dir-title">Retained &amp; Removed Zig Keywords</span>
+                <span class="doc-dir-tag">40 kept &middot; 6 dropped</span>
+                <span class="doc-dir-desc">Exact catalog of all 40 Zig keywords retained in Gig, their Gig-specific invariants, and the 6 removed keywords (<code>var</code>, <code>threadlocal</code>, <code>suspend</code>, <code>resume</code>, <code>nosuspend</code>, <code>async</code>).</span>
+              </a>
+            </li>
+            <li>
+              <a href="gig-vs-zig.html">
+                <span class="doc-dir-title">Gig vs. Zig &amp; Compiler Architecture</span>
+                <span class="doc-dir-tag">5 stages</span>
+                <span class="doc-dir-desc">Feature comparison table, five-stage verification and lowering pipeline (<code>Gig/Check.zig</code> &rarr; <code>Gig/Lower.zig</code>), runtime internals, and implementation status.</span>
+              </a>
+            </li>
+            <li>
+              <a href="stdlib.html">
+                <span class="doc-dir-title">Standard Library &amp; Porting Conventions</span>
+                <span class="doc-dir-tag">~62.9k LOC</span>
+                <span class="doc-dir-desc">Zero-<code>var</code> standard library architecture: immutable <code>Io.Writer</code>/<code>Io.Reader</code>, owned nodes, versioned cursors, module coverage, and leak-checked tests.</span>
+              </a>
+            </li>
+            <li>
+              <a href="status.html">
+                <span class="doc-dir-title">Language Status: Done &amp; Pending</span>
+                <span class="doc-dir-tag">Phases 0&ndash;9</span>
+                <span class="doc-dir-desc">Transparent breakdown of completed compiler, safety-checker, concurrency, and stdlib work versus pending items toward self-hosting.</span>
+              </a>
+            </li>
+            <li>
+              <a href="support.html">
+                <span class="doc-dir-title">Support &amp; Sponsors</span>
+                <span class="doc-dir-tag">Patronage</span>
+                <span class="doc-dir-desc">Founding sponsor Pandora Prime Inc., UBIDECO Labs backing, sponsorship enquiries, and Bitcoin donation details.</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h2>Build &amp; Test from Source</h2>
+          <p>
+            The stage-0 Gig compiler is implemented in Zig (built with a host Zig 0.17.1 toolchain) and ships with native x86_64 and C11 backends plus a zero-<code>var</code> standard library.
+          </p>
+
+          <div class="status-bar">
+            <div class="status-cell">
+              <p class="status-val">Zig 0.17.1</p>
+              <p class="status-key">Stage-0 host base</p>
+            </div>
+            <div class="status-cell">
+              <p class="status-val">94+ E2E</p>
+              <p class="status-key">Language test cases</p>
+            </div>
+            <div class="status-cell">
+              <p class="status-val">~1,160</p>
+              <p class="status-key">Leak-checked std tests</p>
+            </div>
+          </div>
+
+          <pre><code># Clone &amp; build the stage-0 Gig compiler
+git clone https://github.com/UBIDECO/gig.git
+cd gig
+zig build -Dno-lib
+zig build test-gig -Dno-lib
+
+# Run the Gig CLI on .gig sources
+./zig-out/bin/gig version
+./zig-out/bin/gig fmt --check path/to/file.gig
+./zig-out/bin/gig build-exe --zig-lib-dir ./lib main.gig
+./zig-out/bin/gig test --zig-lib-dir ./lib lib/std/std.gig</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="logo.svg" width="28" height="28" alt="">
+          <span>Gig Programming Language</span>
+        </div>
+        <p>
+          Memory-safe, runtime-less systems programming derived from Zig. Distributed under the MIT License.
+        </p>
+        <p>
+          Pure HTML5 &amp; CSS3 &mdash; no JavaScript, animations, cookies, or trackers.
+        </p>
+      </div>
+
+      <div>
+        <p class="footer-heading">Documentation</p>
+        <ul class="footer-links">
+          <li><a href="zig-to-gig.html">From Zig to Gig</a></li>
+          <li><a href="gig-keywords.html">New Gig Keywords (12)</a></li>
+          <li><a href="zig-keywords.html">Retained &amp; Removed Zig Keywords</a></li>
+          <li><a href="gig-vs-zig.html">Gig vs. Zig &amp; Architecture</a></li>
+          <li><a href="stdlib.html">Standard Library</a></li>
+          <li><a href="status.html">Language Status</a></li>
+          <li><a href="support.html">Support &amp; Sponsors</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-heading">Creator &amp; Affiliation</p>
+        <p>
+          Created by <strong>Dr Maxim Orlovsky</strong>.<br>
+          &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
+        </p>
+        <p>
+          Source repository: <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

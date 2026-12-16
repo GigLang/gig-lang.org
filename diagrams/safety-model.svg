@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 270" role="img" aria-label="Gig compile-time value lifecycle: unique T affine ownership transitions via move and with, deep immutability via freeze to frozen T, zero-lock sharing inside structured scope and spawn, stack-first region arena lifetimes, and isolated unsafe raw pointer boundary">
+  <defs>
+    <marker id="arr-g2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .box { fill: #ffffff; stroke: #132a1c; stroke-width: 1.5; }
+      .box-green { fill: #f4f8f5; stroke: #16a34a; stroke-width: 1.8; }
+      .box-dash { fill: #f9fbf9; stroke: #76c595; stroke-width: 1.4; stroke-dasharray: 5 3; }
+      .bar { fill: #16a34a; }
+      .bar-dark { fill: #132a1c; }
+      .title { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 700; fill: #0a140d; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 11px; font-weight: 600; fill: #116a34; }
+      .txt { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #141d17; }
+      .muted { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10.5px; fill: #4a5b50; }
+      .arr { stroke: #16a34a; stroke-width: 2; fill: none; }
+      .label-bg { fill: #dcfce7; stroke: #76c595; stroke-width: 1; }
+      .label-txt { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 10px; font-weight: 700; fill: #0a4622; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="960" height="270"/>
+
+  <!-- Step 1: Unique Owner -->
+  <g transform="translate(16, 18)">
+    <rect class="box-green" width="204" height="128"/>
+    <rect class="bar" width="204" height="4"/>
+    <text x="12" y="26" class="title">Affine Owner</text>
+    <text x="12" y="45" class="mono">s0: unique State</text>
+    <text x="12" y="68" class="txt">· Alias count = 1, zero borrows</text>
+    <text x="12" y="86" class="txt">· Functional update: with(move s0)</text>
+    <text x="12" y="104" class="txt">· Use-after-move = compile error</text>
+    <text x="12" y="120" class="muted">· Auto LIFO deinit / must_consume</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line class="arr" x1="220" y1="82" x2="314" y2="82" marker-end="url(#arr-g2)"/>
+  <rect class="label-bg" x="225" y="54" width="84" height="20"/>
+  <text x="267" y="68" text-anchor="middle" class="label-txt">freeze(move)</text>
+
+  <!-- Step 2: Deeply Frozen -->
+  <g transform="translate(318, 18)">
+    <rect class="box-green" width="204" height="128"/>
+    <rect class="bar" width="204" height="4"/>
+    <text x="12" y="26" class="title">Deeply Immutable</text>
+    <text x="12" y="45" class="mono">req: frozen Request</text>
+    <text x="12" y="68" class="txt">· Transitively read-only graph</text>
+    <text x="12" y="86" class="txt">· Rejects live borrows at freeze</text>
+    <text x="12" y="104" class="txt">· Copy &amp; share freely across tasks</text>
+    <text x="12" y="120" class="muted">· Zero locks · zero atomic refcounts</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line class="arr" x1="522" y1="82" x2="616" y2="82" marker-end="url(#arr-g2)"/>
+  <rect class="label-bg" x="526" y="54" width="86" height="20"/>
+  <text x="569" y="68" text-anchor="middle" class="label-txt">scope / spawn</text>
+
+  <!-- Step 3: Structured Concurrency -->
+  <g transform="translate(620, 18)">
+    <rect class="box-green" width="324" height="128"/>
+    <rect class="bar" width="324" height="4"/>
+    <text x="12" y="26" class="title">Structured Concurrency</text>
+    <text x="12" y="45" class="mono">scope(io) { const h = spawn f(req); join h; }</text>
+    <text x="12" y="68" class="txt">· Tasks bounded by lexical scope — no orphans</text>
+    <text x="12" y="86" class="txt">· Guard-paged stackful fibers or OS threads</text>
+    <text x="12" y="104" class="txt">· Error exit automatically cancels &amp; drains siblings</text>
+    <text x="12" y="120" class="muted">· Shared mutation only via std.sync.Mutex(T)</text>
+  </g>
+
+  <!-- Bottom Row: Lexical Regions + Isolated Unsafe Core -->
+  <g transform="translate(16, 166)">
+    <rect class="box-dash" width="512" height="86"/>
+    <text x="14" y="24" class="title">Lexical Regions (No 'a Lifetime Annotations)</text>
+    <text x="14" y="44" class="mono">region scratch { const alloc = scratch.allocator(); ... }</text>
+    <text x="14" y="64" class="txt">First 2 KiB live directly in the caller stack frame; escape past region exit is rejected at compile time.</text>
+    <text x="14" y="79" class="muted">Optional region(a, b.*) clause disambiguates borrowed return provenance.</text>
+  </g>
+
+  <g transform="translate(548, 166)">
+    <rect class="box" width="396" height="86"/>
+    <rect class="bar-dark" width="396" height="4"/>
+    <text x="14" y="26" class="title">Isolated Unsafe &amp; Raw Boundary</text>
+    <text x="14" y="46" class="mono">unsafe { const p: *raw u8 = ...; }</text>
+    <text x="14" y="66" class="txt">Raw pointers, C FFI, inline asm, atomics &amp; undefined stay strictly gated.</text>
+    <text x="14" y="80" class="muted">Safe callers see only read-only &amp;T / []T borrows and unique handles.</text>
+  </g>
+</svg>
