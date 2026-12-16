@@ -97,7 +97,7 @@
       <div class="code-window" aria-label="Canonical pure-Gig example">
         <div class="code-window-bar">
           <span class="code-window-file">handle.gig</span>
-          <span class="code-window-meta">pure Gig &middot; zero var &middot; zero lifetimes</span>
+          <span class="code-window-meta">no mutability &middot; sturctured concurrency</span>
         </div>
         <pre><code>const std = @import("std");
 
@@ -244,10 +244,6 @@ fn handle(io: std.Io, conn: unique Connection) !void {
           Engineered for deterministic systems, cryptographic protocols, networking infrastructure, and high-assurance native software.
         </p>
       </div>
-
-      <p class="section-intro">
-        Created by <strong>Dr Maxim Orlovsky</strong> at <a href="https://ubideco.org">UBIDECO Labs</a> (Institute for Distributed and Cognitive Systems, Switzerland), Gig treats every safety guarantee as a compile-time invariant rather than a runtime tax:
-      </p>
 
       <div class="goals-ledger">
         <div class="goal-row">
