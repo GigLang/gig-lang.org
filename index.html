@@ -51,6 +51,20 @@
         <a href="support.html">Support</a>
         <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
       </nav>
+      <details class="topbar-menu">
+        <summary class="topbar-menu-btn">Menu</summary>
+        <nav class="topbar-menu-panel" aria-label="Mobile navigation">
+          <a href="index.html" aria-current="page">Overview</a>
+          <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+          <a href="gig-keywords.html">Gig Keywords</a>
+          <a href="zig-keywords.html">Zig Keywords</a>
+          <a href="gig-vs-zig.html">Architecture</a>
+          <a href="stdlib.html">Stdlib</a>
+          <a href="status.html">Status</a>
+          <a href="support.html">Support</a>
+          <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
+        </nav>
+      </details>
     </div>
   </header>
 
@@ -62,7 +76,7 @@
           <h1>Gig</h1>
         </div>
         <p class="hero-tagline">
-          Memory-safe coroutine-based runtime-less</br>system programming
+          Memory-safe coroutine-based runtime-less<br class="desktop-br"> system programming
         </p>
         <p class="hero-desc">
           No garbage collector, no VM, no mandatory scheduler, no mutable variables (<code>var</code>), no mutable borrows (<code>&amp;mut</code>), and no lifetime annotations (<code>'a</code>). Stackful runtime-less coroutines and continuations instead of <code>async/await</code>.
@@ -125,7 +139,10 @@ fn handle(io: std.Io, conn: unique Connection) !void {
       </p>
 
       <figure>
-        <img src="diagrams/gig-synthesis.svg" width="980" height="480" alt="Infographic showing how Gig unifies Zig's systems core, Rust's memory safety without lifetimes, Go's stackful coroutines without a runtime, and functional structured concurrency and immutability at bare-metal systems level">
+        <picture>
+          <source media="(max-width: 680px)" srcset="diagrams/gig-synthesis-mobile.svg" width="360" height="448">
+          <img src="diagrams/gig-synthesis.svg" width="980" height="480" alt="Infographic showing how Gig unifies Zig's systems core, Rust's memory safety without lifetimes, Go's stackful coroutines without a runtime, and functional structured concurrency and immutability at bare-metal systems level">
+        </picture>
         <figcaption>
           Gig&rsquo;s four-paradigm synthesis: keeping explicit control from Zig, compile-time ownership from Rust, uncolored stackful concurrency from Go, and deep immutability from functional languages &mdash; without lifetimes, <code>&amp;mut</code>, GC, or hidden runtimes.
         </figcaption>

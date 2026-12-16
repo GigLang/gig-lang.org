@@ -51,6 +51,20 @@
         <a href="support.html">Support</a>
         <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
       </nav>
+      <details class="topbar-menu">
+        <summary class="topbar-menu-btn">Menu</summary>
+        <nav class="topbar-menu-panel" aria-label="Mobile navigation">
+          <a href="index.html">Overview</a>
+          <a href="zig-to-gig.html" aria-current="page">Zig &rarr; Gig</a>
+          <a href="gig-keywords.html">Gig Keywords</a>
+          <a href="zig-keywords.html">Zig Keywords</a>
+          <a href="gig-vs-zig.html">Architecture</a>
+          <a href="stdlib.html">Stdlib</a>
+          <a href="status.html">Status</a>
+          <a href="support.html">Support</a>
+          <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
+        </nav>
+      </details>
     </div>
   </header>
 
@@ -106,94 +120,94 @@
             </thead>
             <tbody>
               <tr>
-                <td><code>var x: u32 = 0; x += 1;</code></td>
-                <td><code>var</code>, reassignment, and <code>+=</code> do not exist</td>
-                <td>Immutable <code>const</code> steps, <code>if</code>/<code>switch</code>/block expressions, destructuring (<a href="#mutability">&sect;1</a>)</td>
+                <td data-label="Standard Zig Pattern"><code>var x: u32 = 0; x += 1;</code></td>
+                <td data-label="Why It Fails in Gig"><code>var</code>, reassignment, and <code>+=</code> do not exist</td>
+                <td data-label="How to Write It in Gig">Immutable <code>const</code> steps, <code>if</code>/<code>switch</code>/block expressions, destructuring (<a href="#mutability">&sect;1</a>)</td>
               </tr>
               <tr>
-                <td><code>fn bump(s: *State) void { s.n += 1; }</code></td>
-                <td>No mutable pointers (<code>*T</code>) or field assignment</td>
-                <td>Consume-and-return on <code>unique State</code> with <code>move</code> and <code>with(move s, .{ ... })</code> (<a href="#mutability">&sect;1</a>)</td>
+                <td data-label="Standard Zig Pattern"><code>fn bump(s: *State) void { s.n += 1; }</code></td>
+                <td data-label="Why It Fails in Gig">No mutable pointers (<code>*T</code>) or field assignment</td>
+                <td data-label="How to Write It in Gig">Consume-and-return on <code>unique State</code> with <code>move</code> and <code>with(move s, .{ ... })</code> (<a href="#mutability">&sect;1</a>)</td>
               </tr>
               <tr>
-                <td><code>arr[i] = v;</code> / <code>fn fill(out: []u8)</code></td>
-                <td>Safe arrays and <code>[]T</code> slices are strictly read-only</td>
-                <td><code>std.mem.arrayWith</code>, <code>OwnedSlice(T).set</code>, value returns, or <code>&amp;std.Io.Writer</code> (<a href="#mutability">&sect;1</a>)</td>
+                <td data-label="Standard Zig Pattern"><code>arr[i] = v;</code> / <code>fn fill(out: []u8)</code></td>
+                <td data-label="Why It Fails in Gig">Safe arrays and <code>[]T</code> slices are strictly read-only</td>
+                <td data-label="How to Write It in Gig"><code>std.mem.arrayWith</code>, <code>OwnedSlice(T).set</code>, value returns, or <code>&amp;std.Io.Writer</code> (<a href="#mutability">&sect;1</a>)</td>
               </tr>
               <tr>
-                <td>Sharing a <code>const</code> graph across tasks</td>
-                <td><code>const</code> is shallow; mutable aliases are rejected</td>
-                <td><code>const f = freeze(move x);</code> producing deeply immutable <code>frozen T</code> (<a href="#mutability">&sect;1</a>)</td>
+                <td data-label="Standard Zig Pattern">Sharing a <code>const</code> graph across tasks</td>
+                <td data-label="Why It Fails in Gig"><code>const</code> is shallow; mutable aliases are rejected</td>
+                <td data-label="How to Write It in Gig"><code>const f = freeze(move x);</code> producing deeply immutable <code>frozen T</code> (<a href="#mutability">&sect;1</a>)</td>
               </tr>
               <tr>
-                <td><code>while (i &lt; n) : (i += 1) { acc += xs[i]; }</code></td>
-                <td>No <code>var</code> and no <code>while (...) : (step)</code> clause</td>
-                <td>Self-recursive <code>tail return</code> helper (guaranteed <em>O</em>(1) stack loop) (<a href="#loops">&sect;2</a>)</td>
+                <td data-label="Standard Zig Pattern"><code>while (i &lt; n) : (i += 1) { acc += xs[i]; }</code></td>
+                <td data-label="Why It Fails in Gig">No <code>var</code> and no <code>while (...) : (step)</code> clause</td>
+                <td data-label="How to Write It in Gig">Self-recursive <code>tail return</code> helper (guaranteed <em>O</em>(1) stack loop) (<a href="#loops">&sect;2</a>)</td>
               </tr>
               <tr>
-                <td><code>var found: ?usize = null; for (xs) ...</code></td>
-                <td>Cannot mutate <code>found</code> from inside <code>for</code></td>
-                <td>Direct <code>return</code> or <code>break :blk val</code> from a labeled block (<a href="#loops">&sect;2</a>)</td>
+                <td data-label="Standard Zig Pattern"><code>var found: ?usize = null; for (xs) ...</code></td>
+                <td data-label="Why It Fails in Gig">Cannot mutate <code>found</code> from inside <code>for</code></td>
+                <td data-label="How to Write It in Gig">Direct <code>return</code> or <code>break :blk val</code> from a labeled block (<a href="#loops">&sect;2</a>)</td>
               </tr>
               <tr>
-                <td><code>while (it.next()) |part| { ... }</code></td>
-                <td><code>it.next()</code> cannot mutate <code>&amp;it</code> in place</td>
-                <td>Value-returning <code>const it1, const item = it0.next();</code> + <code>tail return</code> (<a href="#loops">&sect;2</a>)</td>
+                <td data-label="Standard Zig Pattern"><code>while (it.next()) |part| { ... }</code></td>
+                <td data-label="Why It Fails in Gig"><code>it.next()</code> cannot mutate <code>&amp;it</code> in place</td>
+                <td data-label="How to Write It in Gig">Value-returning <code>const it1, const item = it0.next();</code> + <code>tail return</code> (<a href="#loops">&sect;2</a>)</td>
               </tr>
               <tr>
-                <td><code>comptime var tbl: [N]u32 = undefined;</code></td>
-                <td>No <code>comptime var</code>, <code>undefined</code>, or comptime raw writes</td>
-                <td><code>inline for</code> for unrolling; <code>comptime</code> recursion with <code>++</code> for tables (<a href="#loops">&sect;2</a>)</td>
+                <td data-label="Standard Zig Pattern"><code>comptime var tbl: [N]u32 = undefined;</code></td>
+                <td data-label="Why It Fails in Gig">No <code>comptime var</code>, <code>undefined</code>, or comptime raw writes</td>
+                <td data-label="How to Write It in Gig"><code>inline for</code> for unrolling; <code>comptime</code> recursion with <code>++</code> for tables (<a href="#loops">&sect;2</a>)</td>
               </tr>
               <tr>
-                <td><code>*const T</code>, <code>[]const T</code>, <code>[*c]T</code>, <code>*const fn</code></td>
-                <td>Replaced by Gig capability pointers</td>
-                <td><code>&amp;T</code>, <code>[]T</code>, <code>&amp;fn (...) R</code> in safe code; <code>*raw T</code> / <code>*raw const T</code> in <code>unsafe</code> (<a href="#pointers">&sect;3</a>)</td>
+                <td data-label="Standard Zig Pattern"><code>*const T</code>, <code>[]const T</code>, <code>[*c]T</code>, <code>*const fn</code></td>
+                <td data-label="Why It Fails in Gig">Replaced by Gig capability pointers</td>
+                <td data-label="How to Write It in Gig"><code>&amp;T</code>, <code>[]T</code>, <code>&amp;fn (...) R</code> in safe code; <code>*raw T</code> / <code>*raw const T</code> in <code>unsafe</code> (<a href="#pointers">&sect;3</a>)</td>
               </tr>
               <tr>
-                <td><code>ArenaAllocator</code> for temporary scratch</td>
-                <td>Verbose and allows dangling slices to escape</td>
-                <td><code>region scratch { ... }</code> (2 KiB stack-first arena, escape-checked) (<a href="#pointers">&sect;3</a>)</td>
+                <td data-label="Standard Zig Pattern"><code>ArenaAllocator</code> for temporary scratch</td>
+                <td data-label="Why It Fails in Gig">Verbose and allows dangling slices to escape</td>
+                <td data-label="How to Write It in Gig"><code>region scratch { ... }</code> (2 KiB stack-first arena, escape-checked) (<a href="#pointers">&sect;3</a>)</td>
               </tr>
               <tr>
-                <td>Returning one of several input slices</td>
-                <td>Shortest input lifetime is assumed by default</td>
-                <td><code>fn pick(a: []u8, b: []u8) region(a) []u8</code> or <code>region(self.*)</code> (<a href="#pointers">&sect;3</a>)</td>
+                <td data-label="Standard Zig Pattern">Returning one of several input slices</td>
+                <td data-label="Why It Fails in Gig">Shortest input lifetime is assumed by default</td>
+                <td data-label="How to Write It in Gig"><code>fn pick(a: []u8, b: []u8) region(a) []u8</code> or <code>region(self.*)</code> (<a href="#pointers">&sect;3</a>)</td>
               </tr>
               <tr>
-                <td><code>gpa.alloc(T, n)</code> + <code>defer gpa.free(s)</code></td>
-                <td>Raw slices permit UAF, double-free, uninit reads</td>
-                <td><code>alloc.alloc(T, n, fill)</code> &rarr; <code>unique OwnedSlice(T)</code>, consumed by <code>free</code> (<a href="#allocation">&sect;4</a>)</td>
+                <td data-label="Standard Zig Pattern"><code>gpa.alloc(T, n)</code> + <code>defer gpa.free(s)</code></td>
+                <td data-label="Why It Fails in Gig">Raw slices permit UAF, double-free, uninit reads</td>
+                <td data-label="How to Write It in Gig"><code>alloc.alloc(T, n, fill)</code> &rarr; <code>unique OwnedSlice(T)</code>, consumed by <code>free</code> (<a href="#allocation">&sect;4</a>)</td>
               </tr>
               <tr>
-                <td><code>try list.append(x);</code> / <code>map.getPtr(k)</code></td>
-                <td>Containers cannot mutate through <code>*Self</code> or hand out <code>*V</code></td>
-                <td><code>const l1 = try l0.append(x);</code>, <code>const l2, const v = l1.pop();</code> (<a href="#allocation">&sect;4</a>)</td>
+                <td data-label="Standard Zig Pattern"><code>try list.append(x);</code> / <code>map.getPtr(k)</code></td>
+                <td data-label="Why It Fails in Gig">Containers cannot mutate through <code>*Self</code> or hand out <code>*V</code></td>
+                <td data-label="How to Write It in Gig"><code>const l1 = try l0.append(x);</code>, <code>const l2, const v = l1.pop();</code> (<a href="#allocation">&sect;4</a>)</td>
               </tr>
               <tr>
-                <td>Manual <code>defer x.deinit();</code> / <code>file.close()</code></td>
-                <td>Easy to forget or double-run on error paths</td>
-                <td>Automatic <code>deinit(unique Self)</code> drops; linear <code>must_consume</code> for <code>File</code> (<a href="#allocation">&sect;4</a>)</td>
+                <td data-label="Standard Zig Pattern">Manual <code>defer x.deinit();</code> / <code>file.close()</code></td>
+                <td data-label="Why It Fails in Gig">Easy to forget or double-run on error paths</td>
+                <td data-label="How to Write It in Gig">Automatic <code>deinit(unique Self)</code> drops; linear <code>must_consume</code> for <code>File</code> (<a href="#allocation">&sect;4</a>)</td>
               </tr>
               <tr>
-                <td><code>std.Thread.spawn</code> / legacy <code>async</code></td>
-                <td>Unstructured threads can outlive stack borrows</td>
-                <td><code>scope { const t = spawn f(x); join t; }</code> (<code>scope(io)</code> for OS threads) (<a href="#concurrency">&sect;5</a>)</td>
+                <td data-label="Standard Zig Pattern"><code>std.Thread.spawn</code> / legacy <code>async</code></td>
+                <td data-label="Why It Fails in Gig">Unstructured threads can outlive stack borrows</td>
+                <td data-label="How to Write It in Gig"><code>scope { const t = spawn f(x); join t; }</code> (<code>scope(io)</code> for OS threads) (<a href="#concurrency">&sect;5</a>)</td>
               </tr>
               <tr>
-                <td><code>mutex.lock(); defer mutex.unlock(); x += 1;</code></td>
-                <td>Lock is decoupled from the data it protects</td>
-                <td><code>const tok, const v0 = mtx.acquire(); mtx.release(move tok, move v1);</code> (<a href="#concurrency">&sect;5</a>)</td>
+                <td data-label="Standard Zig Pattern"><code>mutex.lock(); defer mutex.unlock(); x += 1;</code></td>
+                <td data-label="Why It Fails in Gig">Lock is decoupled from the data it protects</td>
+                <td data-label="How to Write It in Gig"><code>const tok, const v0 = mtx.acquire(); mtx.release(move tok, move v1);</code> (<a href="#concurrency">&sect;5</a>)</td>
               </tr>
               <tr>
-                <td><code>var buf: [64]u8 = undefined; bufPrint(&amp;buf, ...)</code></td>
-                <td>No <code>undefined</code> buffers or mutable output slices</td>
-                <td><code>fmt.bufPrint(64, ...)</code> &rarr; <code>.{ [64]u8, usize }</code>; immutable <code>Io.Writer</code> (<a href="#io-main">&sect;6</a>)</td>
+                <td data-label="Standard Zig Pattern"><code>var buf: [64]u8 = undefined; bufPrint(&amp;buf, ...)</code></td>
+                <td data-label="Why It Fails in Gig">No <code>undefined</code> buffers or mutable output slices</td>
+                <td data-label="How to Write It in Gig"><code>fmt.bufPrint(64, ...)</code> &rarr; <code>.{ [64]u8, usize }</code>; immutable <code>Io.Writer</code> (<a href="#io-main">&sect;6</a>)</td>
               </tr>
               <tr>
-                <td>Unrestricted <code>@ptrCast</code>, <code>asm</code>, <code>extern "c"</code></td>
-                <td>Unchecked operations forbidden in safe code</td>
-                <td>Isolate inside <code>unsafe { ... }</code> or <code>unsafe fn</code> with <code>*raw</code> / <code>MaybeUninit</code> (<a href="#unsafe-traps">&sect;7</a>)</td>
+                <td data-label="Standard Zig Pattern">Unrestricted <code>@ptrCast</code>, <code>asm</code>, <code>extern "c"</code></td>
+                <td data-label="Why It Fails in Gig">Unchecked operations forbidden in safe code</td>
+                <td data-label="How to Write It in Gig">Isolate inside <code>unsafe { ... }</code> or <code>unsafe fn</code> with <code>*raw</code> / <code>MaybeUninit</code> (<a href="#unsafe-traps">&sect;7</a>)</td>
               </tr>
             </tbody>
           </table>
@@ -436,38 +450,38 @@ const lut: [8]u16 = comptime buildLut(8);</code></pre>
             <tbody>
               <tr>
                 <td>Safe single-item borrow (read-only)</td>
-                <td><code>*const T</code></td>
-                <td><code>&amp;T</code> (<code>*const T</code> and <code>&amp;const T</code> are syntax errors)</td>
+                <td data-label="Zig"><code>*const T</code></td>
+                <td data-label="Gig"><code>&amp;T</code> (<code>*const T</code> and <code>&amp;const T</code> are syntax errors)</td>
               </tr>
               <tr>
                 <td>Safe slice borrow (read-only)</td>
-                <td><code>[]const T</code></td>
-                <td><code>[]T</code> (<code>[]const T</code> without <code>raw</code> is an error)</td>
+                <td data-label="Zig"><code>[]const T</code></td>
+                <td data-label="Gig"><code>[]T</code> (<code>[]const T</code> without <code>raw</code> is an error)</td>
               </tr>
               <tr>
                 <td>Sentinel-terminated read-only slice</td>
-                <td><code>[:0]const u8</code></td>
-                <td><code>[:0]u8</code></td>
+                <td data-label="Zig"><code>[:0]const u8</code></td>
+                <td data-label="Gig"><code>[:0]u8</code></td>
               </tr>
               <tr>
                 <td>Runtime function pointer</td>
-                <td><code>*const fn (u32) u32</code></td>
-                <td><code>&amp;fn (u32) u32</code> (<code>&amp;unsafe fn (...)</code> for unsafe fns)</td>
+                <td data-label="Zig"><code>*const fn (u32) u32</code></td>
+                <td data-label="Gig"><code>&amp;fn (u32) u32</code> (<code>&amp;unsafe fn (...)</code> for unsafe fns)</td>
               </tr>
               <tr>
                 <td>Mutable / unchecked pointer or slice</td>
-                <td><code>*T</code> / <code>[]T</code></td>
-                <td><code>*raw T</code> / <code>[*]raw T</code> / <code>[]raw T</code> (usable only in <code>unsafe</code>)</td>
+                <td data-label="Zig"><code>*T</code> / <code>[]T</code></td>
+                <td data-label="Gig"><code>*raw T</code> / <code>[*]raw T</code> / <code>[]raw T</code> (usable only in <code>unsafe</code>)</td>
               </tr>
               <tr>
                 <td>Read-only unchecked pointer</td>
-                <td><code>*const T</code> / <code>[*]const T</code></td>
-                <td><code>*raw const T</code> / <code>[*]raw const T</code> / <code>[*:0]raw const u8</code></td>
+                <td data-label="Zig"><code>*const T</code> / <code>[*]const T</code></td>
+                <td data-label="Gig"><code>*raw const T</code> / <code>[*]raw const T</code> / <code>[*:0]raw const u8</code></td>
               </tr>
               <tr>
                 <td>C pointer</td>
-                <td><code>[*c]T</code></td>
-                <td>Removed; use <code>?*raw T</code>, <code>[*]raw T</code>, or <code>[*:0]raw const u8</code></td>
+                <td data-label="Zig"><code>[*c]T</code></td>
+                <td data-label="Gig">Removed; use <code>?*raw T</code>, <code>[*]raw T</code>, or <code>[*:0]raw const u8</code></td>
               </tr>
             </tbody>
           </table>
@@ -620,32 +634,32 @@ pub fn cStringLen(s: [:0]u8) usize {
             </thead>
             <tbody>
               <tr>
-                <td>Identifiers matching any of the 12 new keywords</td>
-                <td>Escape with <code>@"..."</code>: e.g. <code>std.mem.@"join"</code>, <code>std.process.Child.@"spawn"</code></td>
+                <td data-label="Zig Construct">Identifiers matching any of the 12 new keywords</td>
+                <td data-label="Gig Replacement">Escape with <code>@"..."</code>: e.g. <code>std.mem.@"join"</code>, <code>std.process.Child.@"spawn"</code></td>
               </tr>
               <tr>
-                <td><code>const _ = expr;</code></td>
-                <td><code>_ = expr;</code> (<code>const _ = ...</code> is rejected)</td>
+                <td data-label="Zig Construct"><code>const _ = expr;</code></td>
+                <td data-label="Gig Replacement"><code>_ = expr;</code> (<code>const _ = ...</code> is rejected)</td>
               </tr>
               <tr>
-                <td><code>foo() catch |_| fallback</code> / <code>else |_|</code></td>
-                <td><code>foo() catch fallback</code> (wildcard error capture <code>|_|</code> is rejected; named <code>|err|</code> works)</td>
+                <td data-label="Zig Construct"><code>foo() catch |_| fallback</code> / <code>else |_|</code></td>
+                <td data-label="Gig Replacement"><code>foo() catch fallback</code> (wildcard error capture <code>|_|</code> is rejected; named <code>|err|</code> works)</td>
               </tr>
               <tr>
-                <td><code>errdefer |err| cleanup(err);</code></td>
-                <td><code>errdefer cleanup();</code> (<code>errdefer</code> takes no error capture in Gig)</td>
+                <td data-label="Zig Construct"><code>errdefer |err| cleanup(err);</code></td>
+                <td data-label="Gig Replacement"><code>errdefer cleanup();</code> (<code>errdefer</code> takes no error capture in Gig)</td>
               </tr>
               <tr>
-                <td><code>[_]u8{0} ** 64</code> or <code>"ab" ** 4</code></td>
-                <td><code>@as([64]u8, @splat(0))</code> or <code>++</code> concatenation (<code>**</code> is removed)</td>
+                <td data-label="Zig Construct"><code>[_]u8{0} ** 64</code> or <code>"ab" ** 4</code></td>
+                <td data-label="Gig Replacement"><code>@as([64]u8, @splat(0))</code> or <code>++</code> concatenation (<code>**</code> is removed)</td>
               </tr>
               <tr>
-                <td><code>fn helper(x: unique anytype)</code></td>
-                <td><code>fn helper(x: anytype) @TypeOf(x)</code> (<code>anytype</code> must be bare; uniqueness is preserved)</td>
+                <td data-label="Zig Construct"><code>fn helper(x: unique anytype)</code></td>
+                <td data-label="Gig Replacement"><code>fn helper(x: anytype) @TypeOf(x)</code> (<code>anytype</code> must be bare; uniqueness is preserved)</td>
               </tr>
               <tr>
-                <td>Shadowing an outer container declaration</td>
-                <td>Rename the local or parameter (outer declaration shadowing is an error)</td>
+                <td data-label="Zig Construct">Shadowing an outer container declaration</td>
+                <td data-label="Gig Replacement">Rename the local or parameter (outer declaration shadowing is an error)</td>
               </tr>
             </tbody>
           </table>

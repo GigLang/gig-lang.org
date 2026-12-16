@@ -34,11 +34,15 @@ The site is pure HTML5, CSS3, and standalone SVG graphics—no build step, stati
 │   ├── status.png
 │   └── support.png
 ├── diagrams/
-│   ├── gig-synthesis.svg         # Four-paradigm synthesis infographic (Zig + Rust + Go + Functional)
-│   ├── compiler-pipeline.svg     # Five-stage compiler, AIR safety checker & lowering pipeline
-│   ├── safety-model.svg          # Compile-time ownership, deep freeze, regions & structured concurrency lifecycle
-│   ├── roadmap.svg               # Component readiness chart and Stage 0 to self-hosting compiler roadmap
-│   └── pandora-prime-logo.svg    # Sponsor logo for Pandora Prime Inc.
+│   ├── gig-synthesis.svg             # Four-paradigm synthesis infographic (desktop)
+│   ├── gig-synthesis-mobile.svg      # Four-paradigm synthesis infographic (mobile)
+│   ├── compiler-pipeline.svg         # Five-stage compiler & AIR pipeline (desktop)
+│   ├── compiler-pipeline-mobile.svg  # Five-stage compiler & AIR pipeline (mobile)
+│   ├── safety-model.svg              # Compile-time ownership & concurrency lifecycle (desktop)
+│   ├── safety-model-mobile.svg       # Compile-time ownership & concurrency lifecycle (mobile)
+│   ├── roadmap.svg                   # Readiness chart and compiler roadmap (desktop)
+│   ├── roadmap-mobile.svg            # Readiness chart and compiler roadmap (mobile)
+│   └── pandora-prime-logo.svg        # Sponsor logo for Pandora Prime Inc.
 ├── CNAME                         # Custom domain declaration (gig-lang.org) for GitHub Pages
 ├── .nojekyll                     # Disables Jekyll processing on GitHub Pages
 └── .github/workflows/

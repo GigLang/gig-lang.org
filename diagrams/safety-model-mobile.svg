@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 510" role="img" aria-label="Gig compile-time value lifecycle: unique T affine ownership transitions via move and with, deep immutability via freeze to frozen T, zero-lock sharing inside structured scope and spawn, stack-first region arena lifetimes, and isolated unsafe raw pointer boundary">
+  <defs>
+    <marker id="sm-g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .box-g { fill: #f4f8f5; stroke: #16a34a; stroke-width: 1.6; }
+      .box-d { fill: #ffffff; stroke: #132a1c; stroke-width: 1.4; }
+      .box-dash { fill: #f9fbf9; stroke: #76c595; stroke-width: 1.3; stroke-dasharray: 5 3; }
+      .bar { fill: #16a34a; }
+      .bar-d { fill: #132a1c; }
+      .title { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12.2px; font-weight: 700; fill: #0a140d; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 10.4px; font-weight: 600; fill: #116a34; }
+      .txt { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10.6px; fill: #141d17; }
+      .arr { stroke: #16a34a; stroke-width: 1.8; fill: none; }
+      .pill { fill: #dcfce7; stroke: #76c595; stroke-width: 1; }
+      .pill-txt { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 9.8px; font-weight: 700; fill: #0a4622; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="360" height="510"/>
+
+  <!-- Step 1: Affine Owner -->
+  <g transform="translate(12, 12)">
+    <rect class="box-g" width="336" height="86"/>
+    <rect class="bar" width="336" height="4"/>
+    <text x="10" y="22" class="title">Affine Owner</text>
+    <text x="326" y="22" text-anchor="end" class="mono">s0: unique State</text>
+    <text x="10" y="43" class="txt">· Alias count = 1; read-only &amp;T borrows block moves</text>
+    <text x="10" y="60" class="txt">· Consume-and-return via move &amp; with(move s0, .{ ... })</text>
+    <text x="10" y="77" class="txt">· Auto LIFO deinit on exit; linear must_consume enforced</text>
+  </g>
+
+  <line class="arr" x1="180" y1="98" x2="180" y2="128" marker-end="url(#sm-g)"/>
+  <rect class="pill" x="102" y="103" width="156" height="18"/>
+  <text x="180" y="115.5" text-anchor="middle" class="pill-txt">freeze(move raw)</text>
+
+  <!-- Step 2: Deeply Immutable -->
+  <g transform="translate(12, 130)">
+    <rect class="box-g" width="336" height="74"/>
+    <rect class="bar" width="336" height="4"/>
+    <text x="10" y="22" class="title">Deeply Immutable</text>
+    <text x="326" y="22" text-anchor="end" class="mono">req: frozen Request</text>
+    <text x="10" y="43" class="txt">· Requires zero live borrows; transitively locks all fields</text>
+    <text x="10" y="60" class="txt">· Non-affine &amp; freely copyable across tasks without locks</text>
+  </g>
+
+  <line class="arr" x1="180" y1="204" x2="180" y2="234" marker-end="url(#sm-g)"/>
+  <rect class="pill" x="108" y="209" width="144" height="18"/>
+  <text x="180" y="221.5" text-anchor="middle" class="pill-txt">zero-lock sharing</text>
+
+  <!-- Step 3: Structured Concurrency -->
+  <g transform="translate(12, 236)">
+    <rect class="box-g" width="336" height="86"/>
+    <rect class="bar" width="336" height="4"/>
+    <text x="10" y="22" class="title">Structured Concurrency</text>
+    <text x="326" y="22" text-anchor="end" class="mono">scope / spawn / join</text>
+    <text x="10" y="43" class="txt">· Every task bounded by lexical scope; zero detached tasks</text>
+    <text x="10" y="60" class="txt">· Borrowed data outlives scope; error cancels siblings</text>
+    <text x="10" y="77" class="txt">· Shared mutable state only via std.sync.Mutex(T)</text>
+  </g>
+
+  <!-- Step 4: Lexical Regions -->
+  <g transform="translate(12, 336)">
+    <rect class="box-dash" width="336" height="76"/>
+    <text x="10" y="21" class="title">Lexical Regions (No 'a Lifetimes)</text>
+    <text x="10" y="39" class="mono">region scratch { const a = scratch.allocator(); }</text>
+    <text x="10" y="59" class="txt">· First 2 KiB on caller stack; escaping refs fail compilation</text>
+  </g>
+
+  <!-- Step 5: Isolated Unsafe -->
+  <g transform="translate(12, 424)">
+    <rect class="box-d" width="336" height="74"/>
+    <rect class="bar-d" width="336" height="4"/>
+    <text x="10" y="22" class="title">Isolated Unsafe &amp; Raw Boundary</text>
+    <text x="326" y="22" text-anchor="end" class="mono">unsafe { *raw T }</text>
+    <text x="10" y="43" class="txt">· Raw pointers, C FFI, inline asm &amp; atomics strictly gated</text>
+    <text x="10" y="60" class="txt">· Safe callers see only &amp;T / []T borrows &amp; unique handles</text>
+  </g>
+</svg>

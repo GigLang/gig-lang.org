@@ -51,6 +51,20 @@
         <a href="support.html">Support</a>
         <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
       </nav>
+      <details class="topbar-menu">
+        <summary class="topbar-menu-btn">Menu</summary>
+        <nav class="topbar-menu-panel" aria-label="Mobile navigation">
+          <a href="index.html">Overview</a>
+          <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+          <a href="gig-keywords.html">Gig Keywords</a>
+          <a href="zig-keywords.html">Zig Keywords</a>
+          <a href="gig-vs-zig.html" aria-current="page">Architecture</a>
+          <a href="stdlib.html">Stdlib</a>
+          <a href="status.html">Status</a>
+          <a href="support.html">Support</a>
+          <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
+        </nav>
+      </details>
     </div>
   </header>
 
@@ -104,58 +118,58 @@
             <tbody>
               <tr>
                 <td><strong>Bindings</strong></td>
-                <td><code>const</code>, <code>var</code></td>
-                <td><code>const</code> only; no <code>var</code>, no <code>+=</code>, no reassignment</td>
+                <td data-label="Zig 0.17.1"><code>const</code>, <code>var</code></td>
+                <td data-label="Gig"><code>const</code> only; no <code>var</code>, no <code>+=</code>, no reassignment</td>
               </tr>
               <tr>
                 <td><strong>Mutation</strong></td>
-                <td>In-place through <code>*T</code></td>
-                <td>Consume a <code>unique T</code> and return the updated value (<code>with(move s, .{ .f = v })</code>)</td>
+                <td data-label="Zig 0.17.1">In-place through <code>*T</code></td>
+                <td data-label="Gig">Consume a <code>unique T</code> and return the updated value (<code>with(move s, .{ .f = v })</code>)</td>
               </tr>
               <tr>
                 <td><strong>Borrows</strong></td>
-                <td><code>*T</code>, <code>*const T</code>, <code>[]T</code>, <code>[]const T</code></td>
-                <td><code>&amp;T</code> and <code>[]T</code>, both strictly read-only; no <code>&amp;mut</code></td>
+                <td data-label="Zig 0.17.1"><code>*T</code>, <code>*const T</code>, <code>[]T</code>, <code>[]const T</code></td>
+                <td data-label="Gig"><code>&amp;T</code> and <code>[]T</code>, both strictly read-only; no <code>&amp;mut</code></td>
               </tr>
               <tr>
                 <td><strong>Raw pointers</strong></td>
-                <td><code>*T</code>, <code>[*]T</code>, <code>[*c]T</code></td>
-                <td><code>*raw T</code>, <code>[*]raw T</code> inside <code>unsafe</code> only; bare <code>*T</code> and <code>[*c]T</code> are errors</td>
+                <td data-label="Zig 0.17.1"><code>*T</code>, <code>[*]T</code>, <code>[*c]T</code></td>
+                <td data-label="Gig"><code>*raw T</code>, <code>[*]raw T</code> inside <code>unsafe</code> only; bare <code>*T</code> and <code>[*c]T</code> are errors</td>
               </tr>
               <tr>
                 <td><strong>Ownership</strong></td>
-                <td>Manual, by convention</td>
-                <td><code>unique T</code> is affine: use-after-<code>move</code> is a compile error</td>
+                <td data-label="Zig 0.17.1">Manual, by convention</td>
+                <td data-label="Gig"><code>unique T</code> is affine: use-after-<code>move</code> is a compile error</td>
               </tr>
               <tr>
                 <td><strong>Immutability</strong></td>
-                <td><code>const</code> is shallow</td>
-                <td><code>freeze(move x)</code> produces <code>frozen T</code>, transitively read-only across all reachable data</td>
+                <td data-label="Zig 0.17.1"><code>const</code> is shallow</td>
+                <td data-label="Gig"><code>freeze(move x)</code> produces <code>frozen T</code>, transitively read-only across all reachable data</td>
               </tr>
               <tr>
                 <td><strong>Cleanup</strong></td>
-                <td><code>defer</code> and manual <code>deinit</code></td>
-                <td><code>deinit(self: unique T)</code> runs automatically at scope exit; <code>must_consume</code> types must be consumed</td>
+                <td data-label="Zig 0.17.1"><code>defer</code> and manual <code>deinit</code></td>
+                <td data-label="Gig"><code>deinit(self: unique T)</code> runs automatically at scope exit; <code>must_consume</code> types must be consumed</td>
               </tr>
               <tr>
                 <td><strong>Memory lifetime</strong></td>
-                <td>Up to the programmer</td>
-                <td>Lexical scopes and <code>region name { }</code> arenas; escaping references fail compilation</td>
+                <td data-label="Zig 0.17.1">Up to the programmer</td>
+                <td data-label="Gig">Lexical scopes and <code>region name { }</code> arenas; escaping references fail compilation</td>
               </tr>
               <tr>
                 <td><strong>Concurrency</strong></td>
-                <td><code>std.Io</code> / detached threads</td>
-                <td><code>scope { spawn f(x); join t }</code>: no task outlives its scope; fibers default, OS threads via <code>scope(io)</code></td>
+                <td data-label="Zig 0.17.1"><code>std.Io</code> / detached threads</td>
+                <td data-label="Gig"><code>scope { spawn f(x); join t }</code>: no task outlives its scope; fibers default, OS threads via <code>scope(io)</code></td>
               </tr>
               <tr>
                 <td><strong>Loops with state</strong></td>
-                <td><code>var</code> and <code>while (c) : (step)</code></td>
-                <td><code>tail return f(...)</code>, guaranteed <em>O</em>(1) stack space</td>
+                <td data-label="Zig 0.17.1"><code>var</code> and <code>while (c) : (step)</code></td>
+                <td data-label="Gig"><code>tail return f(...)</code>, guaranteed <em>O</em>(1) stack space</td>
               </tr>
               <tr>
                 <td><strong>Unsafe operations</strong></td>
-                <td>Allowed everywhere</td>
-                <td>Strictly gated behind <code>unsafe { }</code> or <code>unsafe fn</code></td>
+                <td data-label="Zig 0.17.1">Allowed everywhere</td>
+                <td data-label="Gig">Strictly gated behind <code>unsafe { }</code> or <code>unsafe fn</code></td>
               </tr>
             </tbody>
           </table>
@@ -201,7 +215,10 @@ const l1 = push(move l0, 1); // `l0` is moved; using it again is a compile error
         </p>
 
         <figure>
-          <img src="diagrams/compiler-pipeline.svg" width="960" height="258" alt="Five-stage Gig compiler pipeline: Frontend to ZIR, Sema to Annotated AIR, Gig/Check safety verifier, Gig/Lower lowering pass, and native or C11 codegen">
+          <picture>
+            <source media="(max-width: 680px)" srcset="diagrams/compiler-pipeline-mobile.svg" width="360" height="492">
+            <img src="diagrams/compiler-pipeline.svg" width="960" height="258" alt="Five-stage Gig compiler pipeline: Frontend to ZIR, Sema to Annotated AIR, Gig/Check safety verifier, Gig/Lower lowering pass, and native or C11 codegen">
+          </picture>
           <figcaption>
             Compilation pipeline of the stage-0 Gig compiler. Safety proofs run over typed Annotated AIR in <code>src/Gig/Check.zig</code>; <code>src/Gig/Lower.zig</code> then erases markers, expands destructors and inline regions, and lowers self-tail calls into <em>O</em>(1) loops before native or C11 code generation.
           </figcaption>
@@ -268,46 +285,46 @@ const l1 = push(move l0, 1); // `l0` is moved; using it again is a compile error
             </thead>
             <tbody>
               <tr>
-                <td class="num">0–2</td>
-                <td>Rebrand, Frontend, <code>unsafe</code> Boundary</td>
-                <td><span class="status-tag status-done">Done</span></td>
-                <td>Decoupled <code>src/frontend/</code>, <code>gig fmt</code>, zero-Zig-compat diagnostics, strict <code>Block.unsafe_ctx</code> gating</td>
+                <td class="num" data-label="Phase">0–2</td>
+                <td data-label="Area">Rebrand, Frontend, <code>unsafe</code> Boundary</td>
+                <td data-label="Status"><span class="status-tag status-done">Done</span></td>
+                <td data-label="Current State &amp; Open Work">Decoupled <code>src/frontend/</code>, <code>gig fmt</code>, zero-Zig-compat diagnostics, strict <code>Block.unsafe_ctx</code> gating</td>
               </tr>
               <tr>
-                <td class="num">3–4</td>
-                <td>Types &amp; Safety Checker</td>
-                <td><span class="status-tag status-done">Done</span></td>
-                <td>Moves, borrows, <code>freeze</code>, regions, drop flags, <code>must_consume</code>, <code>if</code> captures. Open: drops for <code>while</code>/<code>for</code>/<code>switch</code>/<code>catch</code> captures, aggregate field drop glue, borrows stored in struct fields</td>
+                <td class="num" data-label="Phase">3–4</td>
+                <td data-label="Area">Types &amp; Safety Checker</td>
+                <td data-label="Status"><span class="status-tag status-done">Done</span></td>
+                <td data-label="Current State &amp; Open Work">Moves, borrows, <code>freeze</code>, regions, drop flags, <code>must_consume</code>, <code>if</code> captures. Open: drops for <code>while</code>/<code>for</code>/<code>switch</code>/<code>catch</code> captures, aggregate field drop glue, borrows stored in struct fields</td>
               </tr>
               <tr>
-                <td class="num">5</td>
-                <td><code>scope</code> / <code>spawn</code> / <code>join</code></td>
-                <td><span class="status-tag status-done">Done</span></td>
-                <td>Cooperative fibers default; OS threads via <code>scope(io)</code> on Linux x86_64 (up to 256 concurrent threads). Open: automatic I/O suspension, thread pool, aarch64 execution</td>
+                <td class="num" data-label="Phase">5</td>
+                <td data-label="Area"><code>scope</code> / <code>spawn</code> / <code>join</code></td>
+                <td data-label="Status"><span class="status-tag status-done">Done</span></td>
+                <td data-label="Current State &amp; Open Work">Cooperative fibers default; OS threads via <code>scope(io)</code> on Linux x86_64 (up to 256 concurrent threads). Open: automatic I/O suspension, thread pool, aarch64 execution</td>
               </tr>
               <tr>
-                <td class="num">6</td>
-                <td>Lowering, Tail Calls, FBIP</td>
-                <td><span class="status-tag status-partial">Partial</span></td>
-                <td>Self-tail loops on all backends, 2 KiB stack regions, C/LLVM cross-fn tail calls. Open: in-place reuse (FBIP) for <code>with</code> (currently rebuilds field-by-field), native-backend cross-fn tail calls, linked LLVM backend</td>
+                <td class="num" data-label="Phase">6</td>
+                <td data-label="Area">Lowering, Tail Calls, FBIP</td>
+                <td data-label="Status"><span class="status-tag status-partial">Partial</span></td>
+                <td data-label="Current State &amp; Open Work">Self-tail loops on all backends, 2 KiB stack regions, C/LLVM cross-fn tail calls. Open: in-place reuse (FBIP) for <code>with</code> (currently rebuilds field-by-field), native-backend cross-fn tail calls, linked LLVM backend</td>
               </tr>
               <tr>
-                <td class="num">7</td>
-                <td><code>std.Io</code>, Fibers, Continuations</td>
-                <td><span class="status-tag status-partial">Partial</span></td>
-                <td><code>FiberBackend</code>, <code>Threaded</code>, one-shot continuations, <code>std.process.Init</code>. Open: <code>io_uring</code> / <code>kqueue</code> backends</td>
+                <td class="num" data-label="Phase">7</td>
+                <td data-label="Area"><code>std.Io</code>, Fibers, Continuations</td>
+                <td data-label="Status"><span class="status-tag status-partial">Partial</span></td>
+                <td data-label="Current State &amp; Open Work"><code>FiberBackend</code>, <code>Threaded</code>, one-shot continuations, <code>std.process.Init</code>. Open: <code>io_uring</code> / <code>kqueue</code> backends</td>
               </tr>
               <tr>
-                <td class="num">8</td>
-                <td>Standard Library</td>
-                <td><span class="status-tag status-partial">Partial</span></td>
-                <td>~62,900 lines of pure Gig across 167 files (<a href="stdlib.html">details</a>). Open: <code>compress</code>, <code>json</code>/<code>zon</code>, <code>http</code>/<code>net</code>, <code>Build</code>, other OSes</td>
+                <td class="num" data-label="Phase">8</td>
+                <td data-label="Area">Standard Library</td>
+                <td data-label="Status"><span class="status-tag status-partial">Partial</span></td>
+                <td data-label="Current State &amp; Open Work">~62,900 lines of pure Gig across 167 files (<a href="stdlib.html">details</a>). Open: <code>compress</code>, <code>json</code>/<code>zon</code>, <code>http</code>/<code>net</code>, <code>Build</code>, other OSes</td>
               </tr>
               <tr>
-                <td class="num">9</td>
-                <td>Tooling &amp; Self-Hosting</td>
-                <td><span class="status-tag">Planned</span></td>
-                <td><code>Maker.gig</code> build runner, ported CLI tools, Stage 0–3 self-hosting bootstrap</td>
+                <td class="num" data-label="Phase">9</td>
+                <td data-label="Area">Tooling &amp; Self-Hosting</td>
+                <td data-label="Status"><span class="status-tag">Planned</span></td>
+                <td data-label="Current State &amp; Open Work"><code>Maker.gig</code> build runner, ported CLI tools, Stage 0–3 self-hosting bootstrap</td>
               </tr>
             </tbody>
           </table>

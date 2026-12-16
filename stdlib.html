@@ -51,6 +51,20 @@
         <a href="support.html">Support</a>
         <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
       </nav>
+      <details class="topbar-menu">
+        <summary class="topbar-menu-btn">Menu</summary>
+        <nav class="topbar-menu-panel" aria-label="Mobile navigation">
+          <a href="index.html">Overview</a>
+          <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+          <a href="gig-keywords.html">Gig Keywords</a>
+          <a href="zig-keywords.html">Zig Keywords</a>
+          <a href="gig-vs-zig.html">Architecture</a>
+          <a href="stdlib.html" aria-current="page">Stdlib</a>
+          <a href="status.html">Status</a>
+          <a href="support.html">Support</a>
+          <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
+        </nav>
+      </details>
     </div>
   </header>
 
@@ -136,53 +150,53 @@
             <tbody>
               <tr>
                 <td><code>lang</code> &amp; <code>start</code></td>
-                <td><span class="status-tag status-done">Native Gig</span></td>
-                <td>Gig runtime core: <code>Region</code> (stack-first arena), <code>Scope</code>, <code>Task</code>, <code>Type</code> reflection, <code>_start</code> argv/envp capture</td>
+                <td data-label="Status"><span class="status-tag status-done">Native Gig</span></td>
+                <td data-label="Coverage &amp; Notes">Gig runtime core: <code>Region</code> (stack-first arena), <code>Scope</code>, <code>Task</code>, <code>Type</code> reflection, <code>_start</code> argv/envp capture</td>
               </tr>
               <tr>
                 <td><code>mem</code>, <code>sort</code>, <code>unicode</code>, <code>bit_set</code></td>
-                <td><span class="status-tag status-done">Ported</span></td>
-                <td>Search, split/tokenize, <code>OwnedSlice</code>/<code>OwnedBox</code>, <code>arrayWith</code>/<code>arrayGenerate</code>; insertion/heap/block/pdq sort; UTF-8/UTF-16LE/WTF-8; static &amp; dynamic bit sets</td>
+                <td data-label="Status"><span class="status-tag status-done">Ported</span></td>
+                <td data-label="Coverage &amp; Notes">Search, split/tokenize, <code>OwnedSlice</code>/<code>OwnedBox</code>, <code>arrayWith</code>/<code>arrayGenerate</code>; insertion/heap/block/pdq sort; UTF-8/UTF-16LE/WTF-8; static &amp; dynamic bit sets</td>
               </tr>
               <tr>
                 <td><code>math</code> &amp; <code>lib/compiler_rt</code></td>
-                <td><span class="status-tag status-done">Ported</span></td>
-                <td>f16/f32/f64/f128 math, integer helpers, constants; 33 exported <code>compiler_rt</code> symbols (128/256-bit division, <code>mem*</code>, f128 soft float, libm for x86_64). Excludes <code>math.big</code>/<code>complex</code></td>
+                <td data-label="Status"><span class="status-tag status-done">Ported</span></td>
+                <td data-label="Coverage &amp; Notes">f16/f32/f64/f128 math, integer helpers, constants; 33 exported <code>compiler_rt</code> symbols (128/256-bit division, <code>mem*</code>, f128 soft float, libm for x86_64). Excludes <code>math.big</code>/<code>complex</code></td>
               </tr>
               <tr>
                 <td><code>hash</code>, <code>Random</code>, <code>fmt</code></td>
-                <td><span class="status-tag status-done">Ported</span></td>
-                <td>FNV, Adler, CRC catalogue, Murmur, Wyhash, xxHash, CityHash, SipHash, <code>autoHash</code>; SplitMix64, Xoshiro256, PCG, Sfc64, RomuTrio, Isaac64; <code>comptime</code> format strings, ints, floats, hex</td>
+                <td data-label="Status"><span class="status-tag status-done">Ported</span></td>
+                <td data-label="Coverage &amp; Notes">FNV, Adler, CRC catalogue, Murmur, Wyhash, xxHash, CityHash, SipHash, <code>autoHash</code>; SplitMix64, Xoshiro256, PCG, Sfc64, RomuTrio, Isaac64; <code>comptime</code> format strings, ints, floats, hex</td>
               </tr>
               <tr>
                 <td><code>Uri</code>, <code>base64</code>, <code>ascii</code>, <code>leb128</code>, <code>time</code>, <code>log</code>, <code>static_string_map</code></td>
-                <td><span class="status-tag status-done">Ported</span></td>
-                <td>Text, wire encoding, URI parsing, time, and logging modules ported with pure Gig signatures</td>
+                <td data-label="Status"><span class="status-tag status-done">Ported</span></td>
+                <td data-label="Coverage &amp; Notes">Text, wire encoding, URI parsing, time, and logging modules ported with pure Gig signatures</td>
               </tr>
               <tr>
                 <td>Containers &amp; <code>heap</code></td>
-                <td><span class="status-tag status-partial">Partial</span></td>
-                <td><code>ArrayList</code>, <code>HashMap</code>/<code>AutoHashMap</code>/<code>StringHashMap</code>, <code>ArrayHashMap</code>, <code>MultiArrayList</code>, <code>PriorityQueue</code>, <code>Deque</code>, <code>Treap</code>, linked lists; FixedBuffer, Arena, MemoryPool, Debug/GPA, leak-checking test allocator. No pointer-returning APIs (<code>getPtr</code>)</td>
+                <td data-label="Status"><span class="status-tag status-partial">Partial</span></td>
+                <td data-label="Coverage &amp; Notes"><code>ArrayList</code>, <code>HashMap</code>/<code>AutoHashMap</code>/<code>StringHashMap</code>, <code>ArrayHashMap</code>, <code>MultiArrayList</code>, <code>PriorityQueue</code>, <code>Deque</code>, <code>Treap</code>, linked lists; FixedBuffer, Arena, MemoryPool, Debug/GPA, leak-checking test allocator. No pointer-returning APIs (<code>getPtr</code>)</td>
               </tr>
               <tr>
                 <td><code>crypto</code></td>
-                <td><span class="status-tag status-partial">Partial</span></td>
-                <td>SHA-2, MD5, SHA-1, BLAKE2, SHA-3/SHAKE/Keccak, BLAKE3, HMAC, HKDF, PBKDF2, ChaCha20/XChaCha20-Poly1305 AEAD, AES block, <code>getrandom</code>, <code>timing_safe</code>. Not yet: curves, PQ KEM/DSA, TLS</td>
+                <td data-label="Status"><span class="status-tag status-partial">Partial</span></td>
+                <td data-label="Coverage &amp; Notes">SHA-2, MD5, SHA-1, BLAKE2, SHA-3/SHAKE/Keccak, BLAKE3, HMAC, HKDF, PBKDF2, ChaCha20/XChaCha20-Poly1305 AEAD, AES block, <code>getrandom</code>, <code>timing_safe</code>. Not yet: curves, PQ KEM/DSA, TLS</td>
               </tr>
               <tr>
                 <td><code>Io</code>, <code>os</code>, <code>posix</code>, <code>fs</code>, <code>process</code></td>
-                <td><span class="status-tag status-partial">Partial</span></td>
-                <td>Fibers, threads, one-shot continuations, <code>Writer</code>/<code>Reader</code>; Linux x86_64/aarch64 syscalls (~90 wrappers), <code>fs.path</code>, linear <code>File</code>/<code>Dir</code>, <code>process.Child</code>, <code>process.Init</code>. Not yet: sockets, <code>io_uring</code>, non-Linux OSes</td>
+                <td data-label="Status"><span class="status-tag status-partial">Partial</span></td>
+                <td data-label="Coverage &amp; Notes">Fibers, threads, one-shot continuations, <code>Writer</code>/<code>Reader</code>; Linux x86_64/aarch64 syscalls (~90 wrappers), <code>fs.path</code>, linear <code>File</code>/<code>Dir</code>, <code>process.Child</code>, <code>process.Init</code>. Not yet: sockets, <code>io_uring</code>, non-Linux OSes</td>
               </tr>
               <tr>
                 <td><code>enums</code>, <code>meta</code>, <code>testing</code>, <code>debug</code></td>
-                <td><span class="status-tag status-partial">Partial</span></td>
-                <td><code>EnumSet</code>/<code>Map</code>/<code>Array</code>, reflection helpers, structural <code>expectEqual</code>, <code>expectFmt</code>, panic &amp; <code>debug.print</code>. Not yet: DWARF stack traces, fuzzing</td>
+                <td data-label="Status"><span class="status-tag status-partial">Partial</span></td>
+                <td data-label="Coverage &amp; Notes"><code>EnumSet</code>/<code>Map</code>/<code>Array</code>, reflection helpers, structural <code>expectEqual</code>, <code>expectFmt</code>, panic &amp; <code>debug.print</code>. Not yet: DWARF stack traces, fuzzing</td>
               </tr>
               <tr>
                 <td><code>compress</code>, <code>json</code>/<code>zon</code>, <code>tar</code>/<code>zip</code>, <code>http</code>/<code>net</code>, <code>Build</code></td>
-                <td><span class="status-tag">Not Ported</span></td>
-                <td>Unblocked or awaiting sockets / <code>Maker.gig</code> build runner; libc (<code>std.c</code>) and Zig-language tooling (<code>std.zig</code>) are out of scope</td>
+                <td data-label="Status"><span class="status-tag">Not Ported</span></td>
+                <td data-label="Coverage &amp; Notes">Unblocked or awaiting sockets / <code>Maker.gig</code> build runner; libc (<code>std.c</code>) and Zig-language tooling (<code>std.zig</code>) are out of scope</td>
               </tr>
             </tbody>
           </table>

@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 680" role="img" aria-label="Gig component readiness chart and compiler roadmap from Stage 0 C11 and Linux x86_64 backends through LLVM and FBIP to a self-hosted compiler in Gig">
+  <defs>
+    <marker id="rm-m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.3 L 9 5 L 0 8.7 z" fill="#16a34a"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .sec-title { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13.5px; font-weight: 700; fill: #0a140d; }
+      .legend-txt { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10.5px; font-weight: 500; fill: #4a5b50; }
+      .row-lbl { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.4px; font-weight: 600; fill: #141d17; }
+      .row-note { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10px; fill: #4a5b50; }
+      .track { fill: #eef2ef; stroke: #c5d6ca; stroke-width: 1; }
+      .bar-ready { fill: #16a34a; }
+      .bar-prog { fill: #76c595; stroke: #116a34; stroke-width: 1; }
+      .bar-plan { fill: #c5d6ca; }
+      .b-ready { fill: #dcfce7; stroke: #76c595; stroke-width: 1; }
+      .b-prog { fill: #f4f8f5; stroke: #c5d6ca; stroke-width: 1; }
+      .b-plan { fill: #eef2ef; stroke: #c5d6ca; stroke-width: 1; }
+      .bt-ready { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 9.8px; font-weight: 600; fill: #0a4622; }
+      .bt-prog { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 9.8px; font-weight: 600; fill: #141d17; }
+      .bt-plan { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 9.8px; font-weight: 600; fill: #4a5b50; }
+      .div-line { stroke: #dde8e0; stroke-width: 1; }
+      .card-now { fill: #f4f8f5; stroke: #16a34a; stroke-width: 1.6; }
+      .card-next { fill: #ffffff; stroke: #132a1c; stroke-width: 1.4; }
+      .hdr-now { fill: #116a34; }
+      .hdr-next { fill: #132a1c; }
+      .hdr-txt { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; font-weight: 700; fill: #ffffff; }
+      .c-item { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10.4px; fill: #141d17; }
+      .arr { stroke: #16a34a; stroke-width: 1.8; fill: none; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="360" height="680"/>
+
+  <!-- Section 1: Readiness -->
+  <text x="12" y="22" class="sec-title">What is ready today</text>
+
+  <!-- Compact Legend -->
+  <rect x="172" y="13" width="8" height="8" class="bar-ready"/>
+  <text x="184" y="21" class="legend-txt">Ready</text>
+  <rect x="224" y="13" width="8" height="8" class="bar-prog"/>
+  <text x="236" y="21" class="legend-txt">In progress</text>
+  <rect x="300" y="13" width="8" height="8" class="track"/>
+  <text x="312" y="21" class="legend-txt">Planned</text>
+
+  <!-- Row 1 -->
+  <g transform="translate(12, 34)">
+    <text x="0" y="12" class="row-lbl">Core language &amp; safety checker</text>
+    <rect x="268" y="1" width="68" height="16" class="b-ready"/>
+    <text x="302" y="12" text-anchor="middle" class="bt-ready">Ready</text>
+    <rect x="0" y="20" width="116" height="8" class="track"/>
+    <rect x="0" y="20" width="116" height="8" class="bar-ready"/>
+    <text x="124" y="28" class="row-note">Moves, borrows, freeze, regions, unsafe</text>
+  </g>
+
+  <!-- Row 2 -->
+  <g transform="translate(12, 74)">
+    <text x="0" y="12" class="row-lbl">Structured concurrency &amp; fibers</text>
+    <rect x="268" y="1" width="68" height="16" class="b-ready"/>
+    <text x="302" y="12" text-anchor="middle" class="bt-ready">Ready</text>
+    <rect x="0" y="20" width="116" height="8" class="track"/>
+    <rect x="0" y="20" width="116" height="8" class="bar-ready"/>
+    <text x="124" y="28" class="row-note">scope/spawn/join, fibers, Linux threads</text>
+  </g>
+
+  <!-- Row 3 -->
+  <g transform="translate(12, 114)">
+    <text x="0" y="12" class="row-lbl">C11 backend (-ofmt=c)</text>
+    <rect x="268" y="1" width="68" height="16" class="b-ready"/>
+    <text x="302" y="12" text-anchor="middle" class="bt-ready">Ready</text>
+    <rect x="0" y="20" width="116" height="8" class="track"/>
+    <rect x="0" y="20" width="116" height="8" class="bar-ready"/>
+    <text x="124" y="28" class="row-note">Full C11 lowering &amp; cross-fn tail calls</text>
+  </g>
+
+  <!-- Row 4 -->
+  <g transform="translate(12, 154)">
+    <text x="0" y="12" class="row-lbl">Native Linux x86_64 backend</text>
+    <rect x="268" y="1" width="68" height="16" class="b-ready"/>
+    <text x="302" y="12" text-anchor="middle" class="bt-ready">Ready</text>
+    <rect x="0" y="20" width="116" height="8" class="track"/>
+    <rect x="0" y="20" width="102" height="8" class="bar-ready"/>
+    <text x="124" y="28" class="row-note">Executables &amp; self tail calls working</text>
+  </g>
+
+  <!-- Row 5 -->
+  <g transform="translate(12, 194)">
+    <text x="0" y="12" class="row-lbl">Pure-Gig standard library</text>
+    <rect x="268" y="1" width="68" height="16" class="b-prog"/>
+    <text x="302" y="12" text-anchor="middle" class="bt-prog">In progress</text>
+    <rect x="0" y="20" width="116" height="8" class="track"/>
+    <rect x="0" y="20" width="76" height="8" class="bar-prog"/>
+    <text x="124" y="28" class="row-note">~63k LOC ported; net, json, http left</text>
+  </g>
+
+  <!-- Row 6 -->
+  <g transform="translate(12, 234)">
+    <text x="0" y="12" class="row-lbl">LLVM backend &amp; FBIP reuse</text>
+    <rect x="268" y="1" width="68" height="16" class="b-prog"/>
+    <text x="302" y="12" text-anchor="middle" class="bt-prog">In progress</text>
+    <rect x="0" y="20" width="116" height="8" class="track"/>
+    <rect x="0" y="20" width="42" height="8" class="bar-prog"/>
+    <text x="124" y="28" class="row-note">IR attrs done; LLVM link &amp; FBIP next</text>
+  </g>
+
+  <!-- Row 7 -->
+  <g transform="translate(12, 274)">
+    <text x="0" y="12" class="row-lbl">Async OS I/O &amp; other platforms</text>
+    <rect x="268" y="1" width="68" height="16" class="b-plan"/>
+    <text x="302" y="12" text-anchor="middle" class="bt-plan">Planned</text>
+    <rect x="0" y="20" width="116" height="8" class="track"/>
+    <text x="124" y="28" class="row-note">io_uring, kqueue, aarch64, macOS, BSD</text>
+  </g>
+
+  <!-- Row 8 -->
+  <g transform="translate(12, 314)">
+    <text x="0" y="12" class="row-lbl">Tooling &amp; compiler in Gig</text>
+    <rect x="268" y="1" width="68" height="16" class="b-plan"/>
+    <text x="302" y="12" text-anchor="middle" class="bt-plan">Planned</text>
+    <rect x="0" y="20" width="116" height="8" class="track"/>
+    <text x="124" y="28" class="row-note">Maker.gig, langref, Stage 1–3 self-host</text>
+  </g>
+
+  <line class="div-line" x1="12" y1="356" x2="348" y2="356"/>
+
+  <!-- Section 2: Roadmap -->
+  <text x="12" y="376" class="sec-title">Roadmap</text>
+
+  <!-- Stage 1 -->
+  <g transform="translate(12, 386)">
+    <rect class="card-now" width="336" height="60"/>
+    <rect class="hdr-now" width="336" height="21"/>
+    <text x="10" y="14.5" class="hdr-txt">Stage 0 (Current)</text>
+    <text x="10" y="36" class="c-item">+ Compiler in Zig 0.17.1</text>
+    <text x="174" y="36" class="c-item">+ Core language &amp; safety</text>
+    <text x="10" y="52" class="c-item">+ C11 &amp; Linux x86_64</text>
+    <text x="174" y="52" class="c-item">+ Core stdlib (~63k LOC)</text>
+  </g>
+
+  <line class="arr" x1="180" y1="446" x2="180" y2="458" marker-end="url(#rm-m)"/>
+
+  <!-- Stage 2 -->
+  <g transform="translate(12, 460)">
+    <rect class="card-next" width="336" height="60"/>
+    <rect class="hdr-next" width="336" height="21"/>
+    <text x="10" y="14.5" class="hdr-txt">LLVM &amp; FBIP</text>
+    <text x="10" y="36" class="c-item">· Link LLVM backend</text>
+    <text x="174" y="36" class="c-item">· In-place FBIP (with)</text>
+    <text x="10" y="52" class="c-item">· Native cross-fn tail calls</text>
+    <text x="174" y="52" class="c-item">· Full drop &amp; borrow checks</text>
+  </g>
+
+  <line class="arr" x1="180" y1="520" x2="180" y2="532" marker-end="url(#rm-m)"/>
+
+  <!-- Stage 3 -->
+  <g transform="translate(12, 534)">
+    <rect class="card-next" width="336" height="60"/>
+    <rect class="hdr-next" width="336" height="21"/>
+    <text x="10" y="14.5" class="hdr-txt">I/O, Targets &amp; Tools</text>
+    <text x="10" y="36" class="c-item">· io_uring, kqueue, Dispatch</text>
+    <text x="174" y="36" class="c-item">· aarch64, macOS &amp; BSD</text>
+    <text x="10" y="52" class="c-item">· http, json, compress std</text>
+    <text x="174" y="52" class="c-item">· Maker.gig &amp; CLI tools</text>
+  </g>
+
+  <line class="arr" x1="180" y1="594" x2="180" y2="606" marker-end="url(#rm-m)"/>
+
+  <!-- Stage 4 -->
+  <g transform="translate(12, 608)">
+    <rect class="card-next" width="336" height="60"/>
+    <rect class="hdr-next" width="336" height="21"/>
+    <text x="10" y="14.5" class="hdr-txt">Compiler in Gig</text>
+    <text x="10" y="36" class="c-item">· Rewrite compiler in Gig</text>
+    <text x="174" y="36" class="c-item">· Stage 1 → 2 → 3 bootstrap</text>
+    <text x="10" y="52" class="c-item">· Reproducible gig2 == gig3</text>
+    <text x="174" y="52" class="c-item">· Gig Language Reference</text>
+  </g>
+</svg>

@@ -51,6 +51,20 @@
         <a href="support.html">Support</a>
         <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
       </nav>
+      <details class="topbar-menu">
+        <summary class="topbar-menu-btn">Menu</summary>
+        <nav class="topbar-menu-panel" aria-label="Mobile navigation">
+          <a href="index.html">Overview</a>
+          <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+          <a href="gig-keywords.html" aria-current="page">Gig Keywords</a>
+          <a href="zig-keywords.html">Zig Keywords</a>
+          <a href="gig-vs-zig.html">Architecture</a>
+          <a href="stdlib.html">Stdlib</a>
+          <a href="status.html">Status</a>
+          <a href="support.html">Support</a>
+          <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
+        </nav>
+      </details>
     </div>
   </header>
 
@@ -107,75 +121,75 @@
             <tbody>
               <tr>
                 <td><a href="#kw-unique"><code>unique</code></a></td>
-                <td>Type qualifier</td>
-                <td>Marks an affine, exclusively owned type (<code>unique T</code>)</td>
-                <td>Erased to exact C type <code>T</code>; drops become <code>T_deinit</code> calls</td>
+                <td data-label="Category">Type qualifier</td>
+                <td data-label="Role in Gig">Marks an affine, exclusively owned type (<code>unique T</code>)</td>
+                <td data-label="C11 Lowering (-ofmt=c)">Erased to exact C type <code>T</code>; drops become <code>T_deinit</code> calls</td>
               </tr>
               <tr>
                 <td><a href="#kw-move"><code>move</code></a></td>
-                <td>Prefix operator</td>
-                <td>Transfers ownership of an affine value (<code>move x</code>)</td>
-                <td>Zero C instructions (or <code>bool</code> drop-flag store if conditional)</td>
+                <td data-label="Category">Prefix operator</td>
+                <td data-label="Role in Gig">Transfers ownership of an affine value (<code>move x</code>)</td>
+                <td data-label="C11 Lowering (-ofmt=c)">Zero C instructions (or <code>bool</code> drop-flag store if conditional)</td>
               </tr>
               <tr>
                 <td><a href="#kw-with"><code>with</code></a></td>
-                <td>Primary expr</td>
-                <td>Pure functional struct update (<code>with(move s, .{ ... })</code>)</td>
-                <td>Local C struct populated field-by-field</td>
+                <td data-label="Category">Primary expr</td>
+                <td data-label="Role in Gig">Pure functional struct update (<code>with(move s, .{ ... })</code>)</td>
+                <td data-label="C11 Lowering (-ofmt=c)">Local C struct populated field-by-field</td>
               </tr>
               <tr>
                 <td><a href="#kw-freeze"><code>freeze</code></a></td>
-                <td>Prefix expr</td>
-                <td>Seals <code>unique T</code> into deeply immutable <code>frozen T</code></td>
-                <td>Zero instructions on values; <code>T const *</code> cast on pointers</td>
+                <td data-label="Category">Prefix expr</td>
+                <td data-label="Role in Gig">Seals <code>unique T</code> into deeply immutable <code>frozen T</code></td>
+                <td data-label="C11 Lowering (-ofmt=c)">Zero instructions on values; <code>T const *</code> cast on pointers</td>
               </tr>
               <tr>
                 <td><a href="#kw-frozen"><code>frozen</code></a></td>
-                <td>Type qualifier</td>
-                <td>Transitive deep-immutability qualifier (<code>frozen T</code>)</td>
-                <td>Erased on values; projected pointers emit <code>T const *</code></td>
+                <td data-label="Category">Type qualifier</td>
+                <td data-label="Role in Gig">Transitive deep-immutability qualifier (<code>frozen T</code>)</td>
+                <td data-label="C11 Lowering (-ofmt=c)">Erased on values; projected pointers emit <code>T const *</code></td>
               </tr>
               <tr>
                 <td><a href="#kw-region"><code>region</code></a></td>
-                <td>Block &amp; <code>fn</code> clause</td>
-                <td>Scoped arena (<code>region r { }</code>) &amp; return clause (<code>region(a, b.*)</code>)</td>
-                <td>2 KiB stack buffer + <code>Region_initInline</code> / <code>deinit</code>; clause erased</td>
+                <td data-label="Category">Block &amp; <code>fn</code> clause</td>
+                <td data-label="Role in Gig">Scoped arena (<code>region r { }</code>) &amp; return clause (<code>region(a, b.*)</code>)</td>
+                <td data-label="C11 Lowering (-ofmt=c)">2 KiB stack buffer + <code>Region_initInline</code> / <code>deinit</code>; clause erased</td>
               </tr>
               <tr>
                 <td><a href="#kw-scope"><code>scope</code></a></td>
-                <td>Block expr</td>
-                <td>Structured concurrency nursery (<code>scope { }</code> / <code>scope(io) { }</code>)</td>
-                <td><code>Scope_init</code> + <code>Scope_cancel</code> on error + <code>Scope_drain</code></td>
+                <td data-label="Category">Block expr</td>
+                <td data-label="Role in Gig">Structured concurrency nursery (<code>scope { }</code> / <code>scope(io) { }</code>)</td>
+                <td data-label="C11 Lowering (-ofmt=c)"><code>Scope_init</code> + <code>Scope_cancel</code> on error + <code>Scope_drain</code></td>
               </tr>
               <tr>
                 <td><a href="#kw-spawn"><code>spawn</code></a></td>
-                <td>Prefix operator</td>
-                <td>Spawns a child fiber or OS thread inside an enclosing <code>scope</code></td>
-                <td>Monomorphized <code>Scope_spawnTask</code> with packed args tuple</td>
+                <td data-label="Category">Prefix operator</td>
+                <td data-label="Role in Gig">Spawns a child fiber or OS thread inside an enclosing <code>scope</code></td>
+                <td data-label="C11 Lowering (-ofmt=c)">Monomorphized <code>Scope_spawnTask</code> with packed args tuple</td>
               </tr>
               <tr>
                 <td><a href="#kw-join"><code>join</code></a></td>
-                <td>Prefix operator</td>
-                <td>Consumes a spawned task handle once and awaits its result</td>
-                <td>Direct C call <code>TaskWith_join(t_task)</code></td>
+                <td data-label="Category">Prefix operator</td>
+                <td data-label="Role in Gig">Consumes a spawned task handle once and awaits its result</td>
+                <td data-label="C11 Lowering (-ofmt=c)">Direct C call <code>TaskWith_join(t_task)</code></td>
               </tr>
               <tr>
                 <td><a href="#kw-tail"><code>tail</code></a></td>
-                <td>Return modifier</td>
-                <td>Guaranteed <em>O</em>(1)-stack tail call (<code>tail return f(args)</code>)</td>
-                <td>Self-tail &rarr; C label + <code>goto</code>; cross-fn &rarr; <code>__attribute__((musttail))</code></td>
+                <td data-label="Category">Return modifier</td>
+                <td data-label="Role in Gig">Guaranteed <em>O</em>(1)-stack tail call (<code>tail return f(args)</code>)</td>
+                <td data-label="C11 Lowering (-ofmt=c)">Self-tail &rarr; C label + <code>goto</code>; cross-fn &rarr; <code>__attribute__((musttail))</code></td>
               </tr>
               <tr>
                 <td><a href="#kw-unsafe"><code>unsafe</code></a></td>
-                <td>Block &amp; <code>fn</code> mod</td>
-                <td>Unlocks raw pointers, FFI, inline <code>asm</code>, and unchecked casts</td>
-                <td>Erased to flat C statements / ordinary C function</td>
+                <td data-label="Category">Block &amp; <code>fn</code> mod</td>
+                <td data-label="Role in Gig">Unlocks raw pointers, FFI, inline <code>asm</code>, and unchecked casts</td>
+                <td data-label="C11 Lowering (-ofmt=c)">Erased to flat C statements / ordinary C function</td>
               </tr>
               <tr>
                 <td><a href="#kw-raw"><code>raw</code></a></td>
-                <td>Pointer modifier</td>
-                <td>Unchecked mutable/const raw pointers (<code>*raw T</code>, <code>[*]raw T</code>)</td>
-                <td>Native C <code>T *</code> / <code>T const *</code> / <code>T volatile *</code></td>
+                <td data-label="Category">Pointer modifier</td>
+                <td data-label="Role in Gig">Unchecked mutable/const raw pointers (<code>*raw T</code>, <code>[*]raw T</code>)</td>
+                <td data-label="C11 Lowering (-ofmt=c)">Native C <code>T *</code> / <code>T const *</code> / <code>T volatile *</code></td>
               </tr>
             </tbody>
           </table>
@@ -185,7 +199,10 @@
         </p>
 
         <figure>
-          <img src="diagrams/safety-model.svg" width="960" height="270" alt="Compile-time safety lifecycle diagram showing unique T ownership transitions, freeze to deeply immutable frozen T, structured concurrency via scope and spawn, stack-first lexical regions, and the isolated unsafe raw pointer boundary">
+          <picture>
+            <source media="(max-width: 680px)" srcset="diagrams/safety-model-mobile.svg" width="360" height="510">
+            <img src="diagrams/safety-model.svg" width="960" height="270" alt="Compile-time safety lifecycle diagram showing unique T ownership transitions, freeze to deeply immutable frozen T, structured concurrency via scope and spawn, stack-first lexical regions, and the isolated unsafe raw pointer boundary">
+          </picture>
           <figcaption>
             How Gig&rsquo;s 12 new keywords fit together at compile time: affine ownership (<code>unique</code>, <code>move</code>, <code>with</code>), deep immutability (<code>freeze</code>, <code>frozen</code>), structured concurrency (<code>scope</code>, <code>spawn</code>, <code>join</code>), lexical arenas (<code>region</code>), and the auditable <code>unsafe</code> / <code>*raw T</code> boundary.
           </figcaption>

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 492" role="img" aria-label="Gig five-stage compiler pipeline: .gig source to Frontend, Sema, Gig/Check safety verification, Gig/Lower erasure and lowering, and native x86_64 or C11 codegen">
+  <defs>
+    <marker id="cp-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.3 L 9 5 L 0 8.7 z" fill="#132a1c"/>
+    </marker>
+    <marker id="cp-g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.3 L 9 5 L 0 8.7 z" fill="#16a34a"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .stage { fill: #ffffff; stroke: #132a1c; stroke-width: 1.4; }
+      .stage-g { fill: #f4f8f5; stroke: #16a34a; stroke-width: 1.6; }
+      .hdr-d { fill: #132a1c; }
+      .hdr-g { fill: #116a34; }
+      .hdr-txt { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .hdr-file { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 9.8px; font-weight: 600; fill: #9be2b4; }
+      .item { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10.8px; fill: #141d17; }
+      .line-d { stroke: #132a1c; stroke-width: 1.8; fill: none; }
+      .line-g { stroke: #16a34a; stroke-width: 1.8; fill: none; }
+      .note-box { fill: #e8f4ec; stroke: #76c595; stroke-width: 1.2; }
+      .note-txt { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10.8px; font-weight: 600; fill: #0a4622; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="360" height="492"/>
+
+  <!-- Stage 1 -->
+  <g transform="translate(12, 12)">
+    <rect class="stage" width="336" height="68"/>
+    <rect class="hdr-d" width="336" height="24"/>
+    <text x="10" y="16" class="hdr-txt">Gig Frontend</text>
+    <text x="326" y="16" text-anchor="end" class="hdr-file">src/frontend/</text>
+    <text x="10" y="42" class="item">· Decoupled .gig lexer, parser, AST &amp; gig fmt</text>
+    <text x="10" y="58" class="item">· Emits extended ZIR (drop, move, freeze, region, scope)</text>
+  </g>
+
+  <line class="line-d" x1="180" y1="80" x2="180" y2="92" marker-end="url(#cp-d)"/>
+
+  <!-- Stage 2 -->
+  <g transform="translate(12, 94)">
+    <rect class="stage" width="336" height="68"/>
+    <rect class="hdr-d" width="336" height="24"/>
+    <text x="10" y="16" class="hdr-txt">Types &amp; Sema</text>
+    <text x="326" y="16" text-anchor="end" class="hdr-file">src/Type.zig · Sema.zig</text>
+    <text x="10" y="42" class="item">· Interns unique T, frozen T, &amp;T, *raw T &amp; unsafe fn</text>
+    <text x="10" y="58" class="item">· Expands with &amp; scope/spawn/join → Annotated AIR</text>
+  </g>
+
+  <line class="line-g" x1="180" y1="162" x2="180" y2="174" marker-end="url(#cp-g)"/>
+
+  <!-- Stage 3 -->
+  <g transform="translate(12, 176)">
+    <rect class="stage-g" width="336" height="68"/>
+    <rect class="hdr-g" width="336" height="24"/>
+    <text x="10" y="16" class="hdr-txt">AIR Safety Verifier</text>
+    <text x="326" y="16" text-anchor="end" class="hdr-file">src/Gig/Check.zig</text>
+    <text x="10" y="42" class="item">· Proves affine moves, must_consume, borrows &amp; freeze</text>
+    <text x="10" y="58" class="item">· Verifies region escapes, task lifetimes &amp; tail calls</text>
+  </g>
+
+  <line class="line-g" x1="180" y1="244" x2="180" y2="256" marker-end="url(#cp-g)"/>
+
+  <!-- Stage 4 -->
+  <g transform="translate(12, 258)">
+    <rect class="stage-g" width="336" height="68"/>
+    <rect class="hdr-g" width="336" height="24"/>
+    <text x="10" y="16" class="hdr-txt">AIR Lowering</text>
+    <text x="326" y="16" text-anchor="end" class="hdr-file">src/Gig/Lower.zig</text>
+    <text x="10" y="42" class="item">· Erases markers; expands LIFO deinit &amp; 1-byte drop flags</text>
+    <text x="10" y="58" class="item">· Inlines 2 KiB stack regions &amp; O(1) self-tail loops</text>
+  </g>
+
+  <line class="line-d" x1="180" y1="326" x2="180" y2="338" marker-end="url(#cp-d)"/>
+
+  <!-- Stage 5 -->
+  <g transform="translate(12, 340)">
+    <rect class="stage" width="336" height="68"/>
+    <rect class="hdr-d" width="336" height="24"/>
+    <text x="10" y="16" class="hdr-txt">Code Generation</text>
+    <text x="326" y="16" text-anchor="end" class="hdr-file">src/codegen/</text>
+    <text x="10" y="42" class="item">· Native Linux x86_64 binaries &amp; C11 output (-ofmt=c)</text>
+    <text x="10" y="58" class="item">· LLVM backend linking &amp; FBIP storage reuse next</text>
+  </g>
+
+  <!-- Summary Bar -->
+  <g transform="translate(12, 422)">
+    <rect class="note-box" width="336" height="56"/>
+    <text x="168" y="24" text-anchor="middle" class="note-txt">Zero runtime tax: ownership, freeze &amp; region qualifiers</text>
+    <text x="168" y="41" text-anchor="middle" class="note-txt">are 100% erased before native or C11 code generation.</text>
+  </g>
+</svg>

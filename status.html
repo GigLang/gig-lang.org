@@ -50,6 +50,20 @@
         <a href="support.html">Support</a>
         <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
       </nav>
+      <details class="topbar-menu">
+        <summary class="topbar-menu-btn">Menu</summary>
+        <nav class="topbar-menu-panel" aria-label="Mobile navigation">
+          <a href="index.html">Overview</a>
+          <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+          <a href="gig-keywords.html">Gig Keywords</a>
+          <a href="zig-keywords.html">Zig Keywords</a>
+          <a href="gig-vs-zig.html">Architecture</a>
+          <a href="stdlib.html">Stdlib</a>
+          <a href="status.html" aria-current="page">Status</a>
+          <a href="support.html">Support</a>
+          <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
+        </nav>
+      </details>
     </div>
   </header>
 
@@ -97,7 +111,10 @@
         </p>
 
         <figure class="diagram-frame">
-          <img src="diagrams/roadmap.svg" width="820" height="492" alt="Chart of Gig component readiness (core language, concurrency, C11, and Linux x86_64 ready; stdlib and LLVM/FBIP in progress; async OS I/O, tooling, and compiler in Gig planned) and four-stage roadmap">
+          <picture>
+            <source media="(max-width: 680px)" srcset="diagrams/roadmap-mobile.svg" width="360" height="680">
+            <img src="diagrams/roadmap.svg" width="820" height="492" alt="Chart of Gig component readiness (core language, concurrency, C11, and Linux x86_64 ready; stdlib and LLVM/FBIP in progress; async OS I/O, tooling, and compiler in Gig planned) and four-stage roadmap">
+          </picture>
           <figcaption>Current readiness across compiler subsystems and high-level roadmap from Stage 0 to self-hosting.</figcaption>
         </figure>
       </section>
@@ -116,43 +133,43 @@
             <tbody>
               <tr>
                 <td><strong>Core language &amp; safety checker</strong></td>
-                <td><span class="status-tag status-done">Ready</span></td>
-                <td>Full <code>.gig</code> grammar, <code>gig fmt</code>, <code>unsafe</code> boundary, <code>unique</code>/<code>frozen</code> types, affine moves, borrow checks, deep <code>freeze</code>, lexical regions, and deterministic <code>deinit</code> drops.</td>
+                <td data-label="Status"><span class="status-tag status-done">Ready</span></td>
+                <td data-label="Current State &amp; Next Steps">Full <code>.gig</code> grammar, <code>gig fmt</code>, <code>unsafe</code> boundary, <code>unique</code>/<code>frozen</code> types, affine moves, borrow checks, deep <code>freeze</code>, lexical regions, and deterministic <code>deinit</code> drops.</td>
               </tr>
               <tr>
                 <td><strong>Structured concurrency &amp; fibers</strong></td>
-                <td><span class="status-tag status-done">Ready</span></td>
-                <td>Lexical <code>scope</code>/<code>spawn</code>/<code>join</code>, guard-paged cooperative fibers, one-shot <code>unique Continuation</code>, cooperative <code>Mutex</code>, and parallel OS threads via <code>Io.Threaded</code> on Linux x86_64.</td>
+                <td data-label="Status"><span class="status-tag status-done">Ready</span></td>
+                <td data-label="Current State &amp; Next Steps">Lexical <code>scope</code>/<code>spawn</code>/<code>join</code>, guard-paged cooperative fibers, one-shot <code>unique Continuation</code>, cooperative <code>Mutex</code>, and parallel OS threads via <code>Io.Threaded</code> on Linux x86_64.</td>
               </tr>
               <tr>
                 <td><strong>C11 backend (<code>-ofmt=c</code>)</strong></td>
-                <td><span class="status-tag status-done">Ready</span></td>
-                <td>Compiles and runs behavior and concurrency suites through standard C11, including guaranteed O(1) self and cross-function <code>tail return</code>.</td>
+                <td data-label="Status"><span class="status-tag status-done">Ready</span></td>
+                <td data-label="Current State &amp; Next Steps">Compiles and runs behavior and concurrency suites through standard C11, including guaranteed O(1) self and cross-function <code>tail return</code>.</td>
               </tr>
               <tr>
                 <td><strong>Native Linux x86_64 backend</strong></td>
-                <td><span class="status-tag status-done">Ready</span></td>
-                <td>Produces standalone Linux x86_64 executables with O(1) self tail calls; cross-function native tail calls remain pending.</td>
+                <td data-label="Status"><span class="status-tag status-done">Ready</span></td>
+                <td data-label="Current State &amp; Next Steps">Produces standalone Linux x86_64 executables with O(1) self tail calls; cross-function native tail calls remain pending.</td>
               </tr>
               <tr>
                 <td><strong>Pure-Gig standard library</strong></td>
-                <td><span class="status-tag status-partial">In progress</span></td>
-                <td>~62,900 lines of zero-<code>var</code> Gig across 167 files (~1,160 leak-checked unit tests). Remaining: <code>http</code>/<code>net</code>, <code>json</code>/<code>zon</code>, <code>compress</code>, <code>tar</code>/<code>zip</code>, <code>elf</code>/<code>dwarf</code>, crypto curves/TLS, and <code>std.Build</code> (<a href="stdlib.html">module status</a>).</td>
+                <td data-label="Status"><span class="status-tag status-partial">In progress</span></td>
+                <td data-label="Current State &amp; Next Steps">~62,900 lines of zero-<code>var</code> Gig across 167 files (~1,160 leak-checked unit tests). Remaining: <code>http</code>/<code>net</code>, <code>json</code>/<code>zon</code>, <code>compress</code>, <code>tar</code>/<code>zip</code>, <code>elf</code>/<code>dwarf</code>, crypto curves/TLS, and <code>std.Build</code> (<a href="stdlib.html">module status</a>).</td>
               </tr>
               <tr>
                 <td><strong>LLVM backend &amp; FBIP</strong></td>
-                <td><span class="status-tag status-partial">In progress</span></td>
-                <td>LLVM <code>noalias</code>/<code>readonly</code>/<code>dereferenceable</code> lowering is compile-checked. Next: link LLVM, emit <code>!invariant.load</code>/<code>!alias.scope</code>, and add in-place storage reuse (FBIP) for <code>with</code>.</td>
+                <td data-label="Status"><span class="status-tag status-partial">In progress</span></td>
+                <td data-label="Current State &amp; Next Steps">LLVM <code>noalias</code>/<code>readonly</code>/<code>dereferenceable</code> lowering is compile-checked. Next: link LLVM, emit <code>!invariant.load</code>/<code>!alias.scope</code>, and add in-place storage reuse (FBIP) for <code>with</code>.</td>
               </tr>
               <tr>
                 <td><strong>Async OS I/O &amp; other targets</strong></td>
-                <td><span class="status-tag status-pending">Planned</span></td>
-                <td>Evented <code>std.Io</code> backends (<code>io_uring</code>, <code>kqueue</code>, <code>Dispatch</code>), work-stealing thread pool, automatic fiber suspension on blocking syscalls, Linux aarch64 executables, and macOS/BSD/Windows support.</td>
+                <td data-label="Status"><span class="status-tag status-pending">Planned</span></td>
+                <td data-label="Current State &amp; Next Steps">Evented <code>std.Io</code> backends (<code>io_uring</code>, <code>kqueue</code>, <code>Dispatch</code>), work-stealing thread pool, automatic fiber suspension on blocking syscalls, Linux aarch64 executables, and macOS/BSD/Windows support.</td>
               </tr>
               <tr>
                 <td><strong>Tooling &amp; compiler in Gig</strong></td>
-                <td><span class="status-tag status-pending">Planned</span></td>
-                <td>Pure-Gig build runner (<code>Maker.gig</code> for <code>gig build</code>), ported CLI tools (<code>objdump</code>, <code>translate-c</code>, etc.), Gig Language Reference, and rewriting the compiler in Gig for Stage 0 &rarr; 3 self-hosting (<code>gig2 == gig3</code>).</td>
+                <td data-label="Status"><span class="status-tag status-pending">Planned</span></td>
+                <td data-label="Current State &amp; Next Steps">Pure-Gig build runner (<code>Maker.gig</code> for <code>gig build</code>), ported CLI tools (<code>objdump</code>, <code>translate-c</code>, etc.), Gig Language Reference, and rewriting the compiler in Gig for Stage 0 &rarr; 3 self-hosting (<code>gig2 == gig3</code>).</td>
               </tr>
             </tbody>
           </table>
