@@ -27,8 +27,8 @@ jobs:
       - name: Stage static site files
         run: |
           mkdir -p _site
-          cp *.html style.css logo.svg CNAME .nojekyll _site/
-          cp -r diagrams _site/
+          cp *.html style.css logo.svg favicon.ico favicon-32x32.png apple-touch-icon.png icon-192.png icon-512.png site.webmanifest CNAME .nojekyll _site/
+          cp -r diagrams og _site/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

@@ -18,6 +18,21 @@ The site is pure HTML5, CSS3, and standalone SVG graphics—no build step, stati
 ├── support.html                  # Sponsors (Pandora Prime Inc.), institutional backing & donations
 ├── style.css                     # Pure CSS3 emerald-green & charcoal layout (topbar, split hero, sticky-sidebar docs)
 ├── logo.svg                      # Vector Gig emblem: green musical F-clef (no dots)
+├── favicon.ico                   # Multi-size browser favicon (16x16, 32x32, 48x48)
+├── favicon-32x32.png             # 32x32 raster PNG favicon
+├── apple-touch-icon.png          # 180x180 iOS/Safari touch icon
+├── icon-192.png                  # 192x192 web app manifest icon
+├── icon-512.png                  # 512x512 web app manifest icon
+├── site.webmanifest              # Web App Manifest (name, theme color, icons)
+├── og/                           # 1200x630 Open Graph & Twitter/X social preview PNGs (one per page)
+│   ├── index.png
+│   ├── zig-to-gig.png
+│   ├── gig-keywords.png
+│   ├── zig-keywords.png
+│   ├── gig-vs-zig.png
+│   ├── stdlib.png
+│   ├── status.png
+│   └── support.png
 ├── diagrams/
 │   ├── gig-synthesis.svg         # Four-paradigm synthesis infographic (Zig + Rust + Go + Functional)
 │   ├── compiler-pipeline.svg     # Five-stage compiler, AIR safety checker & lowering pipeline
@@ -46,7 +61,7 @@ This repository is pre-configured for GitHub Pages with the custom apex domain `
 
 - `CNAME` declares `gig-lang.org` as the custom domain.
 - `.nojekyll` bypasses Jekyll so GitHub Pages serves static HTML, CSS, and SVG files verbatim.
-- `.github/workflows/deploy.yml` stages only the public site assets (`*.html`, `style.css`, `logo.svg`, `diagrams/`, `CNAME`, `.nojekyll`) and deploys them to GitHub Pages on pushes to `master` or `main`.
+- `.github/workflows/deploy.yml` stages only the public site assets (`*.html`, `style.css`, `logo.svg`, favicons, app icons, `site.webmanifest`, `diagrams/`, `og/`, `CNAME`, `.nojekyll`) and deploys them to GitHub Pages on pushes to `master` or `main`.
 
 ### DNS Configuration
 
