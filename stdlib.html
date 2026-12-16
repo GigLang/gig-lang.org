@@ -205,11 +205,11 @@
 
       <section id="running">
         <h2>Running Standard Library Tests</h2>
-        <pre><code># Run tests for a single stdlib module with a fresh cache directory
-./zig-out/bin/gig test --test-filter hash --zig-lib-dir ./lib --cache-dir "$(mktemp -d)" lib/std/std.gig
+        <pre><code class="language-sh"><span class="hl-cmt"># Run tests for a single stdlib module with a fresh cache directory</span>
+<span class="hl-fn">./zig-out/bin/gig</span> test <span class="hl-bi">--test-filter</span> hash <span class="hl-bi">--zig-lib-dir</span> ./lib <span class="hl-bi">--cache-dir</span> <span class="hl-str">"$(mktemp -d)"</span> lib/std/std.gig
 
-# Run the entire ~1,160-test standard library suite with leak checking
-./zig-out/bin/gig test --zig-lib-dir ./lib --cache-dir "$(mktemp -d)" lib/std/std.gig</code></pre>
+<span class="hl-cmt"># Run the entire ~1,160-test standard library suite with leak checking</span>
+<span class="hl-fn">./zig-out/bin/gig</span> test <span class="hl-bi">--zig-lib-dir</span> ./lib <span class="hl-bi">--cache-dir</span> <span class="hl-str">"$(mktemp -d)"</span> lib/std/std.gig</code></pre>
       </section>
 
       <nav class="page-pager" aria-label="Adjacent pages">

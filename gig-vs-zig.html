@@ -183,9 +183,9 @@
         <p>
           Every binding is written once. State evolves by passing a <code>unique T</code> value into a function that consumes it and returns the updated value, so the old handle is invalidated and nothing else can observe the mutation. Moves can be partial (moving one field of a <code>unique</code> struct while borrowing a disjoint sibling field) and conditional across branches (a destructor-bearing value moved on only one branch receives a synthesized 1-byte stack drop flag).
         </p>
-        <pre><code>fn push(list: unique List, x: u32) unique List { ... }
+        <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">push</span>(list: <span class="hl-kw-gig">unique</span> <span class="hl-type">List</span>, x: <span class="hl-type">u32</span>) <span class="hl-kw-gig">unique</span> <span class="hl-type">List</span> { ... }
 
-const l1 = push(move l0, 1); // `l0` is moved; using it again is a compile error</code></pre>
+<span class="hl-kw">const</span> l1 = <span class="hl-fn">push</span>(<span class="hl-kw-gig">move</span> l0, <span class="hl-lit">1</span>); <span class="hl-cmt">// `l0` is moved; using it again is a compile error</span></code></pre>
 
         <h3>Shared Borrows, Deep <code>freeze</code>, and Lexical Regions</h3>
         <p>

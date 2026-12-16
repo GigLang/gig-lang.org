@@ -236,21 +236,21 @@
           <div class="code-compare">
             <div class="code-pane code-pane-gig">
               <div class="code-pane-label">Gig (Conditional Move)</div>
-              <pre><code>pub fn maybeConsume(cond: bool, b: unique Buf) void {
-    if (cond) {
-        take(move b);
+              <pre><code class="language-gig"><span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-fn">maybeConsume</span>(cond: <span class="hl-type">bool</span>, b: <span class="hl-kw-gig">unique</span> <span class="hl-type">Buf</span>) <span class="hl-type">void</span> {
+    <span class="hl-kw">if</span> (cond) {
+        <span class="hl-fn">take</span>(<span class="hl-kw-gig">move</span> b);
     }
 }</code></pre>
             </div>
             <div class="code-pane">
               <div class="code-pane-label">Generated C11 (Simplified)</div>
-              <pre><code>void maybeConsume(bool a0, Buf a1) {
-    bool t0 = false;  /* synthesized drop flag */
-    if (a0) {
-        t0 = true;    /* lowered from `move b` */
-        take(a1);
+              <pre><code class="language-c"><span class="hl-type">void</span> <span class="hl-fn">maybeConsume</span>(<span class="hl-type">bool</span> a0, <span class="hl-type">Buf</span> a1) {
+    <span class="hl-type">bool</span> t0 = <span class="hl-lit">false</span>;  <span class="hl-cmt">/* synthesized drop flag */</span>
+    <span class="hl-kw">if</span> (a0) {
+        t0 = <span class="hl-lit">true</span>;    <span class="hl-cmt">/* lowered from `move b` */</span>
+        <span class="hl-fn">take</span>(a1);
     }
-    if (!t0) Buf_deinit(a1);
+    <span class="hl-kw">if</span> (!t0) <span class="hl-fn">Buf_deinit</span>(a1);
 }</code></pre>
             </div>
           </div>
@@ -299,15 +299,15 @@
           <p>
             <strong>Syntax:</strong> Two grammatical forms:
           </p>
-          <pre><code>// 1. Named lexical region block (runtime-only; statement or expression)
-region scratch {
-    const copy = try scratch.dupe(u8, input);
+          <pre><code class="language-gig"><span class="hl-cmt">// 1. Named lexical region block (runtime-only; statement or expression)</span>
+<span class="hl-kw-gig">region</span> scratch {
+    <span class="hl-kw">const</span> copy = <span class="hl-kw">try</span> scratch.<span class="hl-fn">dupe</span>(<span class="hl-type">u8</span>, input);
     ...
 }
 
-// 2. Function return-region annotation (references up to the first 15 parameters)
-fn pick(a: []u8, b: &amp;Holder) region(a, b.*) []u8 { ... }
-fn literalOnly(a: []u8) region() []u8 { ... }</code></pre>
+<span class="hl-cmt">// 2. Function return-region annotation (references up to the first 15 parameters)</span>
+<span class="hl-kw">fn</span> <span class="hl-fn">pick</span>(a: []<span class="hl-type">u8</span>, b: &amp;<span class="hl-type">Holder</span>) <span class="hl-kw-gig">region</span>(a, b.*) []<span class="hl-type">u8</span> { ... }
+<span class="hl-kw">fn</span> <span class="hl-fn">literalOnly</span>(a: []<span class="hl-type">u8</span>) <span class="hl-kw-gig">region</span>() []<span class="hl-type">u8</span> { ... }</code></pre>
           <p>
             <strong>Semantics:</strong> <code>region name { ... }</code> binds <code>name: std.lang.Region</code>—a chunked arena providing <code>.alloc</code>, <code>.create</code>, <code>.dupe</code>, <code>.dupeZ</code>, and <code>.allocator()</code>—and registers automatic LIFO cleanup on every exit path. Returning or escaping a reference allocated from <code>name</code> past its block is a compile error, while inner blocks may promote copies into an enclosing region. In function signatures, <code>region(a)</code> ties a returned borrow to parameter <code>a</code>, <code>region(b.*)</code> ties it to data stored inside <code>b</code>’s pointee, and <code>region()</code> restricts returns to static data.
           </p>
@@ -365,20 +365,20 @@ fn literalOnly(a: []u8) region() []u8 { ... }</code></pre>
           <div class="code-compare">
             <div class="code-pane code-pane-gig">
               <div class="code-pane-label">Gig (Self-Tail Recursion)</div>
-              <pre><code>pub fn sumTail(n: u64, acc: u64) u64 {
-    if (n == 0) return acc;
-    tail return sumTail(n - 1, acc + n);
+              <pre><code class="language-gig"><span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-fn">sumTail</span>(n: <span class="hl-type">u64</span>, acc: <span class="hl-type">u64</span>) <span class="hl-type">u64</span> {
+    <span class="hl-kw">if</span> (n == <span class="hl-lit">0</span>) <span class="hl-kw">return</span> acc;
+    <span class="hl-kw-gig">tail</span> <span class="hl-kw">return</span> <span class="hl-fn">sumTail</span>(n - <span class="hl-lit">1</span>, acc + n);
 }</code></pre>
             </div>
             <div class="code-pane">
               <div class="code-pane-label">Generated C11 (O(1) Loop)</div>
-              <pre><code>uint64_t sumTail(uint64_t a0, uint64_t a1) {
-    uint64_t t0 = a0, t1 = a1;
-zig_loop_0:
-    if (t0 == 0ull) return t1;
+              <pre><code class="language-c"><span class="hl-type">uint64_t</span> <span class="hl-fn">sumTail</span>(<span class="hl-type">uint64_t</span> a0, <span class="hl-type">uint64_t</span> a1) {
+    <span class="hl-type">uint64_t</span> t0 = a0, t1 = a1;
+<span class="hl-lbl">zig_loop_0:</span>
+    <span class="hl-kw">if</span> (t0 == <span class="hl-lit">0ull</span>) <span class="hl-kw">return</span> t1;
     t1 = t1 + t0;
-    t0 = t0 - 1ull;
-    goto zig_loop_0;
+    t0 = t0 - <span class="hl-lit">1ull</span>;
+    <span class="hl-kw">goto</span> <span class="hl-lbl">zig_loop_0</span>;
 }</code></pre>
             </div>
           </div>

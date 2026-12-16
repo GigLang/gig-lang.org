@@ -99,26 +99,26 @@
           <span class="code-window-file">handle.gig</span>
           <span class="code-window-meta">no mutability &middot; sturctured concurrency</span>
         </div>
-        <pre><code>const std = @import("std");
+        <pre><code class="language-gig"><span class="hl-kw">const</span> std = <span class="hl-bi">@import</span>(<span class="hl-str">"std"</span>);
 
-fn handle(io: std.Io, conn: unique Connection) !void {
-    const conn1, const raw = try readRequest(io, move conn);
-    const req = freeze(move raw); // deep immutable; zero borrows
+<span class="hl-kw">fn</span> <span class="hl-fn">handle</span>(io: std.<span class="hl-type">Io</span>, conn: <span class="hl-kw-gig">unique</span> <span class="hl-type">Connection</span>) !<span class="hl-type">void</span> {
+    <span class="hl-kw">const</span> conn1, <span class="hl-kw">const</span> raw = <span class="hl-kw">try</span> <span class="hl-fn">readRequest</span>(io, <span class="hl-kw-gig">move</span> conn);
+    <span class="hl-kw">const</span> req = <span class="hl-kw-gig">freeze</span>(<span class="hl-kw-gig">move</span> raw); <span class="hl-cmt">// deep immutable; zero borrows</span>
 
-    const user, const rules = lookup: {
-        errdefer conn1.close(io);
-        scope(io) {
-            const profile = spawn loadProfile(io, req);
-            const policy  = spawn loadPolicy(io, req);
+    <span class="hl-kw">const</span> user, <span class="hl-kw">const</span> rules = <span class="hl-lbl">lookup:</span> {
+        <span class="hl-kw">errdefer</span> conn1.<span class="hl-fn">close</span>(io);
+        <span class="hl-kw-gig">scope</span>(io) {
+            <span class="hl-kw">const</span> profile = <span class="hl-kw-gig">spawn</span> <span class="hl-fn">loadProfile</span>(io, req);
+            <span class="hl-kw">const</span> policy  = <span class="hl-kw-gig">spawn</span> <span class="hl-fn">loadPolicy</span>(io, req);
 
-            const u = try join profile; // error cancels siblings
-            const r = try join policy;
-            break :lookup .{ u, r };
+            <span class="hl-kw">const</span> u = <span class="hl-kw">try</span> <span class="hl-kw-gig">join</span> profile; <span class="hl-cmt">// error cancels siblings</span>
+            <span class="hl-kw">const</span> r = <span class="hl-kw">try</span> <span class="hl-kw-gig">join</span> policy;
+            <span class="hl-kw">break</span> <span class="hl-lbl">:lookup</span> .{ u, r };
         }
     };
 
-    const conn2 = try respond(io, move conn1, user, rules);
-    conn2.close(io); // linear must_consume: cannot be dropped
+    <span class="hl-kw">const</span> conn2 = <span class="hl-kw">try</span> <span class="hl-fn">respond</span>(io, <span class="hl-kw-gig">move</span> conn1, user, rules);
+    conn2.<span class="hl-fn">close</span>(io); <span class="hl-cmt">// linear must_consume: cannot be dropped</span>
 }</code></pre>
       </div>
     </div>
@@ -296,7 +296,7 @@ fn handle(io: std.Io, conn: unique Connection) !void {
             <p>
               Every binding is <code>const</code>; <code>var</code>, <code>&amp;mut</code>, and <code>+=</code> do not exist. State updates consume an exclusively owned <code>unique T</code> via <code>move</code> or <code>with</code> and return the updated value. Use-after-move is a compile error; <code>deinit</code> and linear <code>must_consume</code> guarantee deterministic cleanup.
             </p>
-            <div class="feature-snippet">const s1 = with(move s0, .{ .n = s0.n + 1 });</div>
+            <div class="feature-snippet"><code class="language-gig"><span class="hl-kw">const</span> s1 = <span class="hl-kw-gig">with</span>(<span class="hl-kw-gig">move</span> s0, .{ .n = s0.n + <span class="hl-lit">1</span> });</code></div>
             <p class="feature-link"><a href="gig-keywords.html#ownership">Ownership &amp; <code>with</code> reference &rarr;</a></p>
           </article>
 
@@ -306,7 +306,7 @@ fn handle(io: std.Io, conn: unique Connection) !void {
             <p>
               Unlike shallow <code>const</code> in C or Zig, <code>freeze(move x)</code> consumes a <code>unique T</code> (rejecting any surviving live borrow) and yields <code>frozen T</code>, transitively locking every reachable field, slice, and pointer. Frozen graphs share across concurrent tasks with zero locks or atomic refcounts.
             </p>
-            <div class="feature-snippet">const cfg: frozen Config = freeze(move raw);</div>
+            <div class="feature-snippet"><code class="language-gig"><span class="hl-kw">const</span> cfg: <span class="hl-kw-gig">frozen</span> <span class="hl-type">Config</span> = <span class="hl-kw-gig">freeze</span>(<span class="hl-kw-gig">move</span> raw);</code></div>
             <p class="feature-link"><a href="gig-keywords.html#immutability"><code>freeze</code> &amp; <code>frozen</code> semantics &rarr;</a></p>
           </article>
 
@@ -316,7 +316,7 @@ fn handle(io: std.Io, conn: unique Connection) !void {
             <p>
               Every lexical scope defines an implicit lifetime, and named <code>region name { ... }</code> blocks provide chunked arenas whose first 2 KiB live directly in the caller&rsquo;s stack frame. Escaping a reference past its region is a compile error; optional <code>region(a, b.*)</code> disambiguates borrowed returns.
             </p>
-            <div class="feature-snippet">region scratch { const a = scratch.allocator(); }</div>
+            <div class="feature-snippet"><code class="language-gig"><span class="hl-kw-gig">region</span> scratch { <span class="hl-kw">const</span> a = scratch.<span class="hl-fn">allocator</span>(); }</code></div>
             <p class="feature-link"><a href="gig-keywords.html#regions">Lexical regions &amp; arenas &rarr;</a></p>
           </article>
 
@@ -326,7 +326,7 @@ fn handle(io: std.Io, conn: unique Connection) !void {
             <p>
               Every <code>spawn</code> belongs to an enclosing <code>scope</code>: no task can outlive its scope or borrow shorter-lived memory. Tasks run as 1 MiB guard-paged stackful fibers (zero <code>async</code>/<code>await</code> coloring) or on OS threads via <code>scope(io)</code> on <code>std.Io.Threaded</code>, with automatic error cancellation.
             </p>
-            <div class="feature-snippet">scope(io) { const h = spawn work(req); try join h; }</div>
+            <div class="feature-snippet"><code class="language-gig"><span class="hl-kw-gig">scope</span>(io) { <span class="hl-kw">const</span> h = <span class="hl-kw-gig">spawn</span> <span class="hl-fn">work</span>(req); <span class="hl-kw">try</span> <span class="hl-kw-gig">join</span> h; }</code></div>
             <p class="feature-link"><a href="gig-keywords.html#concurrency">Structured concurrency &rarr;</a></p>
           </article>
 
@@ -336,7 +336,7 @@ fn handle(io: std.Io, conn: unique Connection) !void {
             <p>
               Without <code>var</code> or <code>while (c) : (step)</code>, stateful iteration threads updated values and <code>unique</code> handles through <code>tail return</code>. Self tail calls lower before codegen into an in-frame loop with guaranteed <em>O</em>(1) stack space on every backend, rejecting active cleanups or stack escapes.
             </p>
-            <div class="feature-snippet">tail return sumLoop(xs, i + 1, acc + xs[i]);</div>
+            <div class="feature-snippet"><code class="language-gig"><span class="hl-kw-gig">tail</span> <span class="hl-kw">return</span> <span class="hl-fn">sumLoop</span>(xs, i + <span class="hl-lit">1</span>, acc + xs[i]);</code></div>
             <p class="feature-link"><a href="zig-to-gig.html#loops">Cycles &amp; loops in Gig &rarr;</a></p>
           </article>
 
@@ -346,7 +346,7 @@ fn handle(io: std.Io, conn: unique Connection) !void {
             <p>
               Safe code uses only read-only <code>&amp;T</code> and <code>[]T</code> borrows. Raw pointers (<code>*raw T</code>, <code>[*]raw T</code>), inline <code>asm</code>, pointer casts, <code>undefined</code>, untagged unions, atomics, and C FFI are strictly gated behind <code>unsafe { ... }</code> or <code>unsafe fn</code>, isolating low-level cores for audit.
             </p>
-            <div class="feature-snippet">unsafe { const ptr: *raw u8 = @ptrCast(buf); }</div>
+            <div class="feature-snippet"><code class="language-gig"><span class="hl-kw-unsafe">unsafe</span> { <span class="hl-kw">const</span> ptr: *<span class="hl-kw-unsafe">raw</span> <span class="hl-type">u8</span> = <span class="hl-bi">@ptrCast</span>(buf); }</code></div>
             <p class="feature-link"><a href="gig-keywords.html#unsafe"><code>unsafe</code> &amp; <code>raw</code> boundary &rarr;</a></p>
           </article>
         </div>
@@ -460,17 +460,17 @@ fn handle(io: std.Io, conn: unique Connection) !void {
             </div>
           </div>
 
-          <pre><code># Clone &amp; build the stage-0 Gig compiler
-git clone https://github.com/UBIDECO/gig.git
-cd gig
-zig build -Dno-lib
-zig build test-gig -Dno-lib
+          <pre><code class="language-sh"><span class="hl-cmt"># Clone &amp; build the stage-0 Gig compiler</span>
+<span class="hl-fn">git</span> clone https://github.com/UBIDECO/gig.git
+<span class="hl-fn">cd</span> gig
+<span class="hl-fn">zig</span> build <span class="hl-bi">-Dno-lib</span>
+<span class="hl-fn">zig</span> build test-gig <span class="hl-bi">-Dno-lib</span>
 
-# Run the Gig CLI on .gig sources
-./zig-out/bin/gig version
-./zig-out/bin/gig fmt --check path/to/file.gig
-./zig-out/bin/gig build-exe --zig-lib-dir ./lib main.gig
-./zig-out/bin/gig test --zig-lib-dir ./lib lib/std/std.gig</code></pre>
+<span class="hl-cmt"># Run the Gig CLI on .gig sources</span>
+<span class="hl-fn">./zig-out/bin/gig</span> version
+<span class="hl-fn">./zig-out/bin/gig</span> fmt <span class="hl-bi">--check</span> path/to/file.gig
+<span class="hl-fn">./zig-out/bin/gig</span> build-exe <span class="hl-bi">--zig-lib-dir</span> ./lib main.gig
+<span class="hl-fn">./zig-out/bin/gig</span> test <span class="hl-bi">--zig-lib-dir</span> ./lib lib/std/std.gig</code></pre>
         </div>
       </div>
     </section>

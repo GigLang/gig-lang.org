@@ -195,11 +195,11 @@
         <p>
           Everything marked <strong>Ready</strong> is tested by 193 end-to-end compiler cases and ~1,160 leak-checked standard-library tests from <a href="https://github.com/UBIDECO/gig"><code>UBIDECO/gig</code></a> (host Zig 0.17.1):
         </p>
-        <pre><code>git clone https://github.com/UBIDECO/gig.git
-cd gig
-zig build -Dno-lib
-zig build test-gig -Dno-lib
-./zig-out/bin/gig test --zig-lib-dir ./lib lib/std/std.gig</code></pre>
+        <pre><code class="language-sh"><span class="hl-fn">git</span> clone https://github.com/UBIDECO/gig.git
+<span class="hl-fn">cd</span> gig
+<span class="hl-fn">zig</span> build <span class="hl-bi">-Dno-lib</span>
+<span class="hl-fn">zig</span> build test-gig <span class="hl-bi">-Dno-lib</span>
+<span class="hl-fn">./zig-out/bin/gig</span> test <span class="hl-bi">--zig-lib-dir</span> ./lib lib/std/std.gig</code></pre>
       </section>
 
       <nav class="page-pager" aria-label="Adjacent pages">

@@ -20,6 +20,16 @@
   --brand-line: #76c595;
   --charcoal: #1e2a22;
   --charcoal-soft: #eef2ef;
+  --hl-kw-gig: #0d6e36;
+  --hl-kw-unsafe: #b42318;
+  --hl-kw: #1e40af;
+  --hl-type: #0c5d70;
+  --hl-fn: #5b21b6;
+  --hl-bi: #86198f;
+  --hl-str: #92400e;
+  --hl-lit: #831843;
+  --hl-lbl: #2d5a43;
+  --hl-cmt: #52665a;
 }
 
 *,
@@ -169,7 +179,8 @@ pre {
   color: #102116;
 }
 
-pre code {
+pre code,
+.feature-snippet code {
   background: none;
   color: inherit;
   padding: 0;
@@ -178,6 +189,54 @@ pre code {
   white-space: pre;
   overflow-wrap: normal;
   word-break: normal;
+}
+
+/* Gig Syntax Highlighting */
+
+.hl-kw-gig {
+  color: var(--hl-kw-gig);
+  font-weight: 600;
+}
+
+.hl-kw-unsafe {
+  color: var(--hl-kw-unsafe);
+  font-weight: 600;
+}
+
+.hl-kw {
+  color: var(--hl-kw);
+  font-weight: 600;
+}
+
+.hl-type {
+  color: var(--hl-type);
+}
+
+.hl-fn {
+  color: var(--hl-fn);
+}
+
+.hl-bi {
+  color: var(--hl-bi);
+  font-weight: 500;
+}
+
+.hl-str {
+  color: var(--hl-str);
+}
+
+.hl-lit {
+  color: var(--hl-lit);
+}
+
+.hl-lbl {
+  color: var(--hl-lbl);
+  font-weight: 500;
+}
+
+.hl-cmt {
+  color: var(--hl-cmt);
+  font-style: italic;
 }
 
 /* Top Utility Masthead */
@@ -532,7 +591,7 @@ pre code {
   font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   font-size: 0.77rem;
   line-height: 1.48;
-  color: #0e331c;
+  color: #102116;
   overflow-x: auto;
   white-space: pre;
 }
