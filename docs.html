@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation — Gig Programming Language</title>
+  <meta name="description" content="Complete documentation for Gig v0.2: Zig-to-Gig guide, v0.1 to v0.2 migration, 12 new Gig keywords, 41 retained Zig keywords, compiler architecture, standard library, and status.">
+  <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
+  <meta name="theme-color" content="#16a34a">
+  <link rel="canonical" href="https://gig-lang.org/docs.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Gig Programming Language">
+  <meta property="og:title" content="Documentation — Gig Programming Language">
+  <meta property="og:description" content="Language guides, v0.1 to v0.2 migration reference, keyword specifications, compiler pipeline, and standard library status for Gig.">
+  <meta property="og:url" content="https://gig-lang.org/docs.html">
+  <meta property="og:image" content="https://gig-lang.org/og/gig-keywords.png">
+  <meta property="og:image:secure_url" content="https://gig-lang.org/og/gig-keywords.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Gig Programming Language documentation directory.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Documentation — Gig Programming Language">
+  <meta name="twitter:description" content="Language guides, v0.1 to v0.2 migration reference, keyword specifications, compiler pipeline, and standard library status for Gig.">
+  <meta name="twitter:image" content="https://gig-lang.org/og/gig-keywords.png">
+  <meta name="twitter:image:alt" content="Gig documentation directory.">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-brand" href="index.html">
+        <img class="topbar-logo" src="logo.svg" width="34" height="34" alt="">
+        <span class="topbar-title">Gig</span>
+        <span class="topbar-badge">v0.2</span>
+      </a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="install.html">Install</a>
+        <div class="nav-dropdown">
+          <a href="docs.html" class="nav-dropdown-trigger" aria-current="page">Docs &#9662;</a>
+          <div class="nav-dropdown-menu" aria-label="Documentation subsections">
+            <a href="docs.html" aria-current="page">Docs Overview</a>
+            <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+            <a href="gig-migration.html">v0.1 &rarr; v0.2 Migration</a>
+            <a href="gig-keywords.html">Gig Keywords</a>
+            <a href="zig-keywords.html">Zig Keywords</a>
+            <a href="gig-vs-zig.html">Architecture</a>
+            <a href="stdlib.html">Stdlib</a>
+            <a href="status.html">Status</a>
+          </div>
+        </div>
+        <a href="source.html">Source</a>
+        <a href="support.html">Support</a>
+        <a href="blog.html">Blog</a>
+      </nav>
+      <details class="topbar-menu">
+        <summary class="topbar-menu-btn">Menu</summary>
+        <nav class="topbar-menu-panel" aria-label="Mobile navigation">
+          <a href="index.html">Overview</a>
+          <a href="install.html">Install</a>
+          <a href="docs.html" aria-current="page">Docs</a>
+          <a href="source.html">Source</a>
+          <a href="support.html">Support</a>
+          <a href="blog.html">Blog</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <nav class="docs-subnav" aria-label="Documentation subsections">
+    <div class="wrap docs-subnav-inner">
+      <span class="docs-subnav-label">Docs</span>
+      <a href="docs.html" aria-current="page">Overview</a>
+      <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+      <a href="gig-migration.html">v0.1 &rarr; v0.2</a>
+      <a href="gig-keywords.html">Gig Keywords</a>
+      <a href="zig-keywords.html">Zig Keywords</a>
+      <a href="gig-vs-zig.html">Architecture</a>
+      <a href="stdlib.html">Stdlib</a>
+      <a href="status.html">Status</a>
+    </div>
+  </nav>
+
+  <section class="doc-banner">
+    <div class="wrap">
+      <h1>Gig v0.2 Documentation</h1>
+      <p class="doc-meta">53 reserved keywords (12 new + 41 from Zig) &middot; 69,064 lines of pure-Gig <code>lib/</code> &middot; 700 E2E + ~1,160 <code>std</code> tests</p>
+      <p class="doc-lead">
+        Complete reference manuals, migration guides, compiler verification rules, and standard-library specifications for Gig v0.2, synchronized directly with the compiler source tree in <a href="https://github.com/UBIDECO/gig"><code>UBIDECO/gig</code></a>.
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap doc-shell">
+    <aside class="doc-sidebar" aria-label="Page navigation">
+      <div class="sidebar-group">
+        <p class="sidebar-title">On This Page</p>
+        <ul class="sidebar-list">
+          <li><a href="#subsections">All Subsections</a></li>
+          <li><a href="#synthesis">Language Synthesis</a></li>
+          <li><a href="#reading-order">Recommended Order</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <p class="sidebar-title">Documentation</p>
+        <ul class="sidebar-list">
+          <li><a href="docs.html" aria-current="page">Docs Overview</a></li>
+          <li><a href="zig-to-gig.html">From Zig to Gig</a></li>
+          <li><a href="gig-migration.html">Migrating v0.1 &rarr; v0.2</a></li>
+          <li><a href="gig-keywords.html">New Gig Keywords (12)</a></li>
+          <li><a href="zig-keywords.html">Zig Keywords (41 + 5)</a></li>
+          <li><a href="gig-vs-zig.html">Architecture</a></li>
+          <li><a href="stdlib.html">Standard Library</a></li>
+          <li><a href="status.html">Language Status</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="doc-main">
+      <section id="subsections">
+        <h2>Documentation Subsections</h2>
+        <ul class="doc-dir">
+          <li>
+            <a href="zig-to-gig.html">
+              <span class="doc-dir-title">From Zig to Gig: Practical Patterns</span>
+              <span class="doc-dir-tag">7 chapters</span>
+              <span class="doc-dir-desc">Side-by-side Zig vs. Gig v0.2 implementations for checked local <code>var</code>, folds, array comprehensions, <code>unique</code> structs, <code>region</code> arenas, containers, <code>scope</code>/<code>spawn</code>/<code>join</code>, <code>Mutex(T)</code>, streams, and C FFI.</span>
+            </a>
+          </li>
+          <li>
+            <a href="gig-migration.html">
+              <span class="doc-dir-title">Migrating from Gig v0.1 to v0.2</span>
+              <span class="doc-dir-tag">Proposals 1 &amp; 2</span>
+              <span class="doc-dir-desc">Complete v0.1 &rarr; v0.2 guide: local <code>var</code> &amp; <code>while : (step)</code>, <code>F1</code> array <code>for</code>, <code>F2</code> spreads &amp; <code>**</code>, <code>F3</code> fold <code>for</code>, <code>F6</code> aggregate <code>join</code>, update-first <code>with</code>, <code>unsafe(expr)</code>, <code>(A, B)</code> tuples, container header options, <code>.wipe_on_drop</code>, and 11 safety checks.</span>
+            </a>
+          </li>
+          <li>
+            <a href="gig-keywords.html">
+              <span class="doc-dir-title">New Gig Keywords Reference</span>
+              <span class="doc-dir-tag">12 keywords</span>
+              <span class="doc-dir-desc">Exact syntax, compile-time rules, and C11 lowering for <code>unique</code>, <code>move</code>, <code>with</code>, <code>freeze</code>, <code>frozen</code>, <code>region</code>, <code>scope</code>, <code>spawn</code>, <code>join</code>, <code>tail</code>, <code>unsafe</code>, and <code>raw</code>.</span>
+            </a>
+          </li>
+          <li>
+            <a href="zig-keywords.html">
+              <span class="doc-dir-title">Retained &amp; Removed Zig Keywords</span>
+              <span class="doc-dir-tag">41 kept &middot; 5 dropped</span>
+              <span class="doc-dir-desc">Catalog of all 41 Zig 0.17.1 keywords retained in Gig v0.2 (including checked local <code>var</code>) and the 5 retired keywords (<code>threadlocal</code>, <code>anyframe</code>, <code>suspend</code>, <code>resume</code>, <code>nosuspend</code>).</span>
+            </a>
+          </li>
+          <li>
+            <a href="gig-vs-zig.html">
+              <span class="doc-dir-title">Gig vs. Zig &amp; Compiler Architecture</span>
+              <span class="doc-dir-tag">5 stages</span>
+              <span class="doc-dir-desc">Semantic comparison table, five-stage <code>GIR</code> &rarr; <code>AIR</code> verification and lowering pipeline (<code>Gig/Check.zig</code> &rarr; <code>Gig/Lower.zig</code>), pure-Gig runtime internals, and implementation phases.</span>
+            </a>
+          </li>
+          <li>
+            <a href="stdlib.html">
+              <span class="doc-dir-title">Standard Library &amp; Porting Conventions</span>
+              <span class="doc-dir-tag">69,064 lines</span>
+              <span class="doc-dir-desc">Zero-<code>&amp;mut</code>, zero-global-<code>var</code> standard library architecture across 167 <code>.gig</code> files: immutable <code>Io.Writer</code>/<code>Io.Reader</code>, owned nodes, versioned cursors, SLOC metrics, and ~1,160 leak-checked tests.</span>
+            </a>
+          </li>
+          <li>
+            <a href="status.html">
+              <span class="doc-dir-title">Language Status: Done &amp; Pending</span>
+              <span class="doc-dir-tag">Phases 0&ndash;9</span>
+              <span class="doc-dir-desc">Subsystem readiness chart, completed v0.2 milestones (700 E2E cases), current compiler/target limits, and roadmap toward self-hosting.</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section id="synthesis">
+        <h2>Design Overview</h2>
+        <figure>
+          <picture>
+            <source media="(max-width: 680px)" srcset="diagrams/gig-synthesis-mobile.svg" width="360" height="448">
+            <img src="diagrams/gig-synthesis.svg" width="980" height="480" alt="Infographic showing how Gig combines Zig's systems core, Rust's compile-time ownership without lifetimes, Go's stackful coroutines without a runtime, and deep immutability">
+          </picture>
+          <figcaption>
+            Gig combines explicit systems control from Zig, compile-time ownership from Rust, uncolored stackful fibers from Go, and deep <code>frozen</code> immutability &mdash; with zero GC, zero VM, zero <code>&amp;mut</code>, zero global <code>var</code>, and zero <code>'a</code> struct lifetime parameters.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="reading-order">
+        <h2>Recommended Reading Order</h2>
+        <ol>
+          <li><strong>Coming from Zig:</strong> Start with <a href="zig-to-gig.html">From Zig to Gig</a>, then skim <a href="zig-keywords.html">Retained &amp; Removed Zig Keywords</a>.</li>
+          <li><strong>Upgrading Gig v0.1 code:</strong> Read <a href="gig-migration.html">Migrating from Gig v0.1 to v0.2</a> for the cheat sheet, loop/array rewrites, header options, and 11 tightened safety rules.</li>
+          <li><strong>Deep-diving into ownership, regions &amp; concurrency:</strong> Consult <a href="gig-keywords.html">New Gig Keywords (12)</a> and <a href="gig-vs-zig.html">Compiler Architecture</a>.</li>
+          <li><strong>Writing libraries or auditing readiness:</strong> Check <a href="stdlib.html">Standard Library</a> and <a href="status.html">Language Status</a>.</li>
+        </ol>
+      </section>
+
+      <nav class="page-pager" aria-label="Adjacent pages">
+        <a href="install.html">&larr; Install Gig</a>
+        <a href="zig-to-gig.html">Next: From Zig to Gig &rarr;</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="logo.svg" width="28" height="28" alt="">
+          <span>Gig Programming Language</span>
+        </div>
+        <p>
+          Memory-safe systems programming with structured concurrency. MIT License.
+        </p>
+        <p>
+          Pure HTML5 &amp; CSS3 &mdash; no JavaScript, animations, cookies, or trackers.
+        </p>
+      </div>
+
+      <div>
+        <p class="footer-heading">Sections &amp; Docs</p>
+        <ul class="footer-links">
+          <li><a href="install.html">Install</a></li>
+          <li><a href="docs.html">Documentation</a> &middot; <a href="gig-migration.html">v0.1 &rarr; v0.2</a></li>
+          <li><a href="source.html">Source</a></li>
+          <li><a href="support.html">Support &amp; Sponsors</a></li>
+          <li><a href="blog.html">Blog</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-heading">Creator &amp; Affiliation</p>
+        <p>
+          Created by <strong>Dr Maxim Orlovsky</strong>.<br>
+          &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
+        </p>
+        <p>
+          Repository: <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

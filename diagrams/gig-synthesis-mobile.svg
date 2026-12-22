@@ -41,7 +41,7 @@
     <text x="8" y="68" class="plus">+</text><text x="19" y="68" class="keep">!T errors, ?T, defer</text>
     <text x="8" y="84" class="plus">+</text><text x="19" y="84" class="keep">Explicit allocators &amp; ABI</text>
     <line class="drop-line" x1="8" y1="94" x2="157" y2="94"/>
-    <text x="8" y="110" class="minus">−</text><text x="19" y="110" class="drop">No var, +=, or *T UAF</text>
+    <text x="8" y="110" class="minus">−</text><text x="19" y="110" class="drop">No global var or *T UAF</text>
   </g>
 
   <!-- Card 2: Rust -->
@@ -100,11 +100,11 @@
     </g>
     <text x="48" y="30" class="hub-title">Gig</text>
     <rect class="hub-pill" x="218" y="13" width="110" height="22"/>
-    <text x="273" y="28" text-anchor="middle" class="hub-pill-txt">12 New + 40 Zig Kw</text>
+    <text x="273" y="28" text-anchor="middle" class="hub-pill-txt">12 New + 41 Zig Kw</text>
 
     <text x="14" y="72" class="hub-item">· Zero GC · Zero VM</text>
     <text x="176" y="72" class="hub-item">· Zero 'a Lifetimes</text>
-    <text x="14" y="94" class="hub-item">· Zero var · Zero &amp;mut</text>
+    <text x="14" y="94" class="hub-item">· Zero &amp;mut · No Globals</text>
     <text x="176" y="94" class="hub-item">· Zero async Coloring</text>
 
     <rect class="hub-foot" x="1" y="114" width="338" height="29"/>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gig vs. Zig &amp; Compiler Architecture — Gig Programming Language</title>
-  <meta name="description" content="Side-by-side comparison of Gig and Zig 0.17.1, the five-stage Gig compiler and AIR safety verification pipeline, pure-Gig runtime internals, and implementation status.">
+  <meta name="description" content="Side-by-side comparison of Gig v0.2 and Zig 0.17.1, the five-stage GIR to AIR safety verification pipeline, pure-Gig runtime internals, and implementation status.">
   <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
   <meta name="theme-color" content="#16a34a">
   <link rel="canonical" href="https://gig-lang.org/gig-vs-zig.html">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Gig Programming Language">
   <meta property="og:title" content="Gig vs. Zig &amp; Compiler Architecture — Gig">
-  <meta property="og:description" content="How Gig differs from Zig, how the compiler enforces memory and concurrency safety over AIR, and the current implementation roadmap.">
+  <meta property="og:description" content="How Gig v0.2 differs from Zig, how the compiler enforces memory and concurrency safety over AIR, and the current implementation roadmap.">
   <meta property="og:url" content="https://gig-lang.org/gig-vs-zig.html">
   <meta property="og:image" content="https://gig-lang.org/og/gig-vs-zig.png">
   <meta property="og:image:secure_url" content="https://gig-lang.org/og/gig-vs-zig.png">
@@ -22,7 +22,7 @@
   <meta property="og:image:alt" content="Gig vs. Zig and compiler architecture preview showing the five-stage pipeline highlighting the AIR Safety Verifier.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Gig vs. Zig &amp; Compiler Architecture — Gig">
-  <meta name="twitter:description" content="How Gig differs from Zig, how the compiler enforces memory and concurrency safety over AIR, and the current implementation roadmap.">
+  <meta name="twitter:description" content="How Gig v0.2 differs from Zig and how the compiler enforces memory and concurrency safety over AIR.">
   <meta name="twitter:image" content="https://gig-lang.org/og/gig-vs-zig.png">
   <meta name="twitter:image:alt" content="Gig compiler pipeline preview highlighting the AIR Safety Verifier.">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
@@ -38,41 +38,61 @@
       <a class="topbar-brand" href="index.html">
         <img class="topbar-logo" src="logo.svg" width="34" height="34" alt="">
         <span class="topbar-title">Gig</span>
-
+        <span class="topbar-badge">v0.2</span>
       </a>
       <nav class="topbar-nav" aria-label="Primary navigation">
         <a href="index.html">Overview</a>
-        <a href="zig-to-gig.html">Zig &rarr; Gig</a>
-        <a href="gig-keywords.html">Gig Keywords</a>
-        <a href="zig-keywords.html">Zig Keywords</a>
-        <a href="gig-vs-zig.html" aria-current="page">Architecture</a>
-        <a href="stdlib.html">Stdlib</a>
-        <a href="status.html">Status</a>
+        <a href="install.html">Install</a>
+        <div class="nav-dropdown">
+          <a href="docs.html" class="nav-dropdown-trigger" aria-current="true">Docs &#9662;</a>
+          <div class="nav-dropdown-menu" aria-label="Documentation subsections">
+            <a href="docs.html">Docs Overview</a>
+            <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+            <a href="gig-migration.html">v0.1 &rarr; v0.2 Migration</a>
+            <a href="gig-keywords.html">Gig Keywords</a>
+            <a href="zig-keywords.html">Zig Keywords</a>
+            <a href="gig-vs-zig.html" aria-current="page">Architecture</a>
+            <a href="stdlib.html">Stdlib</a>
+            <a href="status.html">Status</a>
+          </div>
+        </div>
+        <a href="source.html">Source</a>
         <a href="support.html">Support</a>
-        <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
+        <a href="blog.html">Blog</a>
       </nav>
       <details class="topbar-menu">
         <summary class="topbar-menu-btn">Menu</summary>
         <nav class="topbar-menu-panel" aria-label="Mobile navigation">
           <a href="index.html">Overview</a>
-          <a href="zig-to-gig.html">Zig &rarr; Gig</a>
-          <a href="gig-keywords.html">Gig Keywords</a>
-          <a href="zig-keywords.html">Zig Keywords</a>
-          <a href="gig-vs-zig.html" aria-current="page">Architecture</a>
-          <a href="stdlib.html">Stdlib</a>
-          <a href="status.html">Status</a>
+          <a href="install.html">Install</a>
+          <a href="docs.html" aria-current="true">Docs</a>
+          <a href="source.html">Source</a>
           <a href="support.html">Support</a>
-          <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
+          <a href="blog.html">Blog</a>
         </nav>
       </details>
     </div>
   </header>
 
+  <nav class="docs-subnav" aria-label="Documentation subsections">
+    <div class="wrap docs-subnav-inner">
+      <span class="docs-subnav-label">Docs</span>
+      <a href="docs.html">Overview</a>
+      <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+      <a href="gig-migration.html">v0.1 &rarr; v0.2</a>
+      <a href="gig-keywords.html">Gig Keywords</a>
+      <a href="zig-keywords.html">Zig Keywords</a>
+      <a href="gig-vs-zig.html" aria-current="page">Architecture</a>
+      <a href="stdlib.html">Stdlib</a>
+      <a href="status.html">Status</a>
+    </div>
+  </nav>
+
   <section class="doc-banner">
     <div class="wrap">
       <h1>Gig Compared to Zig &amp; Compiler Architecture</h1>
-      <p class="doc-meta">Fork base: Zig 0.17.1 &middot; Source extension: <code>.gig</code> (<code>.zig</code> rejected) &middot; No legacy compatibility mode &middot; Repository: <a href="https://github.com/UBIDECO/gig"><code>UBIDECO/gig</code></a></p>
-      <p class="doc-lead">Gig is a separate language, not a Zig dialect. Forked from the Zig 0.17.1 compiler, it preserves Zig’s surface clarity—<code>comptime</code>, error unions, optionals, explicit allocators, <code>defer</code>/<code>errdefer</code>, and reflection—while replacing Zig’s permissive memory model with one the compiler proves safe before code generation.</p>
+      <p class="doc-meta">Fork base: Zig 0.17.1 &middot; Source extension: <code>.gig</code> (<code>.zig</code> rejected) &middot; No legacy compatibility mode &middot; Source: <code>doc/gig-vs-zig.md</code></p>
+      <p class="doc-lead">Gig is a separate language, not a Zig dialect. Forked from the Zig 0.17.1 compiler, Gig v0.2 preserves Zig&rsquo;s surface clarity&mdash;<code>comptime</code>, error unions, optionals, explicit allocators, checked local <code>var</code>, <code>defer</code>/<code>errdefer</code>, and reflection&mdash;while replacing Zig&rsquo;s permissive pointer model with compile-time verified ownership and structured concurrency.</p>
     </div>
   </section>
 
@@ -91,85 +111,90 @@
       <div class="sidebar-group">
         <p class="sidebar-title">Documentation</p>
         <ul class="sidebar-list">
-          <li><a href="index.html">Overview</a></li>
+          <li><a href="docs.html">Docs Overview</a></li>
           <li><a href="zig-to-gig.html">From Zig to Gig</a></li>
+          <li><a href="gig-migration.html">Migrating v0.1 &rarr; v0.2</a></li>
           <li><a href="gig-keywords.html">New Gig Keywords (12)</a></li>
-          <li><a href="zig-keywords.html">Retained &amp; Removed Zig Keywords</a></li>
-          <li><a href="gig-vs-zig.html" aria-current="page">Gig vs. Zig &amp; Architecture</a></li>
+          <li><a href="zig-keywords.html">Zig Keywords (41 + 5)</a></li>
+          <li><a href="gig-vs-zig.html" aria-current="page">Architecture</a></li>
           <li><a href="stdlib.html">Standard Library</a></li>
           <li><a href="status.html">Language Status</a></li>
-          <li><a href="support.html">Support &amp; Sponsors</a></li>
         </ul>
       </div>
     </aside>
 
     <main class="doc-main">
       <section id="comparison">
-        <h2>At a Glance: Zig vs. Gig</h2>
+        <h2>At a Glance: Zig vs. Gig v0.2</h2>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Dimension</th>
                 <th>Zig 0.17.1</th>
-                <th>Gig</th>
+                <th>Gig v0.2</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><strong>Bindings</strong></td>
-                <td data-label="Zig 0.17.1"><code>const</code>, <code>var</code></td>
-                <td data-label="Gig"><code>const</code> only; no <code>var</code>, no <code>+=</code>, no reassignment</td>
+                <td data-label="Zig 0.17.1"><code>const</code>, <code>var</code> (local &amp; global)</td>
+                <td data-label="Gig v0.2"><code>const</code> everywhere + <strong>function-local</strong> <code>var</code> / <code>comptime var</code>; <strong>no</strong> global/container <code>var</code> or <code>threadlocal</code></td>
               </tr>
               <tr>
                 <td><strong>Mutation</strong></td>
-                <td data-label="Zig 0.17.1">In-place through <code>*T</code></td>
-                <td data-label="Gig">Consume a <code>unique T</code> and return the updated value (<code>with(move s, .{ .f = v })</code>)</td>
+                <td data-label="Zig 0.17.1">Through <code>*T</code> or <code>var</code></td>
+                <td data-label="Gig v0.2">Local <code>var</code> places when unborrowed + consuming <code>unique T</code> (<code class="code-wrap">with(move s, .{ .f = s.f + 1 })</code>); <strong>no</strong> <code>&amp;mut</code> / safe <code>*T</code></td>
               </tr>
               <tr>
                 <td><strong>Borrows</strong></td>
                 <td data-label="Zig 0.17.1"><code>*T</code>, <code>*const T</code>, <code>[]T</code>, <code>[]const T</code></td>
-                <td data-label="Gig"><code>&amp;T</code> and <code>[]T</code>, both strictly read-only; no <code>&amp;mut</code></td>
+                <td data-label="Gig v0.2"><code>&amp;T</code> and <code>[]T</code>, both strictly read-only</td>
               </tr>
               <tr>
                 <td><strong>Raw pointers</strong></td>
                 <td data-label="Zig 0.17.1"><code>*T</code>, <code>[*]T</code>, <code>[*c]T</code></td>
-                <td data-label="Gig"><code>*raw T</code>, <code>[*]raw T</code> inside <code>unsafe</code> only; bare <code>*T</code> and <code>[*c]T</code> are errors</td>
+                <td data-label="Gig v0.2"><code>*raw T</code>, <code>[*]raw T</code> inside <code>unsafe</code> (<code>@ptrCast(&amp;var_place)</code> needs no <code>@constCast</code>); bare <code>*T</code> and <code>[*c]T</code> are errors</td>
               </tr>
               <tr>
                 <td><strong>Ownership</strong></td>
                 <td data-label="Zig 0.17.1">Manual, by convention</td>
-                <td data-label="Gig"><code>unique T</code> is affine: use-after-<code>move</code> is a compile error</td>
+                <td data-label="Gig v0.2"><code>unique T</code> is affine: use-after-<code>move</code> and borrowing unbound owned temporaries are compile errors</td>
               </tr>
               <tr>
                 <td><strong>Immutability</strong></td>
                 <td data-label="Zig 0.17.1"><code>const</code> is shallow</td>
-                <td data-label="Gig"><code>freeze(move x)</code> produces <code>frozen T</code>, transitively read-only across all reachable data</td>
+                <td data-label="Gig v0.2"><code>freeze(move x)</code> produces <code>frozen T</code> (deeply read-only, <code>Sync</code>, auto-borrows to <code>&amp;T</code> on methods)</td>
               </tr>
               <tr>
-                <td><strong>Cleanup</strong></td>
+                <td><strong>Cleanup &amp; secrets</strong></td>
                 <td data-label="Zig 0.17.1"><code>defer</code> and manual <code>deinit</code></td>
-                <td data-label="Gig"><code>deinit(self: unique T)</code> runs automatically at scope exit; <code>must_consume</code> types must be consumed</td>
+                <td data-label="Gig v0.2"><code>deinit(self: unique T)</code> runs automatically; <code>.must_consume</code> enforces consumption; <code>.wipe_on_drop</code> volatile-zeros local slots</td>
+              </tr>
+              <tr>
+                <td><strong>Type metadata &amp; tuples</strong></td>
+                <td data-label="Zig 0.17.1">Ad-hoc decls; <code>struct { A, B }</code></td>
+                <td data-label="Gig v0.2">Validated header options <code>struct(.must_consume, .unsafe_sync, ...)</code>; <code>(A, B)</code> tuple types</td>
               </tr>
               <tr>
                 <td><strong>Memory lifetime</strong></td>
                 <td data-label="Zig 0.17.1">Up to the programmer</td>
-                <td data-label="Gig">Lexical scopes and <code>region name { }</code> arenas; escaping references fail compilation</td>
+                <td data-label="Gig v0.2"><code>region name { }</code> stack-first arenas + <code>region(...)</code> return clauses; escaping borrows fail compilation</td>
               </tr>
               <tr>
                 <td><strong>Concurrency</strong></td>
                 <td data-label="Zig 0.17.1"><code>std.Io</code> / detached threads</td>
-                <td data-label="Gig"><code class="code-wrap">scope { spawn f(x); join t }</code>: no task outlives its scope; fibers default, OS threads via <code>scope(io)</code></td>
+                <td data-label="Gig v0.2"><code class="code-wrap">scope { join .{ spawn a(), spawn b() } }</code>: no task outlives its scope or borrows a local <code>var</code></td>
               </tr>
               <tr>
-                <td><strong>Loops with state</strong></td>
-                <td data-label="Zig 0.17.1"><code>var</code> and <code>while (c) : (step)</code></td>
-                <td data-label="Gig"><code>tail return f(...)</code>, guaranteed <em>O</em>(1) stack space</td>
+                <td><strong>Loops &amp; arrays</strong></td>
+                <td data-label="Zig 0.17.1"><code>var</code> and <code>while</code> / <code>for</code></td>
+                <td data-label="Gig v0.2">Local <code>var</code> + <code>while : (step)</code>, fold <code>for (acc = 0; xs) |x|</code>, array <code>for (xs) |x|</code>, spread <code>..x</code> / <code>..@splat(v)</code> / <code>**</code>, and <em>O</em>(1) <code>tail return</code></td>
               </tr>
               <tr>
-                <td><strong>Unsafe operations</strong></td>
-                <td data-label="Zig 0.17.1">Allowed everywhere</td>
-                <td data-label="Gig">Strictly gated behind <code>unsafe { }</code> or <code>unsafe fn</code></td>
+                <td><strong>Runtime safety</strong></td>
+                <td data-label="Zig 0.17.1">On by default in Debug &amp; ReleaseSafe</td>
+                <td data-label="Gig v0.2">On by default in <strong>all four</strong> optimization modes (disabling requires <code>unsafe</code>)</td>
               </tr>
             </tbody>
           </table>
@@ -179,98 +204,81 @@
       <section id="semantics">
         <h2>Key Semantic Differences</h2>
 
-        <h3>Ownership, Affine Moves, and Functional Updates</h3>
+        <h3>Separating Checked Local <code>var</code> from Aliased Pointers</h3>
         <p>
-          Every binding is written once. State evolves by passing a <code>unique T</code> value into a function that consumes it and returns the updated value, so the old handle is invalidated and nothing else can observe the mutation. Moves can be partial (moving one field of a <code>unique</code> struct while borrowing a disjoint sibling field) and conditional across branches (a destructor-bearing value moved on only one branch receives a synthesized 1-byte stack drop flag).
+          Inside functions and tests, <code>var</code> declares an initialized mutable local slot checked for active borrows and second names; mutating <code>v</code> while any <code>&amp;v</code> or slice view is live fails compilation. Safe pointers (<code>&amp;T</code>, <code>[]T</code>) never mutate. Owned containers and handles (<code>unique T</code>) evolve by consume-and-return (<code class="code-wrap">with(move s, .{ .f = s.f + 1 })</code>), and callers can rebind a local <code>var</code> (dropping any live owned value on overwrite):
         </p>
         <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">push</span>(list: <span class="hl-kw-gig">unique</span> <span class="hl-type">List</span>, x: <span class="hl-type">u32</span>) <span class="hl-kw-gig">unique</span> <span class="hl-type">List</span> { ... }
 
-<span class="hl-kw">const</span> l1 = <span class="hl-fn">push</span>(<span class="hl-kw-gig">move</span> l0, <span class="hl-lit">1</span>); <span class="hl-cmt">// `l0` is moved; using it again is a compile error</span></code></pre>
+<span class="hl-kw">var</span> l = <span class="hl-type">List</span>.<span class="hl-fn">init</span>(gpa);
+l = <span class="hl-fn">push</span>(<span class="hl-kw-gig">move</span> l, <span class="hl-lit">1</span>); <span class="hl-cmt">// `l` is moved into `push` and reinitialized with the updated `List`</span></code></pre>
 
         <h3>Shared Borrows, Deep <code>freeze</code>, and Lexical Regions</h3>
         <p>
-          <code>&amp;T</code> and <code>[]T</code> are shared and read-only. While any borrow is live, the owner cannot be moved, consumed, frozen, or dropped. <code>freeze(move raw)</code> requires zero live borrows and seals everything reachable from <code>raw</code> into a copyable, concurrency-safe <code>frozen T</code>. Named <code>region name { ... }</code> blocks create lexical arenas checked for reference escapes, and functions returning borrows can specify source dependencies via <code>region(a, b.*)</code>.
+          <code>&amp;T</code> and <code>[]T</code> are shared and read-only. <code>freeze(move raw_val)</code> requires zero live borrows and seals all reachable data into a copyable, <code>Sync</code> <code>frozen T</code> that auto-borrows to <code>&amp;T</code> on method calls (<code>F10</code>). Named <code>region name { ... }</code> blocks create 2 KiB stack-first arenas checked for escapes, and single-source functions coerce automatically to <code>region(...)</code> function pointers (<code>F12</code>).
         </p>
 
-        <h3>Automatic Destructors and Linear <code>must_consume</code> Types</h3>
+        <h3>Destructors, Linear Types, <code>.wipe_on_drop</code> &amp; Container Header Options</h3>
         <p>
-          Defining <code class="code-wrap">pub fn deinit(self: unique T) void</code> registers automatic cleanup on every exit path (normal completion, <code>try</code>, early <code>return</code>/<code>break</code>, and <code>tail return</code>). Adding <code class="code-wrap">pub const must_consume = true;</code> makes a type <strong>linear</strong>: silently dropping it at scope exit is a compile error, forcing callers to consume it explicitly (for example, <code>file.close()</code> or <code>conn.close(io)</code>).
+          <code>pub fn deinit(self: unique T) void</code> runs automatically on every exit path and on <code>var</code> overwrite, while structs, tuples, arrays, optionals, error unions, and tagged unions recursively drop owned fields. Container headers (<code>F14</code>, reflected via <code>@typeInfo(T).*.options</code>) configure <code>.must_consume</code>, <code>.wipe_on_drop</code> (<code>F11</code>), <code>.interior_mutable</code>, <code>.unsafe_init</code>, <code>.unsafe_send</code>, and <code>.unsafe_sync</code>.
         </p>
 
         <h3>Structured Concurrency Without Function Coloring</h3>
         <p>
-          <code>spawn</code> returns an affine <code>Task(R)</code> handle bound to its enclosing <code>scope</code>, and <code>join</code> consumes it once to yield <code>R</code>. Task handles cannot escape their scope, and spawned tasks cannot borrow memory that dies before the scope finishes. On any error exit, the scope cancels pending tasks and drains every running task before outer cleanups execute. By default tasks are cooperative stackful fibers (suspending at <code>std.lang.yieldNow()</code> and checking cancellation at <code>std.lang.checkCancel()</code>); passing <code>std.Io.Threaded</code> to <code>scope(io)</code> runs each task on its own OS thread.
-        </p>
-
-        <h3>Removed Syntax Diagnostics</h3>
-        <p>
-          <code>[]const T</code> (without <code>raw</code>), <code>[*c]T</code>, bare <code>*T</code>, <code>var</code>, <code>threadlocal</code>, compound assignment operators (<code>+=</code>, <code>-=</code>, etc.), <code>while (c) : (step)</code>, <code>**</code> array repetition, and legacy Zig <code>async</code>/<code>suspend</code>/<code>resume</code>/<code>nosuspend</code>/<code>anyframe</code> syntax are all removed with dedicated diagnostics. See <a href="zig-keywords.html#removed">Removed Zig Keywords &amp; Syntax</a> for the full list.
+          <code>spawn</code> returns an affine <code>Task(R)</code> bound to its enclosing <code>scope</code>; <code>join</code> consumes a single handle, tuple, or <code>[N]Task(R)</code> array (<code>F6</code>, spawning all tasks before awaiting index <code>0</code>). Normal fallthrough or breaking to the <code>scope</code>&rsquo;s own label drains cleanly; exiting past <code>scope</code> cancels unfinished tasks first and drains before outer cleanups run.
         </p>
       </section>
 
       <section id="pipeline">
         <h2>Five-Stage Compiler &amp; Verification Pipeline</h2>
-        <p>
-          The stage-0 compiler is written in Zig (built by a host Zig 0.17.1 toolchain) with a decoupled Gig frontend and two dedicated Gig passes inserted between semantic analysis and code generation:
-        </p>
-
         <figure>
           <picture>
             <source media="(max-width: 680px)" srcset="diagrams/compiler-pipeline-mobile.svg" width="360" height="492">
-            <img src="diagrams/compiler-pipeline.svg" width="960" height="258" alt="Five-stage Gig compiler pipeline: Frontend to ZIR, Sema to Annotated AIR, Gig/Check safety verifier, Gig/Lower lowering pass, and native or C11 codegen">
+            <img src="diagrams/compiler-pipeline.svg" width="960" height="258" alt="Five-stage Gig compiler pipeline: Frontend to GIR, Sema to Annotated AIR, Gig/Check safety verifier, Gig/Lower lowering pass, and native or C11 codegen">
           </picture>
           <figcaption>
-            Compilation pipeline of the stage-0 Gig compiler. Safety proofs run over typed Annotated AIR in <code>src/Gig/Check.zig</code>; <code>src/Gig/Lower.zig</code> then erases markers, expands destructors and inline regions, and lowers self-tail calls into <em>O</em>(1) loops before native or C11 code generation.
+            Stage-0 Gig compiler pipeline. Safety proofs run over typed Annotated AIR in <code>src/Gig/Check.zig</code>; <code>src/Gig/Lower.zig</code> erases markers, expands destructors, <code>.wipe_on_drop</code> zeroing, and inline regions, and lowers self-tail calls into <em>O</em>(1) loops.
           </figcaption>
         </figure>
 
         <ol>
           <li>
-            <strong>Frontend (<code>src/frontend/</code>):</strong> Decoupled lexer (<code>tokenizer.zig</code>), parser (<code>Parse.zig</code>), AST (<code>Ast.zig</code>), canonical formatter (<code>Ast/Render.zig</code>), RLS annotator, and <code>AstGen.zig</code> emitting extended ZIR instructions (<code>gig_drop</code>, <code>gig_move</code>, <code>gig_freeze</code>, <code>gig_region_begin/end</code>, <code>gig_scope_begin/cancel/end</code>, <code>gig_spawn</code>). Bare identifiers in <code>return</code>, <code>break</code>, <code>spawn</code>, <code>join</code>, and affine call arguments receive implicit <code>move</code> nodes.
+            <strong>Frontend (<code>src/frontend/</code>):</strong> Decoupled lexer (<code>tokenizer.zig</code>), parser (<code>Parse.zig</code>), AST (<code>Ast.zig</code>), canonical formatter (<code>Ast/Render.zig</code>), RLS annotator, and <code>AstGen.zig</code> emitting extended <code>GIR</code> instructions (<code>Gir.zig</code>).
           </li>
           <li>
-            <strong>Types &amp; Sema (<code>src/InternPool.zig</code>, <code>src/Type.zig</code>, <code>src/Sema.zig</code>):</strong> Interns <code>unique T</code>, <code>frozen T</code>, <code>&amp;T</code>, <code>*raw T</code>, <code>unsafe fn</code>, and <code>region(...)</code> signatures directly into the type system, enforces <code>Block.unsafe_ctx</code>, expands <code>with</code> and <code>scope</code>/<code>spawn</code>/<code>join</code> calls into <code>std.lang</code> operations, exposes Gig attributes through <code>std.lang.Type</code> reflection, and emits Annotated AIR.
+            <strong>Types &amp; Sema (<code>src/InternPool.zig</code>, <code>src/Type.zig</code>, <code>src/Sema.zig</code>):</strong> Interns <code>unique T</code>, <code>frozen T</code>, <code>&amp;T</code>, <code>*raw T</code>, <code>unsafe fn</code>, <code>region(...)</code>, and container <code>TypeOptions</code>; lowers <code>F1</code>/<code>F2</code>/<code>F3</code>/<code>F6</code>/<code>F7</code>/<code>F12</code>, resolves local <code>var</code> places, enforces <code>Block.unsafe_ctx</code>, and emits Annotated AIR.
           </li>
           <li>
-            <strong>Safety Verifier (<code>src/Gig/Check.zig</code>):</strong> Runs four analysis passes over Annotated AIR immediately after <code>Sema.analyzeFnBody</code>:
-            <ul>
-              <li><em>Pass A (Places, Moves &amp; Linear Types):</em> Tracks places across <code class="code-wrap">initialized | moved | maybe_moved | empty</code>, detects use-after-move, partial-move conflicts, loop back-edge moves, and leaked <code>must_consume</code> values, and synthesizes 1-byte drop flags for conditionally moved destructors.</li>
-              <li><em>Pass B (Borrows, <code>freeze</code> &amp; Regions):</em> Enforces borrow-vs-move exclusivity, zero-alias verification for <code>freeze</code>, lexical region escape checking, local stack escape rejection, and <code>region(...)</code> return contract verification.</li>
-              <li><em>Pass C (Structured Concurrency):</em> Verifies that task handles never escape their <code>scope</code> and that memory borrowed by spawned tasks strictly outlives the <code>scope</code>.</li>
-              <li><em>Pass D (Tail-Call Safety):</em> Rejects <code>tail return</code> inside active <code>scope</code>/<code>region</code>/<code>defer</code> contexts, when unmoved local destructors remain, or when arguments borrow from the retiring stack frame.</li>
-            </ul>
+            <strong>Safety Verifier (<code>src/Gig/Check.zig</code>):</strong> Verifies affine moves, conditional drop flags, local <code>var</code> loan &amp; second-name exclusivity, <code>Stage 2b</code> owned fold state, <code>freeze</code> alias freedom, <code>region</code> &amp; stack escapes, <code>scope</code> task lifetimes, <code>.must_consume</code> obligations, and <code>tail return</code> safety.
           </li>
           <li>
-            <strong>Lowering (<code>src/Gig/Lower.zig</code>):</strong> Rewrites verified AIR in place—erasing compile-time markers, lowering <code>gig_drop</code> into <code>deinit</code> calls (guarded by drop flags when conditional), lowering <code>region</code> blocks into 16-byte-aligned 2 KiB inline stack chunks, and transforming self-tail recursion into <code>Air.loop</code> + <code>Air.repeat</code> for guaranteed <em>O</em>(1) stack on every backend.
+            <strong>Lowering (<code>src/Gig/Lower.zig</code>):</strong> Rewrites verified AIR in place&mdash;erasing markers, expanding <code>gig_drop</code> into <code>deinit</code> calls and <code>.wipe_on_drop</code> volatile zeroing, allocating 2 KiB inline stack chunks for <code>region</code>, and transforming self-tail recursion into <code>Air.loop</code> + <code>Air.repeat</code>.
           </li>
           <li>
-            <strong>Code Generation (<code>src/codegen/</code>):</strong> Reuses Zig’s backends. The self-hosted x86_64 backend and C11 backend (<code>-ofmt=c</code> with <code>lib/gig.h</code>) are active today; LLVM backend integration is planned.
+            <strong>Code Generation (<code>src/codegen/</code>):</strong> Emits standalone Linux <code>x86_64</code> binaries or portable C11 (<code>-ofmt=c</code> with <code>lib/gig.h</code>); LLVM backend integration is in progress.
           </li>
         </ol>
       </section>
 
       <section id="runtime">
         <h2>Pure-Gig Runtime Internals (<code>lib/std/</code>)</h2>
-        <p>
-          Gig’s low-level primitives are written in Gig itself—wrapping tiny, auditable <code>unsafe</code> blocks behind safe public APIs:
-        </p>
         <ul>
           <li>
-            <strong>Regions (<code>std.lang.Region</code>):</strong> A chunked arena whose first 2,048-byte chunk lives directly in the creator’s stack frame. Small regions never invoke <code>mmap</code>; overflow chunks are mapped on demand and unmapped cleanly on region exit.
+            <strong>Regions (<code>std.lang.Region</code>):</strong> Chunked arena whose first 2,048-byte chunk lives in the caller&rsquo;s stack frame; small regions never call <code>mmap</code>.
           </li>
           <li>
-            <strong>Tasks (<code>std.lang.Scope</code> &amp; <code>Task</code>):</strong> Cooperative fiber tasks run on 1 MiB guard-page-protected stacks switched via <code>std.Io.fiber.contextSwitch</code>, interleaved lazily on <code>join</code> and <code>std.lang.yieldNow()</code>. Parallel thread tasks under <code>scope(io)</code> with <code>std.Io.Threaded</code> use Linux <code>clone</code> + futexes with stacks carved from a reserved address range; because Gig has no mutable globals, the process task table resides in a fixed-address mapped page.
+            <strong>Tasks (<code>std.lang.Scope</code> &amp; <code>Task</code>):</strong> Cooperative fibers run on 1 MiB guard-page-protected stacks switched via <code>std.Io.fiber.contextSwitch</code>; parallel thread tasks under <code>std.Io.Threaded</code> use Linux <code>clone</code> + futexes and a fixed-address process task page (zero mutable globals).
           </li>
           <li>
-            <strong><code>std.Io</code> &amp; Continuations:</strong> A vtable capability interface supporting <code>FiberBackend</code> and <code>Threaded</code>, paired with one-shot affine <code>unique Continuation</code> handles claimed atomically by at most one event (<code>ready</code>, <code>timeout</code>, or <code>canceled</code>).
+            <strong><code>std.Io</code> &amp; Continuations:</strong> Vtable capability interface supporting <code>FiberBackend</code>, <code>Threaded</code>, <code>Io.reduceWaves</code>, and one-shot affine <code>unique Continuation</code> handles.
           </li>
         </ul>
       </section>
 
       <section id="roadmap">
-        <h2>Implementation Status &amp; Known Gaps</h2>
+        <h2>Implementation Status Summary</h2>
         <p>
-          A first pass of Phases 0–8 is implemented and verified by 193 test cases in <code>zig build test-gig -Dno-lib</code> plus ~1,160 unit tests in <code>gig test lib/std/std.gig</code> (see the dedicated <a href="status.html">Language Status</a> page for the full done-versus-pending breakdown):
+          Verified by <strong>700</strong> parallel test cases in <code>zig build test-gig -Dno-lib -j64</code> and <strong>~1,160</strong> leak-checked unit tests in <code>gig test -Werror lib/std/std.gig</code> (see <a href="status.html">Language Status</a>):
         </p>
 
         <div class="table-wrap">
@@ -285,46 +293,28 @@
             </thead>
             <tbody>
               <tr>
-                <td class="num" data-label="Phase">0–2</td>
-                <td data-label="Area">Rebrand, Frontend, <code>unsafe</code> Boundary</td>
+                <td class="num" data-label="Phase">0&ndash;5</td>
+                <td data-label="Area">Frontend, Types, Checker &amp; Concurrency</td>
                 <td data-label="Status"><span class="status-tag status-done">Done</span></td>
-                <td data-label="Current State &amp; Open Work">Decoupled <code>src/frontend/</code>, <code>gig fmt</code>, zero-Zig-compat diagnostics, strict <code>Block.unsafe_ctx</code> gating</td>
+                <td data-label="Current State &amp; Open Work">Decoupled <code>GIR</code> frontend, <code>gig fmt</code>, <code>unsafe</code> boundary, composite drops, regions, fibers &amp; Linux x86_64 threads</td>
               </tr>
               <tr>
-                <td class="num" data-label="Phase">3–4</td>
-                <td data-label="Area">Types &amp; Safety Checker</td>
+                <td class="num" data-label="Phase">P1&ndash;P2</td>
+                <td data-label="Area">v0.2 Simplification &amp; Checked Local <code>var</code></td>
                 <td data-label="Status"><span class="status-tag status-done">Done</span></td>
-                <td data-label="Current State &amp; Open Work">Moves, borrows, <code>freeze</code>, regions, drop flags, <code>must_consume</code>, <code>if</code> captures. Open: drops for <code>while</code>/<code>for</code>/<code>switch</code>/<code>catch</code> captures, aggregate field drop glue, borrows stored in struct fields</td>
+                <td data-label="Current State &amp; Open Work"><code>F1</code>&ndash;<code>F3</code>, <code>F6</code>&ndash;<code>F14</code>, local <code>var</code>, 17 <code>op=</code>, <code>while : (step)</code>, <code>U1</code> <code>@ptrCast(&amp;var)</code>, <code>-Werror</code></td>
               </tr>
               <tr>
-                <td class="num" data-label="Phase">5</td>
-                <td data-label="Area"><code>scope</code> / <code>spawn</code> / <code>join</code></td>
-                <td data-label="Status"><span class="status-tag status-done">Done</span></td>
-                <td data-label="Current State &amp; Open Work">Cooperative fibers default; OS threads via <code>scope(io)</code> on Linux x86_64 (up to 256 concurrent threads). Open: automatic I/O suspension, thread pool, aarch64 execution</td>
-              </tr>
-              <tr>
-                <td class="num" data-label="Phase">6</td>
-                <td data-label="Area">Lowering, Tail Calls, FBIP</td>
+                <td class="num" data-label="Phase">6&ndash;7</td>
+                <td data-label="Area">Lowering, Tail Calls, FBIP &amp; <code>std.Io</code></td>
                 <td data-label="Status"><span class="status-tag status-partial">Partial</span></td>
-                <td data-label="Current State &amp; Open Work">Self-tail loops on all backends, 2 KiB stack regions, C/LLVM cross-fn tail calls. Open: in-place reuse (FBIP) for <code>with</code> (currently rebuilds field-by-field), native-backend cross-fn tail calls, linked LLVM backend</td>
+                <td data-label="Current State &amp; Open Work">Self-tail loops, 2 KiB stack regions, <code>FiberBackend</code> &amp; <code>Threaded</code>. Open: FBIP in-place <code>with</code>, linked LLVM, <code>io_uring</code>/<code>kqueue</code></td>
               </tr>
               <tr>
-                <td class="num" data-label="Phase">7</td>
-                <td data-label="Area"><code>std.Io</code>, Fibers, Continuations</td>
+                <td class="num" data-label="Phase">8&ndash;9</td>
+                <td data-label="Area">Standard Library, Tooling &amp; Self-Hosting</td>
                 <td data-label="Status"><span class="status-tag status-partial">Partial</span></td>
-                <td data-label="Current State &amp; Open Work"><code>FiberBackend</code>, <code>Threaded</code>, one-shot continuations, <code>std.process.Init</code>. Open: <code>io_uring</code> / <code>kqueue</code> backends</td>
-              </tr>
-              <tr>
-                <td class="num" data-label="Phase">8</td>
-                <td data-label="Area">Standard Library</td>
-                <td data-label="Status"><span class="status-tag status-partial">Partial</span></td>
-                <td data-label="Current State &amp; Open Work">~62,900 lines of pure Gig across 167 files (<a href="stdlib.html">details</a>). Open: <code>compress</code>, <code>json</code>/<code>zon</code>, <code>http</code>/<code>net</code>, <code>Build</code>, other OSes</td>
-              </tr>
-              <tr>
-                <td class="num" data-label="Phase">9</td>
-                <td data-label="Area">Tooling &amp; Self-Hosting</td>
-                <td data-label="Status"><span class="status-tag">Planned</span></td>
-                <td data-label="Current State &amp; Open Work"><code>Maker.gig</code> build runner, ported CLI tools, Stage 0–3 self-hosting bootstrap</td>
+                <td data-label="Current State &amp; Open Work">69,064 lines across 167 <code>.gig</code> files (<a href="stdlib.html">details</a>). Open: <code>http</code>/<code>net</code>, <code>json</code>, <code>compress</code>, <code>Maker.gig</code>, compiler port to Gig</td>
               </tr>
             </tbody>
           </table>
@@ -332,8 +322,8 @@
       </section>
 
       <nav class="page-pager" aria-label="Adjacent pages">
-        <a href="index.html">&larr; Overview</a>
-        <a href="zig-to-gig.html">Next: From Zig to Gig &rarr;</a>
+        <a href="zig-keywords.html">&larr; Retained &amp; Removed Zig Keywords</a>
+        <a href="stdlib.html">Next: Standard Library &rarr;</a>
       </nav>
     </main>
   </div>
@@ -346,7 +336,7 @@
           <span>Gig Programming Language</span>
         </div>
         <p>
-          Memory-safe, runtime-less systems programming derived from Zig. Distributed under the MIT License.
+          Memory-safe systems programming with structured concurrency. MIT License.
         </p>
         <p>
           Pure HTML5 &amp; CSS3 &mdash; no JavaScript, animations, cookies, or trackers.
@@ -354,15 +344,13 @@
       </div>
 
       <div>
-        <p class="footer-heading">Documentation</p>
+        <p class="footer-heading">Sections &amp; Docs</p>
         <ul class="footer-links">
-          <li><a href="zig-to-gig.html">From Zig to Gig</a></li>
-          <li><a href="gig-keywords.html">New Gig Keywords (12)</a></li>
-          <li><a href="zig-keywords.html">Retained &amp; Removed Zig Keywords</a></li>
-          <li><a href="gig-vs-zig.html">Gig vs. Zig &amp; Architecture</a></li>
-          <li><a href="stdlib.html">Standard Library</a></li>
-          <li><a href="status.html">Language Status</a></li>
+          <li><a href="install.html">Install</a></li>
+          <li><a href="docs.html">Documentation</a> &middot; <a href="gig-migration.html">v0.1 &rarr; v0.2</a></li>
+          <li><a href="source.html">Source</a></li>
           <li><a href="support.html">Support &amp; Sponsors</a></li>
+          <li><a href="blog.html">Blog</a></li>
         </ul>
       </div>
 
@@ -373,7 +361,7 @@
           &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
         </p>
         <p>
-          Source repository: <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
+          Repository: <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
         </p>
       </div>
     </div>

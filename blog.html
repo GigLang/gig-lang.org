@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog — Gig Programming Language</title>
+  <meta name="description" content="Release announcements for Gig v0.1 and Gig v0.2: compile-time memory safety without lifetimes and runtime-less structured concurrency.">
+  <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
+  <meta name="theme-color" content="#16a34a">
+  <link rel="canonical" href="https://gig-lang.org/blog.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Gig Programming Language">
+  <meta property="og:title" content="Blog — Gig Programming Language">
+  <meta property="og:description" content="Gig v0.1 and Gig v0.2 release announcements from UBIDECO Labs.">
+  <meta property="og:url" content="https://gig-lang.org/blog.html">
+  <meta property="og:image" content="https://gig-lang.org/og/index.png">
+  <meta property="og:image:secure_url" content="https://gig-lang.org/og/index.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Gig Programming Language release blog.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Blog — Gig Programming Language">
+  <meta name="twitter:description" content="Gig v0.1 and Gig v0.2 release announcements from UBIDECO Labs.">
+  <meta name="twitter:image" content="https://gig-lang.org/og/index.png">
+  <meta name="twitter:image:alt" content="Gig release blog.">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-brand" href="index.html">
+        <img class="topbar-logo" src="logo.svg" width="34" height="34" alt="">
+        <span class="topbar-title">Gig</span>
+        <span class="topbar-badge">v0.2</span>
+      </a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="install.html">Install</a>
+        <div class="nav-dropdown">
+          <a href="docs.html" class="nav-dropdown-trigger">Docs &#9662;</a>
+          <div class="nav-dropdown-menu" aria-label="Documentation subsections">
+            <a href="docs.html">Docs Overview</a>
+            <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+            <a href="gig-migration.html">v0.1 &rarr; v0.2 Migration</a>
+            <a href="gig-keywords.html">Gig Keywords</a>
+            <a href="zig-keywords.html">Zig Keywords</a>
+            <a href="gig-vs-zig.html">Architecture</a>
+            <a href="stdlib.html">Stdlib</a>
+            <a href="status.html">Status</a>
+          </div>
+        </div>
+        <a href="source.html">Source</a>
+        <a href="support.html">Support</a>
+        <a href="blog.html" aria-current="page">Blog</a>
+      </nav>
+      <details class="topbar-menu">
+        <summary class="topbar-menu-btn">Menu</summary>
+        <nav class="topbar-menu-panel" aria-label="Mobile navigation">
+          <a href="index.html">Overview</a>
+          <a href="install.html">Install</a>
+          <a href="docs.html">Docs</a>
+          <a href="source.html">Source</a>
+          <a href="support.html">Support</a>
+          <a href="blog.html" aria-current="page">Blog</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <section class="doc-banner">
+    <div class="wrap">
+      <h1>Blog</h1>
+      <p class="doc-meta">Release announcements from Dr Maxim Orlovsky &amp; UBIDECO Labs</p>
+      <p class="doc-lead">
+        Milestones in building compile-time memory safety and runtime-less structured concurrency.
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap doc-shell">
+    <aside class="doc-sidebar" aria-label="Blog posts">
+      <div class="sidebar-group">
+        <p class="sidebar-title">Releases</p>
+        <ul class="sidebar-list">
+          <li><a href="#gig-0-1">1. Gig v0.1 Release</a></li>
+          <li><a href="#gig-0-2">2. Gig v0.2 Release</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="doc-main">
+      <article id="gig-0-1" class="blog-post">
+        <p class="blog-meta">
+          <span class="blog-date">2026-12-15</span>
+          <span>Dr Maxim Orlovsky</span>
+          <span>Release &middot; v0.1.0</span>
+        </p>
+        <h2>Gig v0.1 Released: Memory Safety &amp; Structured Concurrency Without a Runtime</h2>
+        <p>
+          Today we are releasing <strong>Gig v0.1</strong> &mdash; a runtime-less systems language forked from Zig 0.17.1 built around two core guarantees: <strong>compile-time memory safety</strong> without lifetime annotations and <strong>structured concurrency</strong> without <code>async/await</code>.
+        </p>
+        <ul>
+          <li><strong>Memory safety without <code>'a</code> or <code>&amp;mut</code>:</strong> <code>unique T</code> enforces single ownership with automatic <code>deinit</code> drops; <code>&amp;T</code> and <code>[]T</code> are strictly read-only; <code>region</code> blocks create 2 KiB stack-first arenas checked against escaping borrows; and <code>*raw T</code> / FFI stay isolated behind <code>unsafe</code>.</li>
+          <li><strong>Structured concurrency without a runtime:</strong> <code>scope</code>, <code>spawn</code>, and <code>join</code> run ordinary functions on guard-paged stackful fibers or OS threads (<code>Io.Threaded</code>). <code>freeze(move x)</code> seals owned state into deeply immutable <code>frozen T</code> for lock-free sharing across tasks.</li>
+          <li><strong>Real-world validation:</strong> Shipped with standalone Linux <code>x86_64</code> and portable C11 (<code>-ofmt=c</code>) backends, 167 pure-Gig <code>std</code> and <code>compiler_rt</code> files, and a constant-time RFC 9496 Decaf448 implementation outperforming C and Rust on 56B scalar arithmetic.</li>
+        </ul>
+        <pre><code class="language-gig"><span class="hl-kw">const</span> std = <span class="hl-bi">@import</span>(<span class="hl-str">"std"</span>);
+
+<span class="hl-kw">fn</span> <span class="hl-fn">verifyPair</span>(io: std.<span class="hl-type">Io</span>, raw_batch: <span class="hl-kw-gig">unique</span> <span class="hl-type">Batch</span>) !<span class="hl-type">bool</span> {
+    <span class="hl-kw">const</span> batch = <span class="hl-kw-gig">freeze</span>(<span class="hl-kw-gig">move</span> raw_batch); <span class="hl-cmt">// lock-free across tasks</span>
+    <span class="hl-kw">const</span> ok_a, <span class="hl-kw">const</span> ok_b = <span class="hl-kw">try</span> <span class="hl-kw-gig">scope</span>(io) <span class="hl-lbl">par:</span> {
+        <span class="hl-kw">break</span> <span class="hl-lbl">:par</span> <span class="hl-kw-gig">join</span> .{ <span class="hl-kw-gig">spawn</span> <span class="hl-fn">checkLeft</span>(batch), <span class="hl-kw-gig">spawn</span> <span class="hl-fn">checkRight</span>(batch) };
+    };
+    <span class="hl-kw">return</span> ok_a <span class="hl-kw">and</span> ok_b;
+}</code></pre>
+      </article>
+
+      <article id="gig-0-2" class="blog-post">
+        <p class="blog-meta">
+          <span class="blog-date">2026-12-22</span>
+          <span>Dr Maxim Orlovsky</span>
+          <span>Release &middot; v0.2.0</span>
+        </p>
+        <h2>Gig v0.2 Released: Checked Local <code>var</code>, Expression Folds, and Tighter Safety</h2>
+        <p>
+          Porting 71,918 lines of standard library and cryptographic code in Gig v0.1 proved the safety model, and also showed where banning function-local <code>var</code> added unnecessary friction. <strong>Gig v0.2</strong> separates local stack mutation from aliased pointers while tightening compile-time checks:
+        </p>
+        <ul>
+          <li><strong>Checked local <code>var</code> &amp; loops:</strong> Function-local <code>var</code>, 17 compound assignments (<code>+=</code>, <code>^=</code>, <code>&gt;&gt;=</code>, &hellip;), and <code>while (c) : (step)</code> are now legal when unborrowed. Global <code>var</code> and <code>&amp;mut</code> remain forbidden.</li>
+          <li><strong>Array comprehensions, spreads &amp; folds:</strong> <code>for (0..N) |i| expr</code>, <code>.{ a, ..@splat(0) }</code>, <code>"ab" ** 4</code>, and stateful folds <code>for (acc = 0; xs) |x| acc + x</code> work at both runtime and <code>comptime</code>, eliminating <code>Scratch</code> raw-pointer workarounds.</li>
+          <li><strong>Cleaner concurrency &amp; ownership:</strong> Aggregate <code>join .{ spawn a(), spawn b() }</code> spawns all tasks before awaiting; <code>with(move s, .{ .n = s.n + 1 })</code> reads <code>s</code> before moving it; <code>frozen</code> values auto-borrow on method calls; and <code>unsafe(expr)</code> + <code>@ptrCast(&amp;var)</code> streamline syscalls.</li>
+          <li><strong>Header contracts &amp; secret zeroing:</strong> <code>struct(.must_consume, .wipe_on_drop)</code> replaces legacy body markers and volatile-wipes local secret stack slots on drop.</li>
+        </ul>
+        <pre><code class="language-gig"><span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-fn">sumAndMask</span>(a: [<span class="hl-lit">8</span>]<span class="hl-type">u32</span>, b: [<span class="hl-lit">8</span>]<span class="hl-type">u32</span>) ([<span class="hl-lit">8</span>]<span class="hl-type">u32</span>, <span class="hl-type">u64</span>) {
+    <span class="hl-kw">var</span> carry: <span class="hl-type">u64</span> = <span class="hl-lit">0</span>;
+    <span class="hl-kw">const</span> limbs: [<span class="hl-lit">8</span>]<span class="hl-type">u32</span> = <span class="hl-kw">for</span> (a, b) |x, y| <span class="hl-lbl">step:</span> {
+        <span class="hl-kw">const</span> wide = <span class="hl-bi">@as</span>(<span class="hl-type">u64</span>, x) + <span class="hl-bi">@as</span>(<span class="hl-type">u64</span>, y) + carry;
+        carry = wide &gt;&gt; <span class="hl-lit">32</span>;
+        <span class="hl-kw">break</span> <span class="hl-lbl">:step</span> <span class="hl-bi">@truncate</span>(wide);
+    };
+    <span class="hl-kw">return</span> .{ limbs, carry };
+}</code></pre>
+        <p>
+          Migrating to v0.2 deleted <strong>2,854 net lines</strong> in <code>lib/</code> (now <strong>69,064 lines</strong> with ~1,160 leak-checked tests) and cut <strong>14.7%</strong> of lines in <code>decaf448/gig</code>, backed by <strong>700</strong> compiler test cases. Read the <a href="gig-migration.html">v0.1 &rarr; v0.2 Migration Guide</a> to upgrade.
+        </p>
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="logo.svg" width="28" height="28" alt="">
+          <span>Gig Programming Language</span>
+        </div>
+        <p>
+          Memory-safe systems programming with structured concurrency. MIT License.
+        </p>
+        <p>
+          Pure HTML5 &amp; CSS3 &mdash; no JavaScript, animations, cookies, or trackers.
+        </p>
+      </div>
+
+      <div>
+        <p class="footer-heading">Sections &amp; Docs</p>
+        <ul class="footer-links">
+          <li><a href="install.html">Install</a></li>
+          <li><a href="docs.html">Documentation</a> &middot; <a href="gig-migration.html">v0.1 &rarr; v0.2</a></li>
+          <li><a href="source.html">Source</a></li>
+          <li><a href="support.html">Support &amp; Sponsors</a></li>
+          <li><a href="blog.html">Blog</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-heading">Creator &amp; Affiliation</p>
+        <p>
+          Created by <strong>Dr Maxim Orlovsky</strong>.<br>
+          &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
+        </p>
+        <p>
+          Repository: <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

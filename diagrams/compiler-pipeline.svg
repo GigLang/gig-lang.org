@@ -29,11 +29,11 @@
     <rect class="stage" width="166" height="174"/>
     <rect class="hdr-dark" width="166" height="32"/>
     <text x="10" y="20" class="hdr-txt">Gig Frontend</text>
-    <text x="10" y="50" class="file">lib/std/gig/</text>
+    <text x="10" y="50" class="file">src/frontend/</text>
     <text x="10" y="72" class="item">· Decoupled .gig lexer</text>
-    <text x="10" y="92" class="item">· 12 Gig + 40 Zig kw</text>
-    <text x="10" y="112" class="item">· Rejects var, +=, [*c]</text>
-    <text x="10" y="132" class="item">· Emits ZIR / AST</text>
+    <text x="10" y="92" class="item">· 12 Gig + 41 Zig kw</text>
+    <text x="10" y="112" class="item">· No global var / [*c]</text>
+    <text x="10" y="132" class="item">· Emits GIR / AST</text>
     <text x="10" y="156" class="item">· gig fmt formatter</text>
   </g>
 

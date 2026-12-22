@@ -48,7 +48,7 @@
 
     <rect class="drop-box" x="12" y="146" width="312" height="48"/>
     <text x="22" y="166" class="minus">−</text>
-    <text x="36" y="166" class="drop">Drops: var, compound assignment, [*c]T</text>
+    <text x="36" y="166" class="drop">Drops: global var, threadlocal, [*c]T</text>
     <text x="22" y="184" class="minus">−</text>
     <text x="36" y="184" class="drop">Drops: unchecked *T aliasing &amp; manual UAF</text>
   </g>
@@ -138,13 +138,13 @@
 
     <line x1="16" y1="92" x2="176" y2="92" stroke="#dde8e0" stroke-width="1"/>
     <text x="96" y="114" text-anchor="middle" class="hub-item">Zero GC · Zero VM</text>
-    <text x="96" y="138" text-anchor="middle" class="hub-item">Zero var · Zero &amp;mut</text>
+    <text x="96" y="138" text-anchor="middle" class="hub-item">Zero &amp;mut · No Globals</text>
     <text x="96" y="162" text-anchor="middle" class="hub-item">Zero 'a Lifetimes</text>
     <text x="96" y="186" text-anchor="middle" class="hub-item">Zero async Coloring</text>
     <line x1="16" y1="204" x2="176" y2="204" stroke="#dde8e0" stroke-width="1"/>
 
     <rect class="hub-pill" x="18" y="218" width="156" height="32"/>
-    <text x="96" y="238" text-anchor="middle" class="hub-pill-txt">12 New + 40 Zig Kw</text>
+    <text x="96" y="238" text-anchor="middle" class="hub-pill-txt">12 New + 41 Zig Kw</text>
   </g>
 
   <!-- Crisp Orthogonal Connectors into Hub -->

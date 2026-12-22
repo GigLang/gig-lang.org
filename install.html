@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install — Gig Programming Language</title>
+  <meta name="description" content="Install and build the Gig v0.2 compiler from source, run the test suite, and compile memory-safe concurrent Gig programs.">
+  <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
+  <meta name="theme-color" content="#16a34a">
+  <link rel="canonical" href="https://gig-lang.org/install.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Gig Programming Language">
+  <meta property="og:title" content="Install Gig — Gig Programming Language">
+  <meta property="og:description" content="Build the Gig v0.2 compiler in two commands and compile your first memory-safe, concurrent Gig program.">
+  <meta property="og:url" content="https://gig-lang.org/install.html">
+  <meta property="og:image" content="https://gig-lang.org/og/index.png">
+  <meta property="og:image:secure_url" content="https://gig-lang.org/og/index.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Install and build the Gig compiler from source.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Install Gig — Gig Programming Language">
+  <meta name="twitter:description" content="Build the Gig v0.2 compiler in two commands and compile your first memory-safe, concurrent Gig program.">
+  <meta name="twitter:image" content="https://gig-lang.org/og/index.png">
+  <meta name="twitter:image:alt" content="Install and build the Gig compiler.">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-brand" href="index.html">
+        <img class="topbar-logo" src="logo.svg" width="34" height="34" alt="">
+        <span class="topbar-title">Gig</span>
+        <span class="topbar-badge">v0.2</span>
+      </a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="install.html" aria-current="page">Install</a>
+        <div class="nav-dropdown">
+          <a href="docs.html" class="nav-dropdown-trigger">Docs &#9662;</a>
+          <div class="nav-dropdown-menu" aria-label="Documentation subsections">
+            <a href="docs.html">Docs Overview</a>
+            <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+            <a href="gig-migration.html">v0.1 &rarr; v0.2 Migration</a>
+            <a href="gig-keywords.html">Gig Keywords</a>
+            <a href="zig-keywords.html">Zig Keywords</a>
+            <a href="gig-vs-zig.html">Architecture</a>
+            <a href="stdlib.html">Stdlib</a>
+            <a href="status.html">Status</a>
+          </div>
+        </div>
+        <a href="source.html">Source</a>
+        <a href="support.html">Support</a>
+        <a href="blog.html">Blog</a>
+      </nav>
+      <details class="topbar-menu">
+        <summary class="topbar-menu-btn">Menu</summary>
+        <nav class="topbar-menu-panel" aria-label="Mobile navigation">
+          <a href="index.html">Overview</a>
+          <a href="install.html" aria-current="page">Install</a>
+          <a href="docs.html">Docs</a>
+          <a href="source.html">Source</a>
+          <a href="support.html">Support</a>
+          <a href="blog.html">Blog</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <section class="doc-banner">
+    <div class="wrap">
+      <h1>Install Gig</h1>
+      <p class="doc-meta">Gig v0.2.0 &middot; Native Linux x86_64 &amp; portable C11 (<code>-ofmt=c</code>) backends</p>
+      <p class="doc-lead">
+        Build the Gig compiler from source in under a minute. Every binary includes the compile-time memory-safety verifier and the runtime-less structured-concurrency library.
+      </p>
+    </div>
+  </section>
+
+  <main class="wrap page-main">
+    <section id="requirements">
+      <h2>1. Requirements</h2>
+      <ul>
+        <li><strong>Host Zig <code>0.17.1</code>:</strong> Used to compile the Stage-0 Gig compiler.</li>
+        <li><strong>Git:</strong> To fetch the repository.</li>
+        <li><strong>Optional C11 compiler (<code>cc</code> / <code>clang</code>):</strong> Needed only when targeting the C11 backend (<code>-ofmt=c</code>).</li>
+      </ul>
+    </section>
+
+    <section id="build">
+      <h2>2. Build &amp; Verify</h2>
+      <p>Clone the repository, build <code>zig-out/bin/gig</code>, and run the parallel test suite:</p>
+      <pre><code class="language-sh"><span class="hl-fn">git</span> clone https://github.com/UBIDECO/gig.git
+<span class="hl-fn">cd</span> gig
+<span class="hl-fn">zig</span> build <span class="hl-bi">-Dno-lib</span> <span class="hl-bi">-j64</span>
+<span class="hl-fn">zig</span> build test-gig <span class="hl-bi">-Dno-lib</span> <span class="hl-bi">-j64</span></code></pre>
+      <p>Add <code>zig-out/bin</code> to your <code>PATH</code> or invoke <code>./zig-out/bin/gig</code> directly.</p>
+    </section>
+
+    <section id="quickstart">
+      <h2>3. Compile Your First Program</h2>
+      <p>
+        Create <code>hello.gig</code> using deep immutability (<code>freeze</code>) and structured stackful coroutines (<code>scope</code>, <code>spawn</code>, <code>join</code>):
+      </p>
+      <pre><code class="language-gig"><span class="hl-kw">const</span> std = <span class="hl-bi">@import</span>(<span class="hl-str">"std"</span>);
+
+<span class="hl-kw">const</span> <span class="hl-type">Job</span> = <span class="hl-kw">struct</span> { values: [<span class="hl-lit">4</span>]<span class="hl-type">u64</span> };
+
+<span class="hl-kw">fn</span> <span class="hl-fn">sumSlice</span>(xs: []<span class="hl-type">u64</span>) <span class="hl-type">u64</span> {
+    <span class="hl-kw">return</span> <span class="hl-kw">for</span> (acc: <span class="hl-type">u64</span> = <span class="hl-lit">0</span>; xs) |x| acc + x;
+}
+
+<span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-fn">main</span>() !<span class="hl-type">void</span> {
+    <span class="hl-kw">const</span> init_job: <span class="hl-kw-gig">unique</span> <span class="hl-type">Job</span> = .{ .values = .{ <span class="hl-lit">10</span>, <span class="hl-lit">20</span>, <span class="hl-lit">30</span>, <span class="hl-lit">40</span> } };
+    <span class="hl-kw">const</span> job = <span class="hl-kw-gig">freeze</span>(<span class="hl-kw-gig">move</span> init_job); <span class="hl-cmt">// lock-free read-only sharing</span>
+
+    <span class="hl-kw">const</span> left, <span class="hl-kw">const</span> right = <span class="hl-kw-gig">scope</span> <span class="hl-lbl">par:</span> {
+        <span class="hl-kw">break</span> <span class="hl-lbl">:par</span> <span class="hl-kw-gig">join</span> .{
+            <span class="hl-kw-gig">spawn</span> <span class="hl-fn">sumSlice</span>(job.values[<span class="hl-lit">0</span>..<span class="hl-lit">2</span>]),
+            <span class="hl-kw-gig">spawn</span> <span class="hl-fn">sumSlice</span>(job.values[<span class="hl-lit">2</span>..<span class="hl-lit">4</span>]),
+        };
+    };
+
+    <span class="hl-kw">try</span> std.Io.<span class="hl-type">Writer</span>.<span class="hl-fn">stdout</span>().<span class="hl-fn">print</span>(<span class="hl-str">"total = {d}\n"</span>, .{left + right});
+}</code></pre>
+
+      <p>Format, compile with strict warnings, and run:</p>
+      <pre><code class="language-sh"><span class="hl-fn">./zig-out/bin/gig</span> fmt hello.gig
+<span class="hl-fn">./zig-out/bin/gig</span> build-exe <span class="hl-bi">-Werror</span> <span class="hl-bi">--zig-lib-dir</span> ./lib hello.gig
+<span class="hl-fn">./hello</span></code></pre>
+    </section>
+
+    <section id="cli">
+      <h2>4. Common CLI Commands</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Command</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>gig version</code></td>
+              <td data-label="Purpose">Print the compiler version (<code>0.2.0</code>).</td>
+            </tr>
+            <tr>
+              <td><code>gig fmt --check src/</code></td>
+              <td data-label="Purpose">Verify canonical formatting across <code>.gig</code> files.</td>
+            </tr>
+            <tr>
+              <td><code>gig ast-check -Werror file.gig</code></td>
+              <td data-label="Purpose">Run syntax and GIR checks without emitting machine code.</td>
+            </tr>
+            <tr>
+              <td><code>gig test -Werror --zig-lib-dir ./lib file.gig</code></td>
+              <td data-label="Purpose">Run unit tests with automatic leak detection via <code>std.testing.allocator</code>.</td>
+            </tr>
+            <tr>
+              <td><code>gig build-exe -Werror --zig-lib-dir ./lib main.gig</code></td>
+              <td data-label="Purpose">Compile a standalone native Linux <code>x86_64</code> executable.</td>
+            </tr>
+            <tr>
+              <td><code>gig build-lib -ofmt=c -OReleaseFast lib.gig</code></td>
+              <td data-label="Purpose">Emit portable, readable C11 source with all safety qualifiers erased.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Next: read <a href="docs.html">Documentation</a> or jump straight to <a href="zig-to-gig.html">From Zig to Gig</a>.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="logo.svg" width="28" height="28" alt="">
+          <span>Gig Programming Language</span>
+        </div>
+        <p>
+          Memory-safe systems programming with structured concurrency. MIT License.
+        </p>
+        <p>
+          Pure HTML5 &amp; CSS3 &mdash; no JavaScript, animations, cookies, or trackers.
+        </p>
+      </div>
+
+      <div>
+        <p class="footer-heading">Sections &amp; Docs</p>
+        <ul class="footer-links">
+          <li><a href="install.html">Install</a></li>
+          <li><a href="docs.html">Documentation</a> &middot; <a href="gig-migration.html">v0.1 &rarr; v0.2</a></li>
+          <li><a href="source.html">Source</a></li>
+          <li><a href="support.html">Support &amp; Sponsors</a></li>
+          <li><a href="blog.html">Blog</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-heading">Creator &amp; Affiliation</p>
+        <p>
+          Created by <strong>Dr Maxim Orlovsky</strong>.<br>
+          &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
+        </p>
+        <p>
+          Repository: <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

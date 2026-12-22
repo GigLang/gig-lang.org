@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Migrating from Gig v0.1 to v0.2 — Gig Programming Language</title>
+  <meta name="description" content="Complete guide to migrating code from Gig v0.1 to v0.2: checked local var, fold and array-producing for loops, spreads, aggregate join, update-first with, unsafe(expr), tuple types, header options, .wipe_on_drop, and tightened safety checks.">
+  <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
+  <meta name="theme-color" content="#16a34a">
+  <link rel="canonical" href="https://gig-lang.org/gig-migration.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Gig Programming Language">
+  <meta property="og:title" content="Migrating from Gig v0.1 to v0.2 — Gig">
+  <meta property="og:description" content="Adopt Proposals 1 &amp; 2 in Gig v0.2: checked local var, array/fold for, spreads, aggregate join, update-first with, unsafe(expr), tuples, and container header options.">
+  <meta property="og:url" content="https://gig-lang.org/gig-migration.html">
+  <meta property="og:image" content="https://gig-lang.org/og/zig-to-gig.png">
+  <meta property="og:image:secure_url" content="https://gig-lang.org/og/zig-to-gig.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Migrating from Gig v0.1 to v0.2 reference guide.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Migrating from Gig v0.1 to v0.2 — Gig">
+  <meta name="twitter:description" content="Adopt Proposals 1 &amp; 2 in Gig v0.2: checked local var, array/fold for, spreads, aggregate join, update-first with, unsafe(expr), tuples, and container header options.">
+  <meta name="twitter:image" content="https://gig-lang.org/og/zig-to-gig.png">
+  <meta name="twitter:image:alt" content="Migrating from Gig v0.1 to v0.2.">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-brand" href="index.html">
+        <img class="topbar-logo" src="logo.svg" width="34" height="34" alt="">
+        <span class="topbar-title">Gig</span>
+        <span class="topbar-badge">v0.2</span>
+      </a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="install.html">Install</a>
+        <div class="nav-dropdown">
+          <a href="docs.html" class="nav-dropdown-trigger" aria-current="true">Docs &#9662;</a>
+          <div class="nav-dropdown-menu" aria-label="Documentation subsections">
+            <a href="docs.html">Docs Overview</a>
+            <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+            <a href="gig-migration.html" aria-current="page">v0.1 &rarr; v0.2 Migration</a>
+            <a href="gig-keywords.html">Gig Keywords</a>
+            <a href="zig-keywords.html">Zig Keywords</a>
+            <a href="gig-vs-zig.html">Architecture</a>
+            <a href="stdlib.html">Stdlib</a>
+            <a href="status.html">Status</a>
+          </div>
+        </div>
+        <a href="source.html">Source</a>
+        <a href="support.html">Support</a>
+        <a href="blog.html">Blog</a>
+      </nav>
+      <details class="topbar-menu">
+        <summary class="topbar-menu-btn">Menu</summary>
+        <nav class="topbar-menu-panel" aria-label="Mobile navigation">
+          <a href="index.html">Overview</a>
+          <a href="install.html">Install</a>
+          <a href="docs.html" aria-current="true">Docs</a>
+          <a href="source.html">Source</a>
+          <a href="support.html">Support</a>
+          <a href="blog.html">Blog</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <nav class="docs-subnav" aria-label="Documentation subsections">
+    <div class="wrap docs-subnav-inner">
+      <span class="docs-subnav-label">Docs</span>
+      <a href="docs.html">Overview</a>
+      <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+      <a href="gig-migration.html" aria-current="page">v0.1 &rarr; v0.2</a>
+      <a href="gig-keywords.html">Gig Keywords</a>
+      <a href="zig-keywords.html">Zig Keywords</a>
+      <a href="gig-vs-zig.html">Architecture</a>
+      <a href="stdlib.html">Stdlib</a>
+      <a href="status.html">Status</a>
+    </div>
+  </nav>
+
+  <section class="doc-banner">
+    <div class="wrap">
+      <h1>Migrating from Gig v0.1 to v0.2</h1>
+      <p class="doc-meta">Proposals 1 &amp; 2 &middot; 2,854 lines redeemed in <code>lib/</code> &middot; Source: <code>doc/gig-migration.md</code></p>
+      <p class="doc-lead">
+        This guide covers migrating code from <strong>Gig v0.1</strong> (zero <code>var</code>, <code>tail return</code>-only loops, <code>Scratch</code> raw-pointer array builders, body marker constants, and verbose <code>unsafe blk:</code> blocks) to <strong>Gig v0.2</strong> across Proposal 1 (<code>F1</code>&ndash;<code>F3</code>, <code>F6</code>&ndash;<code>F14</code>) and Proposal 2 (checked function-local <code>var</code>, 17 compound assignments, <code>while : (step)</code>, and <code>@ptrCast(&amp;place)</code>).
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap doc-shell">
+    <aside class="doc-sidebar" aria-label="Page navigation">
+      <div class="sidebar-group">
+        <p class="sidebar-title">On This Page</p>
+        <ul class="sidebar-list">
+          <li><a href="#cheatsheet">1. Cheat Sheet</a></li>
+          <li><a href="#loops">2. Folds &amp; Local <code>var</code></a></li>
+          <li><a href="#arrays">3. Arrays &amp; Removing <code>Scratch</code></a></li>
+          <li><a href="#ergonomics">4. <code>with</code>, <code>unsafe(e)</code>, Tuples</a></li>
+          <li><a href="#concurrency">5. Aggregate <code>join</code> &amp; Waves</a></li>
+          <li><a href="#headers">6. Header Options &amp; Wiping</a></li>
+          <li><a href="#pitfalls">7. Safety Tightening (11 Rules)</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <p class="sidebar-title">Documentation</p>
+        <ul class="sidebar-list">
+          <li><a href="docs.html">Docs Overview</a></li>
+          <li><a href="zig-to-gig.html">From Zig to Gig</a></li>
+          <li><a href="gig-migration.html" aria-current="page">Migrating v0.1 &rarr; v0.2</a></li>
+          <li><a href="gig-keywords.html">New Gig Keywords (12)</a></li>
+          <li><a href="zig-keywords.html">Zig Keywords (41 + 5)</a></li>
+          <li><a href="gig-vs-zig.html">Architecture</a></li>
+          <li><a href="stdlib.html">Standard Library</a></li>
+          <li><a href="status.html">Language Status</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="doc-main">
+      <div class="note-box">
+        <p>
+          <strong>What did NOT change in v0.2:</strong> Gig still has <strong>no mutable references (<code>&amp;mut</code> / safe <code>*T</code>)</strong>, <strong>no global or container-level <code>var</code></strong>, <strong>no <code>threadlocal</code></strong>, <strong>no mutable <code>for</code>/<code>if</code>/<code>switch</code> captures</strong>, and <strong>no implicit copying of <code>unique</code> values</strong>. Every mutation of a local <code>var</code> happens by direct assignment to a visible local place, checked for active borrows and second names by <code>src/Gig/Check.zig</code>.
+        </p>
+      </div>
+
+      <section id="cheatsheet">
+        <h2>1. Quick Migration Cheat Sheet</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Gig v0.1 Idiom</th>
+                <th>Gig v0.2 Replacement</th>
+                <th>Key Benefit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Gig v0.1 Idiom"><code class="code-wrap">fn sumFrom(xs, i, acc) { ... tail return sumFrom(...); }</code></td>
+                <td data-label="Gig v0.2 Replacement"><code class="code-wrap">for (acc: u64 = 0; xs) |x| acc + x</code> or <code class="code-wrap">var acc: u64 = 0; for (xs) |x| acc += x;</code></td>
+                <td data-label="Key Benefit">Eliminates auxiliary recursive helper functions (<code>F3</code> / local <code>var</code>)</td>
+              </tr>
+              <tr>
+                <td data-label="Gig v0.1 Idiom">Open-condition <code>tail return</code> state machine / shrinking slice</td>
+                <td data-label="Gig v0.2 Replacement"><code class="code-wrap">var rest = input; while (rest.len &gt; 0) : (rest = rest[1..]) { ... }</code></td>
+                <td data-label="Key Benefit">Handles borrowed state (<code>[]T</code>) that <code>F3</code> fold forbids</td>
+              </tr>
+              <tr>
+                <td data-label="Gig v0.1 Idiom"><code class="code-wrap">const l1 = try l0.append(a); const l2 = try l1.append(b);</code></td>
+                <td data-label="Gig v0.2 Replacement"><code class="code-wrap">var l = List.init(gpa); l = try l.append(a); l = try l.append(b);</code></td>
+                <td data-label="Key Benefit">Eliminates <code>l0</code>/<code>l1</code>/<code>l2</code> SSA numbering</td>
+              </tr>
+              <tr>
+                <td data-label="Gig v0.1 Idiom"><code class="code-wrap">const rng1, const a = ...; const rng2, const b = ...;</code></td>
+                <td data-label="Gig v0.2 Replacement"><code class="code-wrap">var rng = ...; rng, const a = Random.int(move rng, u32);</code></td>
+                <td data-label="Key Benefit">Rebinds <code>var</code> in place while binding fresh <code>const</code> outputs</td>
+              </tr>
+              <tr>
+                <td data-label="Gig v0.1 Idiom"><code class="code-wrap">const n = s.n + 1; return with(move s, .{ .n = n });</code></td>
+                <td data-label="Gig v0.2 Replacement"><code class="code-wrap">return with(move s, .{ .n = s.n + 1 });</code></td>
+                <td data-label="Key Benefit">Update expressions evaluate <em>before</em> target <code>move</code> (<code>F7</code>)</td>
+              </tr>
+              <tr>
+                <td data-label="Gig v0.1 Idiom"><code>std.mem.arrayGenerate*</code> / <code>arrayWith</code> / recursive <code>++</code> tables</td>
+                <td data-label="Gig v0.2 Replacement"><code class="code-wrap">for (0..N) |i| expr</code> or <code class="code-wrap">for (a, b) |x, y| x + y</code></td>
+                <td data-label="Key Benefit">Zero callbacks, zero <em>O</em>(<em>N</em>&sup2;) <code>++</code>, works at <code>comptime</code> (<code>F1</code>)</td>
+              </tr>
+              <tr>
+                <td data-label="Gig v0.1 Idiom">Hand-unrolled limb+carry chains (<code>s0</code>..<code>s15</code>)</td>
+                <td data-label="Gig v0.2 Replacement"><code class="code-wrap">var carry: u64 = 0; const out = for (a, b) |x, y| blk: { ... };</code></td>
+                <td data-label="Key Benefit">Combines <code>F1</code> array construction with an outer <code>var</code> (<code>P6</code>)</td>
+              </tr>
+              <tr>
+                <td data-label="Gig v0.1 Idiom"><code>Scratch</code> struct + <code>@ptrCast(@constCast(&amp;cell.items))</code> writer</td>
+                <td data-label="Gig v0.2 Replacement"><code class="code-wrap">var buf: [N]u8 = @splat(0); buf[i] = b;</code></td>
+                <td data-label="Key Benefit">100% safe, zero <code>unsafe</code>, works at <code>comptime</code></td>
+              </tr>
+              <tr>
+                <td data-label="Gig v0.1 Idiom"><code>Scratch</code> struct for syscall / C FFI out-pointer</td>
+                <td data-label="Gig v0.2 Replacement"><code class="code-wrap">var st: Stat = zeroed; unsafe { sys(@ptrCast(&amp;st)); }</code></td>
+                <td data-label="Key Benefit">No <code>Scratch</code>, no <code>@constCast</code>, never constant-folded (<code>U1</code>)</td>
+              </tr>
+              <tr>
+                <td data-label="Gig v0.1 Idiom"><code>.{ a, b, 0, 0, 0, 0 }</code> / <code>"ab" ++ "ab" ++ "ab"</code></td>
+                <td data-label="Gig v0.2 Replacement"><code>.{ a, b, ..@splat(0) }</code>, <code>.{ ..head, tail }</code>, <code>"ab" ** 3</code></td>
+                <td data-label="Key Benefit">Concise fixed-array assembly and repetition (<code>F2</code>)</td>
+              </tr>
+              <tr>
+                <td data-label="Gig v0.1 Idiom"><code class="code-wrap">unsafe blk: { break :blk expr; }</code></td>
+                <td data-label="Gig v0.2 Replacement"><code>unsafe(expr)</code></td>
+                <td data-label="Key Benefit">One-line delimited <code>unsafe</code> expression (<code>F8</code>)</td>
+              </tr>
+              <tr>
+                <td data-label="Gig v0.1 Idiom"><code>struct { Self, ?Item }</code> / <code>struct { [N]u8, usize }</code></td>
+                <td data-label="Gig v0.2 Replacement"><code>(Self, ?Item)</code> / <code>([N]u8, usize)</code> (<code>()</code> empty, <code>(T,)</code> 1-tuple)</td>
+                <td data-label="Key Benefit">Concise tuple type notation (<code>F9</code>)</td>
+              </tr>
+              <tr>
+                <td data-label="Gig v0.1 Idiom"><code class="code-wrap">const t1 = spawn a(); const t2 = spawn b(); ... join t1 ...</code></td>
+                <td data-label="Gig v0.2 Replacement"><code class="code-wrap">const r1, const r2 = try join .{ spawn a(), spawn b() };</code></td>
+                <td data-label="Key Benefit">Spawns all tasks first, awaits in index order (<code>F6</code>)</td>
+              </tr>
+              <tr>
+                <td data-label="Gig v0.1 Idiom"><code>(&amp;frozen_val).method()</code></td>
+                <td data-label="Gig v0.2 Replacement"><code>frozen_val.method()</code></td>
+                <td data-label="Key Benefit">Auto-borrows <code>frozen T</code> receiver to <code>self: &amp;T</code> (<code>F10</code>)</td>
+              </tr>
+              <tr>
+                <td data-label="Gig v0.1 Idiom"><code>pub const must_consume = true;</code> / <code>pub unsafe fn unsafeSend()</code></td>
+                <td data-label="Gig v0.2 Replacement"><code>struct(.must_consume, .unsafe_send) { ... }</code> (or root <code>struct(...);</code>)</td>
+                <td data-label="Key Benefit">Validated by parser/Sema; legacy forms warn / fail <code>-Werror</code> (<code>F14</code>)</td>
+              </tr>
+              <tr>
+                <td data-label="Gig v0.1 Idiom"><code>@hasDecl(T, "must_consume")</code></td>
+                <td data-label="Gig v0.2 Replacement"><code>@typeInfo(T).@"struct".options.must_consume</code></td>
+                <td data-label="Key Benefit">Unified reflection across structs, unions, and enums (<code>F14</code>)</td>
+              </tr>
+              <tr>
+                <td data-label="Gig v0.1 Idiom">Manual zero loop inside <code>deinit(self: unique Secret)</code></td>
+                <td data-label="Gig v0.2 Replacement"><code>struct(.wipe_on_drop) { ... }</code> (no <code>deinit</code>)</td>
+                <td data-label="Key Benefit">Volatile-wipes actual <code>const</code>/<code>var</code> stack slots, not copies (<code>F11</code>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="loops">
+        <h2>2. Replacing <code>tail return</code> Helpers &amp; Numbered <code>const</code> Chains</h2>
+
+        <h3>2.1 Pure Reductions: Fold <code>for (state = init; inputs) |elem| body</code> (<code>F3</code>)</h3>
+        <p>
+          When a loop folds one or more plain or <code>unique</code> accumulators over slices, arrays, or ranges (<code>0..n</code>), replace the recursive <code>tail return</code> helper with a single fold <code>for</code> expression:
+        </p>
+
+        <div class="code-compare">
+          <div class="code-pane">
+            <div class="code-pane-label">Before (Gig v0.1)</div>
+            <pre><code class="language-gig"><span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-fn">sumSquares</span>(xs: []<span class="hl-type">u64</span>) <span class="hl-type">u64</span> {
+    <span class="hl-kw">return</span> <span class="hl-fn">sumSquaresFrom</span>(xs, <span class="hl-lit">0</span>, <span class="hl-lit">0</span>);
+}
+
+<span class="hl-kw">fn</span> <span class="hl-fn">sumSquaresFrom</span>(xs: []<span class="hl-type">u64</span>, i: <span class="hl-type">usize</span>, acc: <span class="hl-type">u64</span>) <span class="hl-type">u64</span> {
+    <span class="hl-kw">if</span> (i &gt;= xs.len) <span class="hl-kw">return</span> acc;
+    <span class="hl-kw-gig">tail</span> <span class="hl-kw">return</span> <span class="hl-fn">sumSquaresFrom</span>(xs, i + <span class="hl-lit">1</span>, acc + xs[i] * xs[i]);
+}</code></pre>
+          </div>
+          <div class="code-pane code-pane-gig">
+            <div class="code-pane-label">After (Gig v0.2)</div>
+            <pre><code class="language-gig"><span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-fn">sumSquares</span>(xs: []<span class="hl-type">u64</span>) <span class="hl-type">u64</span> {
+    <span class="hl-kw">return</span> <span class="hl-kw">for</span> (acc: <span class="hl-type">u64</span> = <span class="hl-lit">0</span>; xs) |x| acc + x * x;
+}
+
+<span class="hl-cmt">// Owned (`unique`) state in F3 fold:</span>
+<span class="hl-kw">const</span> final_buf = <span class="hl-kw">for</span> (b = <span class="hl-kw-gig">move</span> init_buf; chunks) |chunk|
+    <span class="hl-kw">try</span> b.<span class="hl-fn">appendSlice</span>(chunk);</code></pre>
+          </div>
+        </div>
+
+        <ul>
+          <li><strong>Multiple state bindings:</strong> <code class="code-wrap">const sum, const prod = for (s: u64 = 0, p: u64 = 1; xs) |x| .{ s + x, p * x };</code></li>
+          <li><strong>Early exit &amp; <code>else</code>:</strong> Unlabeled <code>break val</code> exits early with <code>val</code>; attaching <code>else fallback</code> evaluates <code>fallback</code> with final state bindings on normal completion. Unlabeled <code>continue</code> is a compile error.</li>
+          <li><strong>No borrows or task handles in fold state (<code>S1</code>):</strong> Fold state cannot hold safe borrows (<code>&amp;T</code>, <code>[]T</code>, <code>Region</code>, or <code>Allocator</code>) or <code>Task</code> handles. Use local <code>var</code> + <code>while</code> (&sect;2.2) for shrinking slices.</li>
+          <li><strong>Thresholds:</strong> Unrolled up to <code>64</code> iterations for <code>comptime</code>-known lengths (<code>256</code> when moving <code>[N]unique T</code>), lowered to a zero-drop-flag runtime slot loop above <code>64</code> or for runtime lengths, and unlimited at <code>comptime</code>.</li>
+        </ul>
+
+        <h3>2.2 Imperative Loops, Shrinking Slices &amp; Container Chains: Local <code>var</code> &amp; <code>while : (step)</code></h3>
+        <p>
+          Declare function-local <code>var</code> bindings and use <code>=</code>, all 17 compound assignment operators (<code>+=</code>, <code>+%=</code>, <code>+|=</code>, <code>-=</code>, <code>-%=</code>, <code>-|=</code>, <code>*=</code>, <code>*%=</code>, <code>*|=</code>, <code>/=</code>, <code>%=</code>, <code>&lt;&lt;=</code>, <code>&lt;&lt;|=</code>, <code>&gt;&gt;=</code>, <code>&amp;=</code>, <code>^=</code>, <code>|=</code>), mixed destructuring, and <code>while (cond) : (step)</code>:
+        </p>
+
+        <div class="code-compare">
+          <div class="code-pane">
+            <div class="code-pane-label">Before (Gig v0.1)</div>
+            <pre><code class="language-gig"><span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-fn">countTokens</span>(input: []<span class="hl-type">u8</span>) <span class="hl-type">usize</span> {
+    <span class="hl-kw">return</span> <span class="hl-fn">countLoop</span>(std.mem.<span class="hl-fn">tokenizeScalar</span>(<span class="hl-type">u8</span>, input, <span class="hl-str">','</span>), <span class="hl-lit">0</span>);
+}
+
+<span class="hl-kw">fn</span> <span class="hl-fn">countLoop</span>(it: std.mem.<span class="hl-type">TokenIterator</span>(<span class="hl-type">u8</span>, <span class="hl-lit">.scalar</span>), count: <span class="hl-type">usize</span>) <span class="hl-type">usize</span> {
+    <span class="hl-kw">const</span> next_it, <span class="hl-kw">const</span> tok_opt = it.<span class="hl-fn">next</span>();
+    <span class="hl-kw">const</span> tok = tok_opt <span class="hl-kw">orelse</span> <span class="hl-kw">return</span> count;
+    <span class="hl-kw">const</span> add: <span class="hl-type">usize</span> = <span class="hl-kw">if</span> (tok.len &gt; <span class="hl-lit">3</span>) <span class="hl-lit">1</span> <span class="hl-kw">else</span> <span class="hl-lit">0</span>;
+    <span class="hl-kw-gig">tail</span> <span class="hl-kw">return</span> <span class="hl-fn">countLoop</span>(next_it, count + add);
+}</code></pre>
+          </div>
+          <div class="code-pane code-pane-gig">
+            <div class="code-pane-label">After (Gig v0.2)</div>
+            <pre><code class="language-gig"><span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-fn">countTokens</span>(input: []<span class="hl-type">u8</span>) <span class="hl-type">usize</span> {
+    <span class="hl-kw">var</span> it = std.mem.<span class="hl-fn">tokenizeScalar</span>(<span class="hl-type">u8</span>, input, <span class="hl-str">','</span>);
+    <span class="hl-kw">var</span> count: <span class="hl-type">usize</span> = <span class="hl-lit">0</span>;
+    <span class="hl-kw">while</span> (<span class="hl-lit">true</span>) {
+        it, <span class="hl-kw">const</span> tok_opt = it.<span class="hl-fn">next</span>();
+        <span class="hl-kw">const</span> tok = tok_opt <span class="hl-kw">orelse</span> <span class="hl-kw">return</span> count;
+        <span class="hl-kw">if</span> (tok.len &gt; <span class="hl-lit">3</span>) count += <span class="hl-lit">1</span>;
+    }
+}</code></pre>
+          </div>
+        </div>
+
+        <pre><code class="language-gig"><span class="hl-cmt">// Rebinding `unique` containers and PRNGs without `l0`/`l1`/`l2`:</span>
+<span class="hl-kw">var</span> list = std.<span class="hl-type">ArrayList</span>(<span class="hl-type">u32</span>).<span class="hl-fn">init</span>(gpa); <span class="hl-cmt">// automatic `deinit` runs on scope exit / overwrite!</span>
+list = <span class="hl-kw">try</span> list.<span class="hl-fn">append</span>(<span class="hl-lit">10</span>);
+list = <span class="hl-kw">try</span> list.<span class="hl-fn">append</span>(<span class="hl-lit">20</span>);
+list, <span class="hl-kw">const</span> popped = list.<span class="hl-fn">pop</span>();
+
+<span class="hl-kw">var</span> rng = std.<span class="hl-type">Random</span>.<span class="hl-type">DefaultPrng</span>.<span class="hl-fn">init</span>(seed);
+rng, <span class="hl-kw">const</span> roll = std.<span class="hl-type">Random</span>.<span class="hl-fn">intRangeAtMost</span>(<span class="hl-kw-gig">move</span> rng, <span class="hl-type">u8</span>, <span class="hl-lit">1</span>, <span class="hl-lit">6</span>);</code></pre>
+
+        <p>
+          <strong>When to keep <code>tail return</code>:</strong> Cross-function mutual tail recursion on C/LLVM backends, and recursive tree/graph walks whose final branch reuses the current stack frame.
+        </p>
+      </section>
+
+      <section id="arrays">
+        <h2>3. Array Construction, Buffer Filling &amp; Eliminating <code>Scratch</code> + <code>unsafe</code></h2>
+
+        <h3>3.1 Array-Producing <code>for</code> (<code>F1</code>), Spread (<code>F2</code>), and <code>**</code></h3>
+        <p>
+          Replace <code>std.mem.arrayGenerate*</code>, <code>arrayWith</code>, and recursive <code>comptime</code> <code>++</code> table builders with array-producing <code>for</code> and array spreads:
+        </p>
+        <pre><code class="language-gig"><span class="hl-cmt">// Lookup table at runtime or comptime (`F1`):</span>
+<span class="hl-kw">const</span> lookup_table: [<span class="hl-lit">256</span>]<span class="hl-type">u32</span> = <span class="hl-kw">for</span> (<span class="hl-lit">0</span>..<span class="hl-lit">256</span>) |i| <span class="hl-fn">entry</span>(i);
+
+<span class="hl-cmt">// Element-wise map (`F1`):</span>
+<span class="hl-kw">const</span> sum_limbs: [<span class="hl-lit">16</span>]<span class="hl-type">u32</span> = <span class="hl-kw">for</span> (a.limbs, b.limbs) |x, y| x +% y;
+
+<span class="hl-cmt">// Spread (`F2`) and `**` repetition:</span>
+<span class="hl-kw">const</span> padded: [<span class="hl-lit">8</span>]<span class="hl-type">u32</span> = .{ lo, hi, ..<span class="hl-bi">@splat</span>(<span class="hl-lit">0</span>) };
+<span class="hl-kw">const</span> combined: [<span class="hl-lit">16</span>]<span class="hl-type">u32</span> = .{ ..(<span class="hl-kw">for</span> (<span class="hl-lit">0</span>..<span class="hl-lit">8</span>) |i| lhs[i]), ..rhs };
+<span class="hl-kw">const</span> repeated = <span class="hl-str">"ab"</span> ** <span class="hl-lit">4</span>;
+
+<span class="hl-cmt">// Carry scan (`F1` + outer `var`, `P6`):</span>
+<span class="hl-kw">var</span> carry: <span class="hl-type">u64</span> = <span class="hl-lit">0</span>;
+<span class="hl-kw">const</span> limbs: [<span class="hl-lit">8</span>]<span class="hl-type">u32</span> = <span class="hl-kw">for</span> (a, b) |ai, bi| <span class="hl-lbl">step:</span> {
+    <span class="hl-kw">const</span> wide = <span class="hl-bi">@as</span>(<span class="hl-type">u64</span>, ai) + <span class="hl-bi">@as</span>(<span class="hl-type">u64</span>, bi) + carry;
+    carry = wide &gt;&gt; <span class="hl-lit">32</span>;
+    <span class="hl-kw">break</span> <span class="hl-lbl">:step</span> <span class="hl-bi">@truncate</span>(wide);
+};</code></pre>
+
+        <h3>3.2 Safe <code>var</code> Arrays &amp; the <code>U1</code> Syscall Raw Door</h3>
+        <p>
+          Pure encoders and hashes mutate a local <code>var out: [N]u8 = @splat(0);</code> in 100% safe code (working at <code>comptime</code> too!). For kernel syscalls and C FFI out-buffers, <code>@ptrCast(&amp;place)</code> on a mutable <code>var</code> place yields <code>*raw T</code> / <code>[*]raw T</code> inside <code>unsafe</code> without <code>@constCast</code> and is never constant-folded (<code>U1</code>):
+        </p>
+
+        <div class="code-compare">
+          <div class="code-pane code-pane-gig">
+            <div class="code-pane-label">Safe Buffer Encoder (Zero <code>unsafe</code>)</div>
+            <pre><code class="language-gig"><span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-fn">writeUleb128</span>(value: <span class="hl-type">u64</span>) ([<span class="hl-lit">10</span>]<span class="hl-type">u8</span>, <span class="hl-type">usize</span>) {
+    <span class="hl-kw">var</span> out: [<span class="hl-lit">10</span>]<span class="hl-type">u8</span> = <span class="hl-bi">@splat</span>(<span class="hl-lit">0</span>);
+    <span class="hl-kw">var</span> v = value;
+    <span class="hl-kw">var</span> i: <span class="hl-type">usize</span> = <span class="hl-lit">0</span>;
+    <span class="hl-kw">while</span> (<span class="hl-lit">true</span>) {
+        <span class="hl-kw">const</span> byte: <span class="hl-type">u8</span> = <span class="hl-bi">@truncate</span>(v &amp; <span class="hl-lit">0x7f</span>);
+        v &gt;&gt;= <span class="hl-lit">7</span>;
+        <span class="hl-kw">if</span> (v == <span class="hl-lit">0</span>) {
+            out[i] = byte;
+            <span class="hl-kw">return</span> .{ out, i + <span class="hl-lit">1</span> };
+        }
+        out[i] = byte | <span class="hl-lit">0x80</span>;
+        i += <span class="hl-lit">1</span>;
+    }
+}</code></pre>
+          </div>
+          <div class="code-pane code-pane-gig">
+            <div class="code-pane-label">Syscall / FFI Out-Pointer (<code>U1</code> + <code>F8</code>)</div>
+            <pre><code class="language-gig"><span class="hl-kw">var</span> ts: <span class="hl-type">Timespec</span> = .{ .sec = <span class="hl-lit">0</span>, .nsec = <span class="hl-lit">0</span> };
+<span class="hl-kw">const</span> rc = <span class="hl-kw-unsafe">unsafe</span>(<span class="hl-fn">syscall2</span>(
+    <span class="hl-lit">.clock_gettime</span>,
+    clk,
+    <span class="hl-bi">@intFromPtr</span>(<span class="hl-bi">@as</span>(*<span class="hl-kw-unsafe">raw</span> <span class="hl-type">Timespec</span>, <span class="hl-bi">@ptrCast</span>(&amp;ts))),
+));
+<span class="hl-cmt">// `ts` is read directly in safe code afterwards!</span></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="ergonomics">
+        <h2>4. Update-First <code>with</code> (<code>F7</code>), <code>unsafe(expr)</code> (<code>F8</code>), Tuples (<code>F9</code>) &amp; <code>frozen</code> Auto-Borrow (<code>F10</code>)</h2>
+        <ul>
+          <li><strong><code>with</code> evaluates updates first (<code>F7</code>):</strong> <code class="code-wrap">return with(move self, .{ .len = self.len + n });</code> evaluates update fields left-to-right before moving <code>self</code> (leaving <code>self</code> unconsumed if an update exits early via <code>try</code>).</li>
+          <li><strong>Delimited <code>unsafe(expr)</code> (<code>F8</code>):</strong> Replace single-expression <code class="code-wrap">unsafe blk: { break :blk self.ptr.*; }</code> blocks with <code>return unsafe(self.ptr.*);</code>. Multi-statement <code>unsafe { ... }</code> blocks remain unchanged.</li>
+          <li><strong><code>(A, B)</code> tuple types (<code>F9</code>):</strong> <code>()</code> is the 0-tuple type, <code>(A,)</code> is the 1-tuple type (trailing comma required), and <code>(A, B)</code> / <code>(unique Self, ?T)</code> replaces <code>struct { A, B }</code>.</li>
+          <li><strong><code>frozen</code> receiver auto-borrow (<code>F10</code>):</strong> Calling a <code>fn method(self: &amp;T)</code> method on a <code>frozen T</code> value auto-borrows directly (<code>cfg.port()</code> instead of <code>(&amp;cfg).port()</code>).</li>
+          <li><strong>Single-source function-pointer coercion (<code>F12</code>):</strong> An unannotated single-source accessor <code>fn asSlice(self: &amp;Buf) []u8</code> coerces directly to <code>&amp;fn (self: &amp;Buf) region(self) []u8</code>.</li>
+        </ul>
+      </section>
+
+      <section id="concurrency">
+        <h2>5. Concurrency: Aggregate <code>join</code> (<code>F6</code>), Value Scopes &amp; <code>Io.reduceWaves</code> (<code>F13</code>)</h2>
+        <pre><code class="language-gig"><span class="hl-kw">const</span> user, <span class="hl-kw">const</span> policy = <span class="hl-kw">try</span> <span class="hl-kw-gig">scope</span>(io) <span class="hl-lbl">lookup:</span> {
+    <span class="hl-kw">break</span> <span class="hl-lbl">:lookup</span> <span class="hl-kw-gig">join</span> .{
+        <span class="hl-kw-gig">spawn</span> <span class="hl-fn">loadUser</span>(io, req),
+        <span class="hl-kw-gig">spawn</span> <span class="hl-fn">loadPolicy</span>(io, req),
+    };
+};</code></pre>
+        <ul>
+          <li><strong>Evaluation order:</strong> <code>join expr</code> evaluates <code>expr</code> completely first (queuing/starting every <code>spawn</code> in the tuple or <code>[N]Task(R)</code> array before awaiting index <code>0</code>), up to 256 handles.</li>
+          <li><strong>Cancellation semantics:</strong> <code>join</code> itself never cancels the scope. Propagating an error out of <code>scope</code> via <code>try</code> triggers <code>Scope.cancel</code> + <code>Scope.drain</code>; catching an error inside <code>scope</code> lets siblings drain normally.</li>
+          <li><strong>Scope exit rule:</strong> <code>break :lookup val</code> targeting the <code>scope</code>&rsquo;s <em>own</em> label drains normally; breaking to an outer label or returning early cancels unfinished children first, then drains.</li>
+          <li><strong>Bounded parallelism (<code>F13</code>):</strong> Use <code class="code-wrap">try std.Io.reduceWaves(Acc, wave_width, io, count, initial, ctx, worker, combine)</code> (<code>1 &lt;= wave_width &lt;= 16</code>) for bounded-concurrency map/reduce.</li>
+        </ul>
+      </section>
+
+      <section id="headers">
+        <h2>6. Container Header Options (<code>F14</code>) &amp; <code>.wipe_on_drop</code> (<code>F11</code>)</h2>
+        <p>
+          All 8 legacy body marker declarations warn and <strong>fail builds under <code>-Werror</code></strong>. Move them into the type header (or top-of-file <code>struct(...);</code>):
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Deprecated v0.1 Body Declaration</th>
+                <th>Gig v0.2 Header Option</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>pub const must_consume = true;</code></td>
+                <td data-label="Gig v0.2 Header Option"><code>.must_consume</code> (or <code>.must_consume = bool_expr</code>)</td>
+              </tr>
+              <tr>
+                <td><code>pub const interior_mutable = true;</code></td>
+                <td data-label="Gig v0.2 Header Option"><code>.interior_mutable</code></td>
+              </tr>
+              <tr>
+                <td><code>pub const unsafe_init = true;</code></td>
+                <td data-label="Gig v0.2 Header Option"><code>.unsafe_init</code></td>
+              </tr>
+              <tr>
+                <td><code>pub unsafe fn unsafeSend() void {}</code></td>
+                <td data-label="Gig v0.2 Header Option"><code>.unsafe_send</code> (or <code>.unsafe_send_if_send = T</code>)</td>
+              </tr>
+              <tr>
+                <td><code>pub unsafe fn unsafeSync() void {}</code></td>
+                <td data-label="Gig v0.2 Header Option"><code>.unsafe_sync</code> (or <code>.unsafe_sync_if_sync = T</code> / <code>.unsafe_sync_if_send = T</code>)</td>
+              </tr>
+              <tr>
+                <td><em>(New in v0.2 <code>F11</code>)</em></td>
+                <td data-label="Gig v0.2 Header Option"><code>.wipe_on_drop</code> (volatile-wipes <code>const</code>/<code>var</code> stack slots on drop &amp; overwrite)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <pre><code class="language-gig"><span class="hl-kw">const</span> <span class="hl-type">Handle</span>      = <span class="hl-kw">struct</span>(<span class="hl-lit">.must_consume</span>, <span class="hl-lit">.unsafe_init</span>) { fd: <span class="hl-type">i32</span> };
+<span class="hl-kw">const</span> <span class="hl-type">KeyMaterial</span> = <span class="hl-kw">struct</span>(<span class="hl-lit">.wipe_on_drop</span>) { bytes: [<span class="hl-lit">32</span>]<span class="hl-type">u8</span> }; <span class="hl-cmt">// no `deinit`</span>
+
+<span class="hl-cmt">// Reflection via `@typeInfo(T)`:</span>
+<span class="hl-kw">const</span> is_linear = <span class="hl-bi">@typeInfo</span>(<span class="hl-type">Handle</span>).<span class="hl-lit">@"struct"</span>.options.must_consume;</code></pre>
+        <p>
+          <strong>Important <code>.wipe_on_drop</code> limit:</strong> Unnamed rvalue temporaries and by-value parameters without a pointer-backed local slot (<code>consume(makeSecret())</code>) are not wiped automatically &mdash; bind secret values to a <code>const</code>/<code>var</code> or store heap secrets in <code>OwnedBox</code>.
+        </p>
+      </section>
+
+      <section id="pitfalls">
+        <h2>7. Compiler Safety Tightening &amp; Pitfalls to Watch</h2>
+        <ol>
+          <li><strong>Unused mutability is an error (<code>V3</code>):</strong> <code>var x: u32 = 0;</code> without reassignment or mutable-raw <code>@ptrCast(&amp;x)</code> fails compilation.</li>
+          <li><strong>Array element borrows coarsen to the array (<code>P5</code> + <code>X3a</code>):</strong> Taking <code>&amp;arr[0]</code> or <code>arr[0..2]</code> borrows all of <code>arr</code>; finish reading the borrow before writing <code>arr[1] = v</code>.</li>
+          <li><strong>Second names of owned <code>var</code>s (<code>X3c</code>):</strong> <code>if (opt_var) |v| { opt_var = null; ... }</code> fails while <code>v</code> is live; write <code>if (move opt_var) |v|</code> or mutate after the <code>if</code>.</li>
+          <li><strong>Sentinel elements are read-only (<code>review5 F1</code>):</strong> Writing <code>buf[N] = x</code> on <code>[N:0]u8</code> fails at compile time and traps at runtime even inside <code>unsafe</code>.</li>
+          <li><strong>Tasks cannot borrow <code>var</code>s (<code>C1</code>):</strong> <code>spawn worker(&amp;my_var)</code> is rejected; snapshot into a <code>const</code> or <code>frozen</code> binding outside <code>scope</code>.</li>
+          <li><strong>Owned temporaries cannot be borrowed and dropped (<code>review5 F5</code>):</strong> <code>makeOwned().inspect()</code> is rejected; bind <code>const tmp = makeOwned();</code> first.</li>
+          <li><strong>Write gate (<code>W1</code>&ndash;<code>W3</code>):</strong> Bare <code>@constCast(&amp;x)</code> on a safe reference is rejected even in <code>unsafe</code>; <code>@memcpy</code>, <code>@memmove</code>, <code>@memset</code>, <code>@cVaArg</code>, <code>@cVaCopy</code>, and <code>@cVaEnd</code> require <code>unsafe</code>.</li>
+          <li><strong><code>.interior_mutable</code> &amp; <code>Sync</code>:</strong> <code>.interior_mutable</code> types are not <code>Sync</code> unless they also declare <code>.unsafe_sync</code>.</li>
+          <li><strong><code>region(...)</code> carrier check:</strong> Functions with <code>region(x)</code> returning an encapsulated raw pointer with no safe borrow must include <code>_borrowed: [0]&amp;T = .{}</code>.</li>
+          <li><strong><code>@errorReturnTrace()</code> &amp; scalar <code>unique</code>:</strong> <code>@errorReturnTrace()</code> returns <code>?*raw std.lang.StackTrace</code>; <code>unique</code> on scalars/vectors (<code>unique u32</code>) is rejected.</li>
+          <li><strong>Moving <code>unique</code> elements through <code>[*]raw T</code> in loops:</strong> Keep a small self-<code>tail return</code> helper for raw-buffer owned-element drop/relocation loops so each step gets a fresh <code>ptr</code> parameter.</li>
+        </ol>
+      </section>
+
+      <nav class="page-pager" aria-label="Adjacent pages">
+        <a href="zig-to-gig.html">&larr; From Zig to Gig</a>
+        <a href="gig-keywords.html">Next: New Gig Keywords (12) &rarr;</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="logo.svg" width="28" height="28" alt="">
+          <span>Gig Programming Language</span>
+        </div>
+        <p>
+          Memory-safe systems programming with structured concurrency. MIT License.
+        </p>
+        <p>
+          Pure HTML5 &amp; CSS3 &mdash; no JavaScript, animations, cookies, or trackers.
+        </p>
+      </div>
+
+      <div>
+        <p class="footer-heading">Sections &amp; Docs</p>
+        <ul class="footer-links">
+          <li><a href="install.html">Install</a></li>
+          <li><a href="docs.html">Documentation</a> &middot; <a href="gig-migration.html">v0.1 &rarr; v0.2</a></li>
+          <li><a href="source.html">Source</a></li>
+          <li><a href="support.html">Support &amp; Sponsors</a></li>
+          <li><a href="blog.html">Blog</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-heading">Creator &amp; Affiliation</p>
+        <p>
+          Created by <strong>Dr Maxim Orlovsky</strong>.<br>
+          &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
+        </p>
+        <p>
+          Repository: <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

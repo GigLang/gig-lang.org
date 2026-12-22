@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Retained &amp; Removed Zig Keywords — Gig Programming Language</title>
-  <meta name="description" content="Complete inventory of the 40 Zig 0.17.1 keywords retained in Gig (with Gig-specific behavioral changes and C11 lowering) and the 6 Zig keywords removed by design.">
+  <meta name="description" content="Complete inventory of the 41 Zig 0.17.1 keywords retained in Gig v0.2 (including checked local var) and the 5 Zig keywords removed by design.">
   <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
   <meta name="theme-color" content="#16a34a">
   <link rel="canonical" href="https://gig-lang.org/zig-keywords.html">
@@ -12,19 +12,19 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Gig Programming Language">
   <meta property="og:title" content="Retained &amp; Removed Zig Keywords — Gig">
-  <meta property="og:description" content="Which 40 Zig 0.17.1 keywords remain in Gig, which 6 were removed, and how Gig's safety rules refine each construct.">
+  <meta property="og:description" content="Which 41 Zig 0.17.1 keywords remain in Gig v0.2, which 5 were removed, and how Gig's safety rules refine each construct.">
   <meta property="og:url" content="https://gig-lang.org/zig-keywords.html">
   <meta property="og:image" content="https://gig-lang.org/og/zig-keywords.png">
   <meta property="og:image:secure_url" content="https://gig-lang.org/og/zig-keywords.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Preview of the 40 Zig 0.17.1 keywords retained in Gig and the 6 retired keywords (var, threadlocal, anyframe, suspend, resume, nosuspend).">
+  <meta property="og:image:alt" content="Preview of the 41 Zig 0.17.1 keywords retained in Gig v0.2 and the 5 retired keywords.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Retained &amp; Removed Zig Keywords — Gig">
-  <meta name="twitter:description" content="Which 40 Zig 0.17.1 keywords remain in Gig, which 6 were removed, and how Gig's safety rules refine each construct.">
+  <meta name="twitter:description" content="Which 41 Zig 0.17.1 keywords remain in Gig v0.2, which 5 were removed, and how Gig's safety rules refine each construct.">
   <meta name="twitter:image" content="https://gig-lang.org/og/zig-keywords.png">
-  <meta name="twitter:image:alt" content="Preview of the 40 retained and 6 removed Zig keywords in Gig.">
+  <meta name="twitter:image:alt" content="Preview of the 41 retained and 5 removed Zig keywords in Gig.">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -38,41 +38,61 @@
       <a class="topbar-brand" href="index.html">
         <img class="topbar-logo" src="logo.svg" width="34" height="34" alt="">
         <span class="topbar-title">Gig</span>
-
+        <span class="topbar-badge">v0.2</span>
       </a>
       <nav class="topbar-nav" aria-label="Primary navigation">
         <a href="index.html">Overview</a>
-        <a href="zig-to-gig.html">Zig &rarr; Gig</a>
-        <a href="gig-keywords.html">Gig Keywords</a>
-        <a href="zig-keywords.html" aria-current="page">Zig Keywords</a>
-        <a href="gig-vs-zig.html">Architecture</a>
-        <a href="stdlib.html">Stdlib</a>
-        <a href="status.html">Status</a>
+        <a href="install.html">Install</a>
+        <div class="nav-dropdown">
+          <a href="docs.html" class="nav-dropdown-trigger" aria-current="true">Docs &#9662;</a>
+          <div class="nav-dropdown-menu" aria-label="Documentation subsections">
+            <a href="docs.html">Docs Overview</a>
+            <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+            <a href="gig-migration.html">v0.1 &rarr; v0.2 Migration</a>
+            <a href="gig-keywords.html">Gig Keywords</a>
+            <a href="zig-keywords.html" aria-current="page">Zig Keywords</a>
+            <a href="gig-vs-zig.html">Architecture</a>
+            <a href="stdlib.html">Stdlib</a>
+            <a href="status.html">Status</a>
+          </div>
+        </div>
+        <a href="source.html">Source</a>
         <a href="support.html">Support</a>
-        <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
+        <a href="blog.html">Blog</a>
       </nav>
       <details class="topbar-menu">
         <summary class="topbar-menu-btn">Menu</summary>
         <nav class="topbar-menu-panel" aria-label="Mobile navigation">
           <a href="index.html">Overview</a>
-          <a href="zig-to-gig.html">Zig &rarr; Gig</a>
-          <a href="gig-keywords.html">Gig Keywords</a>
-          <a href="zig-keywords.html" aria-current="page">Zig Keywords</a>
-          <a href="gig-vs-zig.html">Architecture</a>
-          <a href="stdlib.html">Stdlib</a>
-          <a href="status.html">Status</a>
+          <a href="install.html">Install</a>
+          <a href="docs.html" aria-current="true">Docs</a>
+          <a href="source.html">Source</a>
           <a href="support.html">Support</a>
-          <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
+          <a href="blog.html">Blog</a>
         </nav>
       </details>
     </div>
   </header>
 
+  <nav class="docs-subnav" aria-label="Documentation subsections">
+    <div class="wrap docs-subnav-inner">
+      <span class="docs-subnav-label">Docs</span>
+      <a href="docs.html">Overview</a>
+      <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+      <a href="gig-migration.html">v0.1 &rarr; v0.2</a>
+      <a href="gig-keywords.html">Gig Keywords</a>
+      <a href="zig-keywords.html" aria-current="page">Zig Keywords</a>
+      <a href="gig-vs-zig.html">Architecture</a>
+      <a href="stdlib.html">Stdlib</a>
+      <a href="status.html">Status</a>
+    </div>
+  </nav>
+
   <section class="doc-banner">
     <div class="wrap">
       <h1>Retained &amp; Removed Zig Keywords in Gig</h1>
-      <p class="doc-meta">52 reserved keywords total: 40 retained from Zig 0.17.1 + 12 new Gig keywords &middot; 6 Zig keywords removed &middot; Source: <code>doc/zig-keywords.md</code></p>
-      <p class="doc-lead">Gig inherits <strong>40 keywords</strong> from Zig 0.17.1—preserving Zig’s control flow, composite types, error unions, <code>comptime</code> generics, and low-level ABI qualifiers—while removing <strong>6 legacy keywords</strong> that conflict with immutability and stackful structured concurrency.</p>
+      <p class="doc-meta">53 reserved keywords total: 41 retained from Zig 0.17.1 + 12 new Gig keywords &middot; 5 Zig keywords removed &middot; Source: <code>doc/zig-keywords.md</code></p>
+      <p class="doc-lead">Gig v0.2 inherits <strong>41 keywords</strong> from Zig 0.17.1&mdash;including checked function-local <code>var</code>, control flow, composite types, error unions, <code>comptime</code> generics, and ABI qualifiers&mdash;while removing <strong>5 legacy keywords</strong> that conflict with capability-based state and stackful structured concurrency.</p>
     </div>
   </section>
 
@@ -81,37 +101,37 @@
       <div class="sidebar-group">
         <p class="sidebar-title">On This Page</p>
         <ul class="sidebar-list">
-          <li><a href="#removed">Removed Zig Keywords (6)</a></li>
-          <li><a href="#bindings">1. Bindings &amp; Fns</a></li>
-          <li><a href="#types">2. Composite Types</a></li>
-          <li><a href="#control">3. Control Flow</a></li>
-          <li><a href="#errors">4. Errors &amp; Cleanup</a></li>
-          <li><a href="#comptime">5. Comptime &amp; Inlining</a></li>
-          <li><a href="#logic">6. Logic &amp; Divergence</a></li>
-          <li><a href="#memory">7. Memory Qualifiers</a></li>
-          <li><a href="#abi">8. ABI, Asm &amp; Test</a></li>
+          <li><a href="#removed">Removed Zig Keywords (5)</a></li>
+          <li><a href="#bindings">1. Bindings &amp; Fns (5)</a></li>
+          <li><a href="#types">2. Composite Types (5)</a></li>
+          <li><a href="#control">3. Control Flow (7)</a></li>
+          <li><a href="#errors">4. Errors &amp; Cleanup (6)</a></li>
+          <li><a href="#comptime">5. Comptime &amp; Inlining (4)</a></li>
+          <li><a href="#logic">6. Logic &amp; Divergence (3)</a></li>
+          <li><a href="#memory">7. Memory Qualifiers (5)</a></li>
+          <li><a href="#abi">8. ABI, Asm &amp; Test (6)</a></li>
         </ul>
       </div>
       <div class="sidebar-group">
         <p class="sidebar-title">Documentation</p>
         <ul class="sidebar-list">
-          <li><a href="index.html">Overview</a></li>
+          <li><a href="docs.html">Docs Overview</a></li>
           <li><a href="zig-to-gig.html">From Zig to Gig</a></li>
+          <li><a href="gig-migration.html">Migrating v0.1 &rarr; v0.2</a></li>
           <li><a href="gig-keywords.html">New Gig Keywords (12)</a></li>
-          <li><a href="zig-keywords.html" aria-current="page">Retained &amp; Removed Zig Keywords</a></li>
-          <li><a href="gig-vs-zig.html">Gig vs. Zig &amp; Architecture</a></li>
+          <li><a href="zig-keywords.html" aria-current="page">Zig Keywords (41 + 5)</a></li>
+          <li><a href="gig-vs-zig.html">Architecture</a></li>
           <li><a href="stdlib.html">Standard Library</a></li>
           <li><a href="status.html">Language Status</a></li>
-          <li><a href="support.html">Support &amp; Sponsors</a></li>
         </ul>
       </div>
     </aside>
 
     <main class="doc-main">
       <section id="removed">
-        <h2>6 Removed Zig Keywords &amp; Retired Syntax</h2>
+        <h2>5 Removed Zig Keywords &amp; Retired Syntax</h2>
         <p>
-          These 6 keywords from Zig 0.17.1 are no longer reserved tokens in Gig’s lexer (<code>src/frontend/tokenizer.zig</code>) and are replaced by compile-time safe Gig constructs:
+          These 5 keywords from Zig 0.17.1 are removed from Gig&rsquo;s lexer (<code>src/frontend/tokenizer.zig</code>) and replaced by compile-time safe constructs:
         </p>
         <div class="table-wrap">
           <table>
@@ -124,18 +144,13 @@
             </thead>
             <tbody>
               <tr>
-                <td><code>var</code></td>
-                <td data-label="Why Removed in Gig">Violates zero-mutable-variable invariant and enables hidden aliasing</td>
-                <td data-label="Gig Replacement"><code>const</code> bindings, <code>unique T</code> + <code>with(move s, ...)</code>, and <code>tail return</code> loops</td>
-              </tr>
-              <tr>
                 <td><code>threadlocal</code></td>
                 <td data-label="Why Removed in Gig">Mutable per-thread global state undermines explicit capability passing</td>
                 <td data-label="Gig Replacement">Pass <code>unique</code> state explicitly, <code>std.process.Init</code>, or <code>std.sync.Mutex(T)</code></td>
               </tr>
               <tr>
                 <td><code>anyframe</code></td>
-                <td data-label="Why Removed in Gig">Belonged to Zig’s retired stackless frame-based async system</td>
+                <td data-label="Why Removed in Gig">Belonged to Zig&rsquo;s retired stackless frame-based async system</td>
                 <td data-label="Gig Replacement">Stackful fibers via <code>scope</code> / <code>spawn</code> / <code>join</code> and one-shot <code>unique Continuation</code></td>
               </tr>
               <tr>
@@ -157,44 +172,46 @@
           </table>
         </div>
         <p>
-          In addition to these 6 keywords, Gig removes compound assignment operators (<code>+=</code>, <code>-=</code>, <code>*=</code>, etc.), C pointers (<code>[*c]T</code>), bare <code>*T</code> / <code>*const T</code> / <code>[]const T</code> (without <code>raw</code>), <code>while (cond) : (step)</code> continue expressions, <code>**</code> array repetition, <code>const _ = expr;</code>, wildcard error captures <code>|_|</code>, and <code>errdefer |err|</code>.
-        </p>
-        <p class="doc-meta">
-          Note: Builtin primitive names (<code>bool</code>, <code>void</code>, <code>noreturn</code>, <code>type</code>, <code>anyerror</code>, <code>anyopaque</code>, <code>u0..u65535</code>, <code>i1..i65535</code>, <code>f16..f128</code>, <code>usize</code>, <code>true</code>, <code>false</code>, <code>null</code>, <code>undefined</code>) are builtin identifiers rather than lexer keywords.
+          In addition, Gig removes container/global <code>var</code>, C pointers (<code>[*c]T</code>), bare <code>*T</code> / <code>*const T</code> / <code>[]const T</code> (without <code>raw</code>), <code>const _ = expr;</code>, wildcard error captures <code>|_|</code>, and <code>errdefer |err|</code>.
         </p>
       </section>
 
       <section id="bindings">
-        <h2>1. Bindings, Visibility, and Functions (4 Keywords)</h2>
+        <h2>1. Bindings, Visibility, and Functions (5 Keywords)</h2>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Keyword</th>
                 <th>Role</th>
-                <th>Gig Semantics &amp; Differences vs. Zig 0.17.1</th>
+                <th>Gig v0.2 Semantics &amp; Differences vs. Zig 0.17.1</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><code>const</code></td>
                 <td data-label="Role">Binding &amp; raw-ptr modifier</td>
-                <td data-label="Gig Semantics"><strong>Only</strong> binding form (<code>var</code> removed); every local must be initialized; shallow on values (use <code>frozen</code> for deep immutability); redundant on safe <code>[]T</code>; registers automatic LIFO <code>gig_drop</code> for owned bindings; <code>comptime const</code> diagnosed as redundant.</td>
+                <td data-label="Gig v0.2 Semantics">Default binding form (local &amp; global); shallow on values (use <code>frozen</code> for deep immutability); redundant on safe <code>[]T</code>; registers automatic LIFO <code>gig_drop</code> for owned bindings.</td>
+              </tr>
+              <tr>
+                <td><code>var</code></td>
+                <td data-label="Role">Checked local mutable binding</td>
+                <td data-label="Gig v0.2 Semantics"><strong>Function/test/comptime-local only</strong> (global/container <code>var</code> is forbidden); mandatory <code>= init</code>; unused mutability is an error (<code>V3</code>); supports <code>=</code>, 17 <code>op=</code>, place writes, mixed destructuring, and <code>@ptrCast(&amp;place)</code> (<code>U1</code>); rejects mutation while borrowed or shared with <code>spawn</code>.</td>
               </tr>
               <tr>
                 <td><code>pub</code></td>
                 <td data-label="Role">Visibility modifier</td>
-                <td data-label="Gig Semantics">Unchanged; exposes container declarations across files and modules; erased in C11 codegen.</td>
+                <td data-label="Gig v0.2 Semantics">Unchanged; exposes container declarations across files and modules; erased in C11 codegen.</td>
               </tr>
               <tr>
                 <td><code>fn</code></td>
                 <td data-label="Role">Function decl &amp; type</td>
-                <td data-label="Gig Semantics">Adds <code>unsafe fn</code> and optional <code>region(a, b.*)</code> return-lifetime clauses; runtime function pointers are spelled <code>&amp;fn (...) R</code> (or <code>&amp;unsafe fn (...) R</code>).</td>
+                <td data-label="Gig v0.2 Semantics">Supports <code>unsafe fn</code> and <code>region(a, b.*)</code> return-lifetime clauses (with <code>F12</code> single-source fn-ptr coercion); runtime function pointers are spelled <code>&amp;fn (...) R</code>.</td>
               </tr>
               <tr>
                 <td><code>return</code></td>
                 <td data-label="Role">Function exit</td>
-                <td data-label="Gig Semantics">Implicitly wraps bare affine identifiers in <code>move</code>; triggers LIFO <code>gig_drop</code>, <code>Region.deinit</code>, and <code>Scope.cancel</code>/<code>drain</code> cleanups; checked against region and local stack escape.</td>
+                <td data-label="Gig v0.2 Semantics">Implicitly moves bare affine identifiers; runs LIFO <code>gig_drop</code>, <code>.wipe_on_drop</code>, <code>Region.deinit</code>, and <code>Scope.cancel</code>/<code>drain</code>; checked against region and local stack escape.</td>
               </tr>
             </tbody>
           </table>
@@ -209,34 +226,34 @@
               <tr>
                 <th>Keyword</th>
                 <th>Role</th>
-                <th>Gig Semantics &amp; Differences vs. Zig 0.17.1</th>
+                <th>Gig v0.2 Semantics &amp; Differences vs. Zig 0.17.1</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><code>struct</code></td>
                 <td data-label="Role">Composite type</td>
-                <td data-label="Gig Semantics">Becomes affine if any field is affine; supports automatic <code class="code-wrap">pub fn deinit(self: unique Self) void</code> and linear <code class="code-wrap">pub const must_consume = true;</code>; updated via <code>with(move s, .{ ... })</code>.</td>
+                <td data-label="Gig v0.2 Semantics">Affine if any field is affine; supports header options <code class="code-wrap">struct(.must_consume, .wipe_on_drop, .unsafe_init, .interior_mutable, .unsafe_send, .unsafe_sync)</code> and file-root <code>struct(...);</code> (<code>F11</code>, <code>F14</code>); tuple sugar <code>(A, B)</code> (<code>F9</code>); recursively drops owned fields.</td>
               </tr>
               <tr>
                 <td><code>enum</code></td>
                 <td data-label="Role">Sum tag type</td>
-                <td data-label="Gig Semantics">Copyable scalar tag; supports exhaustive and non-exhaustive (<code>_</code>) forms with methods; lowers to C integer typedefs.</td>
+                <td data-label="Gig v0.2 Semantics">Copyable scalar tag; supports exhaustive and non-exhaustive (<code>_</code>) forms with methods and <code>enum(..., .must_consume)</code>.</td>
               </tr>
               <tr>
                 <td><code>union</code></td>
                 <td data-label="Role">Tagged / overlay sum</td>
-                <td data-label="Gig Semantics">Tagged <code>union(enum)</code> is safe and recursively drops affine payloads; accessing fields of untagged or <code>extern union</code> requires <code>unsafe</code>.</td>
+                <td data-label="Gig v0.2 Semantics">Tagged <code>union(enum)</code> is safe, supports header options including <code>.wipe_on_drop</code>, and recursively drops affine payloads; untagged or <code>extern union</code> field access requires <code>unsafe</code>.</td>
               </tr>
               <tr>
                 <td><code>opaque</code></td>
                 <td data-label="Role">Unsized type</td>
-                <td data-label="Gig Semantics">Used behind safe <code>&amp;T</code> or <code>*raw T</code> handles; cannot be instantiated by value.</td>
+                <td data-label="Gig v0.2 Semantics">Used behind safe <code>&amp;T</code> or <code>*raw T</code> handles; cannot be instantiated by value.</td>
               </tr>
               <tr>
                 <td><code>packed</code></td>
                 <td data-label="Role">Bit-packed layout</td>
-                <td data-label="Gig Semantics">Integer-backed <code>packed struct</code> / <code>packed union</code>; bit-range pointers use <code>*align(N:lo:hi) raw T</code> inside <code>unsafe</code>.</td>
+                <td data-label="Gig v0.2 Semantics">Integer-backed <code>packed struct(Int, .must_consume)</code> / <code>packed union</code>; bit-range pointers use <code>*align(N:lo:hi) raw T</code> inside <code>unsafe</code>.</td>
               </tr>
             </tbody>
           </table>
@@ -251,44 +268,44 @@
               <tr>
                 <th>Keyword</th>
                 <th>Role</th>
-                <th>Gig Semantics &amp; Differences vs. Zig 0.17.1</th>
+                <th>Gig v0.2 Semantics &amp; Differences vs. Zig 0.17.1</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><code>if</code></td>
                 <td data-label="Role">Conditional</td>
-                <td data-label="Gig Semantics"><code>Check.zig</code> refines optional/error states per branch, tracks conditional moves via synthesized 1-byte drop flags, and scopes <code>if (x) |v|</code> owned payload drops.</td>
+                <td data-label="Gig v0.2 Semantics"><code>Check.zig</code> refines optional/error states per branch, tracks conditional moves via 1-byte drop flags, and scopes <code>if (x) |v|</code> owned payload drops.</td>
               </tr>
               <tr>
                 <td><code>else</code></td>
                 <td data-label="Role">Fallback branch</td>
-                <td data-label="Gig Semantics">Used with <code>if</code>, <code>while</code>, <code>for</code>, and <code>switch</code>; wildcard <code>else |_|</code> on error unions is rejected (use named <code>|err|</code> or bare <code>else</code>).</td>
+                <td data-label="Gig v0.2 Semantics">Used with <code>if</code>, <code>while</code>, <code>for</code> (including <code>F3</code> fold <code>for</code>), and <code>switch</code>; wildcard <code>else |_|</code> on error unions is rejected.</td>
               </tr>
               <tr>
                 <td><code>switch</code></td>
                 <td data-label="Role">Pattern match</td>
-                <td data-label="Gig Semantics">Exhaustive matching, inclusive ranges <code>a...b</code>, labeled <code>lbl: switch</code> with <code>continue :lbl val</code>; tracks per-prong affine moves.</td>
+                <td data-label="Gig v0.2 Semantics">Exhaustive matching, inclusive ranges <code>a...b</code>, labeled <code>lbl: switch</code> with <code>continue :lbl val</code>; tracks per-prong affine moves.</td>
               </tr>
               <tr>
                 <td><code>while</code></td>
                 <td data-label="Role">Conditional loop</td>
-                <td data-label="Gig Semantics"><code>: (continue_expr)</code> step clause is <strong>removed</strong>; moving an outer affine binding inside a loop body is rejected on the back-edge check. Use <code>tail return</code> for stateful loops.</td>
+                <td data-label="Gig v0.2 Semantics">Supports <code>: (continue_expr)</code> step clause with local <code>var</code>; moving an outer affine binding across iterations without reinitialization is rejected.</td>
               </tr>
               <tr>
                 <td><code>for</code></td>
-                <td data-label="Role">Element/range loop</td>
-                <td data-label="Gig Semantics">Multi-sequence and <code>a..b</code> range iteration; pointer captures on safe slices (<code>|*x|</code>) yield immutable <code>&amp;T</code> borrows, never mutable pointers.</td>
+                <td data-label="Role">Loop, array map &amp; fold</td>
+                <td data-label="Gig v0.2 Semantics">Supports statement <code>for</code>, array-producing <code class="code-wrap">for (xs) |x| expr</code> (<code>F1</code>), stateful fold <code class="code-wrap">for (acc = init; xs) |x| expr</code> (<code>F3</code>), and <code>for (move arr) |x|</code>; safe <code>|*x|</code> captures yield read-only <code>&amp;T</code>.</td>
               </tr>
               <tr>
                 <td><code>break</code></td>
                 <td data-label="Role">Block/loop exit</td>
-                <td data-label="Gig Semantics">Implicitly moves bare affine identifiers; enforces lexical <code>region</code> and <code>scope</code> non-escape rules on labeled break values.</td>
+                <td data-label="Gig v0.2 Semantics">Implicitly moves bare affine identifiers; enforces lexical <code>region</code> and <code>scope</code> non-escape rules; breaking to <code>scope</code>&rsquo;s own label drains without canceling.</td>
               </tr>
               <tr>
                 <td><code>continue</code></td>
                 <td data-label="Role">Next iteration / dispatch</td>
-                <td data-label="Gig Semantics">Runs per-iteration <code>defer</code> and <code>gig_drop</code> cleanups; supports <code>continue :sw expr</code> state-machine dispatch on labeled switches.</td>
+                <td data-label="Gig v0.2 Semantics">Runs per-iteration <code>defer</code> and <code>gig_drop</code> cleanups; supports <code>continue :sw expr</code> on labeled switches (forbidden inside <code>F1</code>/<code>F3</code> expression <code>for</code>).</td>
               </tr>
             </tbody>
           </table>
@@ -303,39 +320,39 @@
               <tr>
                 <th>Keyword</th>
                 <th>Role</th>
-                <th>Gig Semantics &amp; Differences vs. Zig 0.17.1</th>
+                <th>Gig v0.2 Semantics &amp; Differences vs. Zig 0.17.1</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><code>error</code></td>
                 <td data-label="Role">Error set &amp; literal</td>
-                <td data-label="Gig Semantics">Declares <code>error{ ... }</code> sets and <code>error.Name</code> values; lowers to compact integer error codes in C11.</td>
+                <td data-label="Gig v0.2 Semantics">Declares <code>error{ ... }</code> sets and <code>error.Name</code> values; lowers to compact integer error codes in C11.</td>
               </tr>
               <tr>
                 <td><code>try</code></td>
                 <td data-label="Role">Error propagation</td>
-                <td data-label="Gig Semantics">On error, fires <code>errdefer</code>, <code>Scope.cancel</code>, <code>Scope.drain</code>, <code>Region.deinit</code>, and automatic <code>gig_drop</code> cleanups in strict LIFO order.</td>
+                <td data-label="Gig v0.2 Semantics">On error, fires <code>errdefer</code>, <code>Scope.cancel</code>, <code>Scope.drain</code>, <code>Region.deinit</code>, and automatic <code>gig_drop</code> / <code>.wipe_on_drop</code> cleanups in strict LIFO order.</td>
               </tr>
               <tr>
                 <td><code>catch</code></td>
                 <td data-label="Role">Error handler</td>
-                <td data-label="Gig Semantics">Binary fallback (<code>x catch val</code> or <code>x catch |err| expr</code>); <code>catch |*e|</code> and wildcard <code>catch |_|</code> are rejected.</td>
+                <td data-label="Gig v0.2 Semantics">Binary fallback (<code>x catch val</code> or <code>x catch |err| expr</code>); <code>catch |*e|</code> and wildcard <code>catch |_|</code> are rejected.</td>
               </tr>
               <tr>
                 <td><code>orelse</code></td>
                 <td data-label="Role">Optional unwrap</td>
-                <td data-label="Gig Semantics">Unwraps <code>?T</code> or evaluates fallback/diverging RHS; refines null path as <code>.empty</code> in <code>Check.zig</code>.</td>
+                <td data-label="Gig v0.2 Semantics">Unwraps <code>?T</code> or evaluates fallback/diverging RHS; refines null path as <code>.empty</code> in <code>Check.zig</code>.</td>
               </tr>
               <tr>
                 <td><code>defer</code></td>
                 <td data-label="Role">Unconditional cleanup</td>
-                <td data-label="Gig Semantics">Interleaves in strict LIFO order with automatic <code>gig_drop</code>, <code>region</code>, and <code>scope</code> cleanups; blocks <code>tail return</code> while active.</td>
+                <td data-label="Gig v0.2 Semantics">Interleaves in strict LIFO order with automatic <code>gig_drop</code>, <code>region</code>, and <code>scope</code> cleanups; blocks <code>tail return</code> while active.</td>
               </tr>
               <tr>
                 <td><code>errdefer</code></td>
                 <td data-label="Role">Error-path cleanup</td>
-                <td data-label="Gig Semantics">Runs on error return / <code>try</code> failure; takes <strong>no <code>|err|</code> payload capture</strong> in Gig; blocks <code>tail return</code> while active.</td>
+                <td data-label="Gig v0.2 Semantics">Runs on error return / <code>try</code> failure; takes <strong>no <code>|err|</code> payload capture</strong> in Gig; blocks <code>tail return</code> while active.</td>
               </tr>
             </tbody>
           </table>
@@ -350,29 +367,29 @@
               <tr>
                 <th>Keyword</th>
                 <th>Role</th>
-                <th>Gig Semantics &amp; Differences vs. Zig 0.17.1</th>
+                <th>Gig v0.2 Semantics &amp; Differences vs. Zig 0.17.1</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><code>comptime</code></td>
                 <td data-label="Role">Compile-time eval</td>
-                <td data-label="Gig Semantics">Preserves full Zig <code>comptime</code> generics and reflection (<code>@typeInfo</code>); rejects runtime-only constructs (<code>region</code>, <code>scope</code>, <code>spawn</code>, <code>join</code>) and raw-pointer writes at <code>comptime</code>.</td>
+                <td data-label="Gig v0.2 Semantics">Supports <code>comptime var</code>, safe local <code>var</code> arrays, and unlimited-length <code>F1</code>/<code>F3</code> loops; exposes <code>TypeOptions</code> in <code>@typeInfo</code>; rejects runtime-only <code>region</code>/<code>scope</code>/<code>spawn</code>/<code>join</code>.</td>
               </tr>
               <tr>
                 <td><code>anytype</code></td>
                 <td data-label="Role">Generic parameter</td>
-                <td data-label="Gig Semantics">Must appear bare (<code>unique anytype</code> and <code>&amp;anytype</code> do not parse); preserves <code>unique</code> / <code>frozen</code> / <code>&amp;</code> ownership seamlessly at monomorphization sites.</td>
+                <td data-label="Gig v0.2 Semantics">Must appear bare (<code>unique anytype</code> and <code>&amp;anytype</code> do not parse); preserves <code>unique</code> / <code>frozen</code> / <code>&amp;</code> ownership at monomorphization sites.</td>
               </tr>
               <tr>
                 <td><code>inline</code></td>
                 <td data-label="Role">Forced unroll/inline</td>
-                <td data-label="Gig Semantics">Applies to <code>inline fn</code>, <code>inline for</code>, <code>inline while</code>, and <code>switch</code> prongs; unrolled in <code>Sema</code> before codegen.</td>
+                <td data-label="Gig v0.2 Semantics">Applies to <code>inline fn</code>, <code>inline for</code>, <code>inline while</code>, and <code>switch</code> prongs; unrolled in <code>Sema</code> before codegen.</td>
               </tr>
               <tr>
                 <td><code>noinline</code></td>
                 <td data-label="Role">Inlining barrier</td>
-                <td data-label="Gig Semantics">Prevents Sema/backend inlining; composes freely with <code>unsafe</code> (<code>noinline unsafe fn</code> or <code>unsafe noinline fn</code>).</td>
+                <td data-label="Gig v0.2 Semantics">Prevents Sema/backend inlining; composes freely with <code>unsafe</code> (<code>noinline unsafe fn</code> or <code>unsafe noinline fn</code>).</td>
               </tr>
             </tbody>
           </table>
@@ -387,24 +404,24 @@
               <tr>
                 <th>Keyword</th>
                 <th>Role</th>
-                <th>Gig Semantics &amp; Differences vs. Zig 0.17.1</th>
+                <th>Gig v0.2 Semantics &amp; Differences vs. Zig 0.17.1</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><code>and</code></td>
                 <td data-label="Role">Short-circuit AND</td>
-                <td data-label="Gig Semantics">Strict <code>bool</code> operands; RHS evaluated conditionally (lowers to <code>if</code> + <code>goto</code> in C11).</td>
+                <td data-label="Gig v0.2 Semantics">Strict <code>bool</code> operands; RHS evaluated conditionally (lowers to <code>if</code> + <code>goto</code> in C11).</td>
               </tr>
               <tr>
                 <td><code>or</code></td>
                 <td data-label="Role">Short-circuit OR</td>
-                <td data-label="Gig Semantics">Strict <code>bool</code> operands (note: <code>||</code> merges error sets, while <code>or</code> is boolean disjunction).</td>
+                <td data-label="Gig v0.2 Semantics">Strict <code>bool</code> operands (note: <code>||</code> merges error sets, while <code>or</code> is boolean disjunction).</td>
               </tr>
               <tr>
                 <td><code>unreachable</code></td>
                 <td data-label="Role">Diverging assertion</td>
-                <td data-label="Gig Semantics"><code>noreturn</code> expression; panics in safety-checked modes and marks branches diverging in <code>Check.zig</code> so unreachable moves/drops are excluded from merges.</td>
+                <td data-label="Gig v0.2 Semantics"><code>noreturn</code> expression; panics across safety-checked modes and marks branches diverging in <code>Check.zig</code>.</td>
               </tr>
             </tbody>
           </table>
@@ -419,34 +436,34 @@
               <tr>
                 <th>Keyword</th>
                 <th>Role</th>
-                <th>Gig Semantics &amp; Differences vs. Zig 0.17.1</th>
+                <th>Gig v0.2 Semantics &amp; Differences vs. Zig 0.17.1</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><code>align</code></td>
                 <td data-label="Role">Alignment specifier</td>
-                <td data-label="Gig Semantics">Valid on <code>const</code> declarations, struct fields, <code>fn</code> prototypes, <code>*raw</code> pointers, and <code>[]</code> slices (not on safe <code>&amp;T</code> or <code>fn</code> types).</td>
+                <td data-label="Gig v0.2 Semantics">Valid on declarations, struct fields, <code>fn</code> prototypes, <code>*raw</code> pointers, and <code>[]</code> slices (not on safe <code>&amp;T</code> or <code>fn</code> types).</td>
               </tr>
               <tr>
                 <td><code>addrspace</code></td>
                 <td data-label="Role">Address-space spec</td>
-                <td data-label="Gig Semantics">Valid on globals, <code>fn</code> prototypes, <code>*raw</code> pointers, and <code>[]</code> slices.</td>
+                <td data-label="Gig v0.2 Semantics">Valid on globals, <code>fn</code> prototypes, <code>*raw</code> pointers, and <code>[]</code> slices.</td>
               </tr>
               <tr>
                 <td><code>allowzero</code></td>
                 <td data-label="Role">Zero-address modifier</td>
-                <td data-label="Gig Semantics">Valid on <code>*raw</code> / <code>[*]raw</code> / <code>[]</code> modifiers; disables null-pointer optional optimization.</td>
+                <td data-label="Gig v0.2 Semantics">Valid on <code>*raw</code> / <code>[*]raw</code> / <code>[]</code> modifiers; disables null-pointer optional optimization.</td>
               </tr>
               <tr>
                 <td><code>volatile</code></td>
                 <td data-label="Role">MMIO / side-effect ptr</td>
-                <td data-label="Gig Semantics">Valid on <code>*raw</code> / <code>[*]raw</code> / <code>[]</code> modifiers; discarding requires <code>@volatileCast</code> inside <code>unsafe</code>; emits C <code>volatile</code>.</td>
+                <td data-label="Gig v0.2 Semantics">Valid on <code>*raw</code> / <code>[*]raw</code> / <code>[]</code> modifiers; discarding requires <code>@volatileCast</code> inside <code>unsafe</code>; emits C <code>volatile</code>.</td>
               </tr>
               <tr>
                 <td><code>noalias</code></td>
                 <td data-label="Role">Parameter aliasing</td>
-                <td data-label="Gig Semantics">Parameter prefix (<code>noalias p: ...</code>) asserting non-overlapping pointer access; lowers to C <code>restrict</code>.</td>
+                <td data-label="Gig v0.2 Semantics">Parameter prefix (<code>noalias p: ...</code>) asserting non-overlapping pointer access; lowers to C <code>restrict</code>.</td>
               </tr>
             </tbody>
           </table>
@@ -461,39 +478,39 @@
               <tr>
                 <th>Keyword</th>
                 <th>Role</th>
-                <th>Gig Semantics &amp; Differences vs. Zig 0.17.1</th>
+                <th>Gig v0.2 Semantics &amp; Differences vs. Zig 0.17.1</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><code>extern</code></td>
                 <td data-label="Role">Foreign ABI / linkage</td>
-                <td data-label="Gig Semantics">Calling an <code>extern fn</code>, reading <code>extern const</code>, or accessing an <code>extern union</code> field requires <code>unsafe</code>.</td>
+                <td data-label="Gig v0.2 Semantics">Calling an <code>extern fn</code>, reading <code>extern const</code>, or accessing an <code>extern union</code> field requires <code>unsafe</code>.</td>
               </tr>
               <tr>
                 <td><code>export</code></td>
                 <td data-label="Role">Symbol export</td>
-                <td data-label="Gig Semantics">Exports <code>fn</code> or global <code>const</code> to the object symbol table (note: the <code>@export</code> builtin requires <code>unsafe</code>).</td>
+                <td data-label="Gig v0.2 Semantics">Exports <code>fn</code> or global <code>const</code> to the object symbol table (the <code>@export</code> builtin requires <code>unsafe</code>).</td>
               </tr>
               <tr>
                 <td><code>callconv</code></td>
                 <td data-label="Role">Calling convention</td>
-                <td data-label="Gig Semantics">Selects ABI (<code>.auto</code>, <code>.c</code>, <code>.@"inline"</code>, <code>.naked</code>, target-specific); strict coercion between mismatched conventions.</td>
+                <td data-label="Gig v0.2 Semantics">Selects ABI (<code>.auto</code>, <code>.c</code>, <code>.@"inline"</code>, <code>.naked</code>, target-specific); strict coercion between mismatched conventions.</td>
               </tr>
               <tr>
                 <td><code>linksection</code></td>
                 <td data-label="Role">Object section</td>
-                <td data-label="Gig Semantics">Places a function or global <code>const</code> into a named ELF/Mach-O/COFF section (emits <code>__attribute__((section(...)))</code> in C11).</td>
+                <td data-label="Gig v0.2 Semantics">Places a function or global <code>const</code> into a named ELF/Mach-O/COFF section (emits <code>__attribute__((section(...)))</code> in C11).</td>
               </tr>
               <tr>
                 <td><code>asm</code></td>
                 <td data-label="Role">Inline assembly</td>
-                <td data-label="Gig Semantics"><strong>Requires <code>unsafe</code></strong> inside functions; idiomatically uses value-returning <code>-&gt; Type</code> outputs (since Gig has no <code>var</code> locals). Module-level <code>comptime { asm (...); }</code> supported.</td>
+                <td data-label="Gig v0.2 Semantics"><strong>Requires <code>unsafe</code></strong> inside functions; supports both value-returning <code>-&gt; Type</code> outputs and local <code>var</code> register outputs.</td>
               </tr>
               <tr>
                 <td><code>test</code></td>
                 <td data-label="Role">Unit test block</td>
-                <td data-label="Gig Semantics">Compiled only in <code>gig test</code> mode into <code>std.lang.TestFn</code> entries (<code>&amp;fn () anyerror!void</code>) with automatic leak verification via <code>std.testing.allocator</code>; omitted from normal builds.</td>
+                <td data-label="Gig v0.2 Semantics">Compiled in <code>gig test</code> mode into <code>std.lang.TestFn</code> entries with automatic leak verification via <code>std.testing.allocator</code>.</td>
               </tr>
             </tbody>
           </table>
@@ -502,7 +519,7 @@
 
       <nav class="page-pager" aria-label="Adjacent pages">
         <a href="gig-keywords.html">&larr; New Gig Keywords (12)</a>
-        <a href="stdlib.html">Next: Standard Library &rarr;</a>
+        <a href="gig-vs-zig.html">Next: Architecture (Gig vs. Zig) &rarr;</a>
       </nav>
     </main>
   </div>
@@ -515,7 +532,7 @@
           <span>Gig Programming Language</span>
         </div>
         <p>
-          Memory-safe, runtime-less systems programming derived from Zig. Distributed under the MIT License.
+          Memory-safe systems programming with structured concurrency. MIT License.
         </p>
         <p>
           Pure HTML5 &amp; CSS3 &mdash; no JavaScript, animations, cookies, or trackers.
@@ -523,15 +540,13 @@
       </div>
 
       <div>
-        <p class="footer-heading">Documentation</p>
+        <p class="footer-heading">Sections &amp; Docs</p>
         <ul class="footer-links">
-          <li><a href="zig-to-gig.html">From Zig to Gig</a></li>
-          <li><a href="gig-keywords.html">New Gig Keywords (12)</a></li>
-          <li><a href="zig-keywords.html">Retained &amp; Removed Zig Keywords</a></li>
-          <li><a href="gig-vs-zig.html">Gig vs. Zig &amp; Architecture</a></li>
-          <li><a href="stdlib.html">Standard Library</a></li>
-          <li><a href="status.html">Language Status</a></li>
+          <li><a href="install.html">Install</a></li>
+          <li><a href="docs.html">Documentation</a> &middot; <a href="gig-migration.html">v0.1 &rarr; v0.2</a></li>
+          <li><a href="source.html">Source</a></li>
           <li><a href="support.html">Support &amp; Sponsors</a></li>
+          <li><a href="blog.html">Blog</a></li>
         </ul>
       </div>
 
@@ -542,7 +557,7 @@
           &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
         </p>
         <p>
-          Source repository: <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
+          Repository: <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
         </p>
       </div>
     </div>

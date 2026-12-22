@@ -75,7 +75,7 @@
   <rect x="255" y="169" width="150" height="15" class="bar-prog"/>
   <rect x="496" y="167" width="76" height="19" fill="#f4f8f5" stroke="#c5d6ca" stroke-width="1"/>
   <text x="534" y="180" text-anchor="middle" class="badge-txt-prog">In progress</text>
-  <text x="584" y="181" class="row-note">~63k LOC ported; net, json, http left</text>
+  <text x="584" y="181" class="row-note">~69k LOC ported; net, json, http left</text>
 
   <!-- Row 6: LLVM & FBIP -->
   <text x="20" y="209" class="row-lbl">LLVM backend &amp; FBIP reuse</text>
@@ -116,7 +116,7 @@
   <text x="32" y="426" class="card-bullet">+</text>
   <text x="45" y="426" class="card-item">C11 &amp; Linux x86_64</text>
   <text x="32" y="448" class="card-bullet">+</text>
-  <text x="45" y="448" class="card-item">Core stdlib (~63k LOC)</text>
+  <text x="45" y="448" class="card-item">Core stdlib (~69k LOC)</text>
 
   <line x1="200" y1="403" x2="217" y2="403" stroke="#16a34a" stroke-width="1.8" marker-end="url(#rm-arr)"/>
 

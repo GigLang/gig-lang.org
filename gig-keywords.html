@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>New Gig Keywords Reference (12 Keywords) — Gig Programming Language</title>
-  <meta name="description" content="Complete reference for the 12 new reserved keywords introduced by Gig: unique, move, with, freeze, frozen, region, scope, spawn, join, tail, unsafe, and raw — syntax, semantics, and C11 lowering.">
+  <meta name="description" content="Complete Gig v0.2 reference for the 12 new reserved keywords: unique, move, with, freeze, frozen, region, scope, spawn, join, tail, unsafe, and raw — syntax, semantics, and C11 lowering.">
   <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
   <meta name="theme-color" content="#16a34a">
   <link rel="canonical" href="https://gig-lang.org/gig-keywords.html">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Gig Programming Language">
   <meta property="og:title" content="New Gig Keywords Reference (12 Keywords) — Gig">
-  <meta property="og:description" content="Syntax, compile-time verification semantics, and zero-overhead C11 lowering for all 12 new Gig keywords.">
+  <meta property="og:description" content="Syntax, compile-time verification rules, and zero-overhead C11 lowering for all 12 new Gig keywords in v0.2.">
   <meta property="og:url" content="https://gig-lang.org/gig-keywords.html">
   <meta property="og:image" content="https://gig-lang.org/og/gig-keywords.png">
   <meta property="og:image:secure_url" content="https://gig-lang.org/og/gig-keywords.png">
@@ -22,7 +22,7 @@
   <meta property="og:image:alt" content="Reference preview of the 12 new Gig keywords grouped by ownership, immutability, regions, concurrency, tail calls, and unsafety.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="New Gig Keywords Reference (12 Keywords) — Gig">
-  <meta name="twitter:description" content="Syntax, compile-time verification semantics, and zero-overhead C11 lowering for all 12 new Gig keywords.">
+  <meta name="twitter:description" content="Syntax, compile-time verification rules, and zero-overhead C11 lowering for all 12 new Gig keywords.">
   <meta name="twitter:image" content="https://gig-lang.org/og/gig-keywords.png">
   <meta name="twitter:image:alt" content="Reference preview of the 12 new Gig keywords.">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
@@ -38,41 +38,61 @@
       <a class="topbar-brand" href="index.html">
         <img class="topbar-logo" src="logo.svg" width="34" height="34" alt="">
         <span class="topbar-title">Gig</span>
-
+        <span class="topbar-badge">v0.2</span>
       </a>
       <nav class="topbar-nav" aria-label="Primary navigation">
         <a href="index.html">Overview</a>
-        <a href="zig-to-gig.html">Zig &rarr; Gig</a>
-        <a href="gig-keywords.html" aria-current="page">Gig Keywords</a>
-        <a href="zig-keywords.html">Zig Keywords</a>
-        <a href="gig-vs-zig.html">Architecture</a>
-        <a href="stdlib.html">Stdlib</a>
-        <a href="status.html">Status</a>
+        <a href="install.html">Install</a>
+        <div class="nav-dropdown">
+          <a href="docs.html" class="nav-dropdown-trigger" aria-current="true">Docs &#9662;</a>
+          <div class="nav-dropdown-menu" aria-label="Documentation subsections">
+            <a href="docs.html">Docs Overview</a>
+            <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+            <a href="gig-migration.html">v0.1 &rarr; v0.2 Migration</a>
+            <a href="gig-keywords.html" aria-current="page">Gig Keywords</a>
+            <a href="zig-keywords.html">Zig Keywords</a>
+            <a href="gig-vs-zig.html">Architecture</a>
+            <a href="stdlib.html">Stdlib</a>
+            <a href="status.html">Status</a>
+          </div>
+        </div>
+        <a href="source.html">Source</a>
         <a href="support.html">Support</a>
-        <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
+        <a href="blog.html">Blog</a>
       </nav>
       <details class="topbar-menu">
         <summary class="topbar-menu-btn">Menu</summary>
         <nav class="topbar-menu-panel" aria-label="Mobile navigation">
           <a href="index.html">Overview</a>
-          <a href="zig-to-gig.html">Zig &rarr; Gig</a>
-          <a href="gig-keywords.html" aria-current="page">Gig Keywords</a>
-          <a href="zig-keywords.html">Zig Keywords</a>
-          <a href="gig-vs-zig.html">Architecture</a>
-          <a href="stdlib.html">Stdlib</a>
-          <a href="status.html">Status</a>
+          <a href="install.html">Install</a>
+          <a href="docs.html" aria-current="true">Docs</a>
+          <a href="source.html">Source</a>
           <a href="support.html">Support</a>
-          <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
+          <a href="blog.html">Blog</a>
         </nav>
       </details>
     </div>
   </header>
 
+  <nav class="docs-subnav" aria-label="Documentation subsections">
+    <div class="wrap docs-subnav-inner">
+      <span class="docs-subnav-label">Docs</span>
+      <a href="docs.html">Overview</a>
+      <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+      <a href="gig-migration.html">v0.1 &rarr; v0.2</a>
+      <a href="gig-keywords.html" aria-current="page">Gig Keywords</a>
+      <a href="zig-keywords.html">Zig Keywords</a>
+      <a href="gig-vs-zig.html">Architecture</a>
+      <a href="stdlib.html">Stdlib</a>
+      <a href="status.html">Status</a>
+    </div>
+  </nav>
+
   <section class="doc-banner">
     <div class="wrap">
       <h1>New Gig Keywords Reference (12 Keywords)</h1>
-      <p class="doc-meta">Reserved vocabulary: 52 total keywords (12 new + 40 retained from Zig 0.17.1; 6 removed) &middot; Source: <code>doc/gig-keywords.md</code></p>
-      <p class="doc-lead">Gig introduces <strong>12 new reserved keywords</strong> to enforce compile-time memory safety, affine ownership, deep immutability, lexical arenas, structured stackful concurrency, guaranteed tail calls, and an explicit <code>unsafe</code> boundary—without a garbage collector, mutable variables, or lifetime sigils. None of the 12 may be used as plain identifiers (escape with <code>@"..."</code>, e.g. <code>@"join"</code>).</p>
+      <p class="doc-meta">Reserved vocabulary: 53 total keywords (12 new + 41 retained from Zig 0.17.1; 5 removed) &middot; Source: <code>doc/gig-keywords.md</code></p>
+      <p class="doc-lead">Gig introduces <strong>12 new reserved keywords</strong> to enforce compile-time memory safety, affine ownership, deep immutability, lexical arenas, structured stackful concurrency, guaranteed tail calls, and an explicit <code>unsafe</code> boundary&mdash;without a garbage collector, mutable references (<code>&amp;mut</code>), global mutable state, or lifetime sigils. None of the 12 may be used as plain identifiers (escape with <code>@"..."</code>, e.g. <code>@"join"</code>).</p>
     </div>
   </section>
 
@@ -93,14 +113,14 @@
       <div class="sidebar-group">
         <p class="sidebar-title">Documentation</p>
         <ul class="sidebar-list">
-          <li><a href="index.html">Overview</a></li>
+          <li><a href="docs.html">Docs Overview</a></li>
           <li><a href="zig-to-gig.html">From Zig to Gig</a></li>
+          <li><a href="gig-migration.html">Migrating v0.1 &rarr; v0.2</a></li>
           <li><a href="gig-keywords.html" aria-current="page">New Gig Keywords (12)</a></li>
-          <li><a href="zig-keywords.html">Retained &amp; Removed Zig Keywords</a></li>
-          <li><a href="gig-vs-zig.html">Gig vs. Zig &amp; Architecture</a></li>
+          <li><a href="zig-keywords.html">Zig Keywords (41 + 5)</a></li>
+          <li><a href="gig-vs-zig.html">Architecture</a></li>
           <li><a href="stdlib.html">Standard Library</a></li>
           <li><a href="status.html">Language Status</a></li>
-          <li><a href="support.html">Support &amp; Sponsors</a></li>
         </ul>
       </div>
     </aside>
@@ -114,7 +134,7 @@
               <tr>
                 <th>Keyword</th>
                 <th>Category</th>
-                <th>Role in Gig</th>
+                <th>Role in Gig v0.2</th>
                 <th>C11 Lowering (<code>-ofmt=c</code>)</th>
               </tr>
             </thead>
@@ -122,80 +142,80 @@
               <tr>
                 <td><a href="#kw-unique"><code>unique</code></a></td>
                 <td data-label="Category">Type qualifier</td>
-                <td data-label="Role in Gig">Marks an affine, exclusively owned type (<code>unique T</code>)</td>
+                <td data-label="Role in Gig v0.2">Marks an affine, exclusively owned type (<code>unique T</code>)</td>
                 <td data-label="C11 Lowering (-ofmt=c)">Erased to exact C type <code>T</code>; drops become <code>T_deinit</code> calls</td>
               </tr>
               <tr>
                 <td><a href="#kw-move"><code>move</code></a></td>
                 <td data-label="Category">Prefix operator</td>
-                <td data-label="Role in Gig">Transfers ownership of an affine value (<code>move x</code>)</td>
+                <td data-label="Role in Gig v0.2">Transfers ownership of an affine value (<code>move x</code>, <code>..move xs</code>)</td>
                 <td data-label="C11 Lowering (-ofmt=c)">Zero C instructions (or <code>bool</code> drop-flag store if conditional)</td>
               </tr>
               <tr>
                 <td><a href="#kw-with"><code>with</code></a></td>
                 <td data-label="Category">Primary expr</td>
-                <td data-label="Role in Gig">Pure functional struct update (<code>with(move s, .{ ... })</code>)</td>
-                <td data-label="C11 Lowering (-ofmt=c)">Local C struct populated field-by-field</td>
+                <td data-label="Role in Gig v0.2">Update-first functional struct update (<code>with(move s, .{ ... })</code>)</td>
+                <td data-label="C11 Lowering (-ofmt=c)">Evaluates updates, then populates local C struct field-by-field</td>
               </tr>
               <tr>
                 <td><a href="#kw-freeze"><code>freeze</code></a></td>
                 <td data-label="Category">Prefix expr</td>
-                <td data-label="Role in Gig">Seals <code>unique T</code> into deeply immutable <code>frozen T</code></td>
+                <td data-label="Role in Gig v0.2">Seals <code>unique T</code> into deeply immutable <code>frozen T</code></td>
                 <td data-label="C11 Lowering (-ofmt=c)">Zero instructions on values; <code>T const *</code> cast on pointers</td>
               </tr>
               <tr>
                 <td><a href="#kw-frozen"><code>frozen</code></a></td>
                 <td data-label="Category">Type qualifier</td>
-                <td data-label="Role in Gig">Transitive deep-immutability qualifier (<code>frozen T</code>)</td>
+                <td data-label="Role in Gig v0.2">Deep-immutability qualifier (<code>frozen T</code>); auto-borrows to <code>&amp;T</code></td>
                 <td data-label="C11 Lowering (-ofmt=c)">Erased on values; projected pointers emit <code>T const *</code></td>
               </tr>
               <tr>
                 <td><a href="#kw-region"><code>region</code></a></td>
                 <td data-label="Category">Block &amp; <code>fn</code> clause</td>
-                <td data-label="Role in Gig">Scoped arena (<code>region r { }</code>) &amp; return clause (<code>region(a, b.*)</code>)</td>
+                <td data-label="Role in Gig v0.2">Scoped arena (<code>region r { }</code>) &amp; return clause (<code>region(a, b.*)</code>)</td>
                 <td data-label="C11 Lowering (-ofmt=c)">2 KiB stack buffer + <code>Region_initInline</code> / <code>deinit</code>; clause erased</td>
               </tr>
               <tr>
                 <td><a href="#kw-scope"><code>scope</code></a></td>
                 <td data-label="Category">Block expr</td>
-                <td data-label="Role in Gig">Structured concurrency nursery (<code>scope { }</code> / <code>scope(io) { }</code>)</td>
-                <td data-label="C11 Lowering (-ofmt=c)"><code>Scope_init</code> + <code>Scope_cancel</code> on error + <code>Scope_drain</code></td>
+                <td data-label="Role in Gig v0.2">Structured concurrency nursery (<code>scope { }</code> / <code>scope(io) { }</code>)</td>
+                <td data-label="C11 Lowering (-ofmt=c)"><code>Scope_init</code> + <code>Scope_cancel</code> on outer exit + <code>Scope_drain</code></td>
               </tr>
               <tr>
                 <td><a href="#kw-spawn"><code>spawn</code></a></td>
                 <td data-label="Category">Prefix operator</td>
-                <td data-label="Role in Gig">Spawns a child fiber or OS thread inside an enclosing <code>scope</code></td>
+                <td data-label="Role in Gig v0.2">Spawns a child fiber or OS thread inside an enclosing <code>scope</code></td>
                 <td data-label="C11 Lowering (-ofmt=c)">Monomorphized <code>Scope_spawnTask</code> with packed args tuple</td>
               </tr>
               <tr>
                 <td><a href="#kw-join"><code>join</code></a></td>
                 <td data-label="Category">Prefix operator</td>
-                <td data-label="Role in Gig">Consumes a spawned task handle once and awaits its result</td>
-                <td data-label="C11 Lowering (-ofmt=c)">Direct C call <code>TaskWith_join(t_task)</code></td>
+                <td data-label="Role in Gig v0.2">Consumes a handle, tuple, or <code>[N]Task(R)</code> array and awaits results</td>
+                <td data-label="C11 Lowering (-ofmt=c)">Evaluates all handles first, then calls <code>TaskWith_join</code> in order</td>
               </tr>
               <tr>
                 <td><a href="#kw-tail"><code>tail</code></a></td>
                 <td data-label="Category">Return modifier</td>
-                <td data-label="Role in Gig">Guaranteed <em>O</em>(1)-stack tail call (<code>tail return f(args)</code>)</td>
+                <td data-label="Role in Gig v0.2">Guaranteed <em>O</em>(1)-stack tail call (<code>tail return f(args)</code>)</td>
                 <td data-label="C11 Lowering (-ofmt=c)">Self-tail &rarr; C label + <code>goto</code>; cross-fn &rarr; <code>__attribute__((musttail))</code></td>
               </tr>
               <tr>
                 <td><a href="#kw-unsafe"><code>unsafe</code></a></td>
-                <td data-label="Category">Block &amp; <code>fn</code> mod</td>
-                <td data-label="Role in Gig">Unlocks raw pointers, FFI, inline <code>asm</code>, and unchecked casts</td>
-                <td data-label="C11 Lowering (-ofmt=c)">Erased to flat C statements / ordinary C function</td>
+                <td data-label="Category">Block, expr &amp; <code>fn</code></td>
+                <td data-label="Role in Gig v0.2">Gated boundary: <code>unsafe { ... }</code>, <code>unsafe(expr)</code>, <code>unsafe fn</code></td>
+                <td data-label="C11 Lowering (-ofmt=c)">Erased to flat C statements / expression / C function</td>
               </tr>
               <tr>
                 <td><a href="#kw-raw"><code>raw</code></a></td>
                 <td data-label="Category">Pointer modifier</td>
-                <td data-label="Role in Gig">Unchecked mutable/const raw pointers (<code>*raw T</code>, <code>[*]raw T</code>)</td>
+                <td data-label="Role in Gig v0.2">Unchecked mutable/const raw pointers (<code>*raw T</code>, <code>[*]raw T</code>)</td>
                 <td data-label="C11 Lowering (-ofmt=c)">Native C <code>T *</code> / <code>T const *</code> / <code>T volatile *</code></td>
               </tr>
             </tbody>
           </table>
         </div>
         <p>
-          Note that Gig deliberately has <strong>no <code>mut</code> keyword</strong>. For the 40 inherited Zig keywords and 6 removed Zig keywords, see <a href="zig-keywords.html">Retained &amp; Removed Zig Keywords</a>.
+          Gig deliberately has <strong>no <code>mut</code> keyword</strong>. For the 41 inherited Zig keywords (including checked local <code>var</code>) and 5 removed Zig keywords, see <a href="zig-keywords.html">Retained &amp; Removed Zig Keywords</a>.
         </p>
 
         <figure>
@@ -215,23 +235,23 @@
         <article class="kw-entry" id="kw-unique">
           <h3>1.1 <code>unique</code></h3>
           <p>
-            <strong>Syntax:</strong> Prefix type qualifier <code>unique &lt;TypeExpr&gt;</code> (e.g. <code>unique Connection</code>, <code>!unique Packet</code>, <code>?unique Box(u32)</code>).
+            <strong>Syntax:</strong> Prefix type qualifier <code>unique &lt;TypeExpr&gt;</code> (e.g. <code>unique Connection</code>, <code>!unique Packet</code>, <code>?unique Box(u32)</code>; rejected on scalars and vectors such as <code>unique u32</code>).
           </p>
           <p>
-            <strong>Semantics:</strong> Marks sole affine ownership. Any aggregate containing a <code>unique</code> field becomes affine and cannot be implicitly copied. A <code>unique T</code> supports read-only shared borrows (<code>&amp;T</code>), ownership transfer (<code>move</code>), functional update (<code>with</code>), or sealing (<code>freeze</code>). If <code>T</code> defines <code class="code-wrap">pub fn deinit(self: unique T) void</code>, the compiler inserts automatic scope-exit drops in reverse declaration order on every exit path. If <code>T</code> declares <code class="code-wrap">pub const must_consume = true;</code>, dropping an unmoved value is a compile error.
+            <strong>Semantics:</strong> Marks sole affine ownership. Any aggregate containing a <code>unique</code> field becomes affine and cannot be implicitly copied. A <code>unique T</code> bound to a <code>const</code> or local <code>var</code> supports read-only borrows (<code>&amp;T</code>), ownership transfer (<code>move</code>), update-first functional update (<code>with</code>), or deep sealing (<code>freeze</code>); borrowing an unbound owned temporary (<code>makeOwned().inspect()</code>) is rejected (<code>F5</code>). Types defining <code class="code-wrap">pub fn deinit(self: unique T) void</code> (and composites holding owned fields) drop automatically on every scope exit and on <code>var</code> overwrite. Header options <code>struct(.must_consume)</code> and <code>struct(.wipe_on_drop)</code> (<code>F11</code>, <code>F14</code>) enforce linear consumption and volatile stack-slot zeroing.
           </p>
           <p>
-            <strong>C11 lowering:</strong> Completely type-erased—<code>unique T</code> has the identical C layout and ABI as <code>T</code>, and live <code>gig_drop</code> sites expand directly into <code>T_deinit(a0)</code> calls.
+            <strong>C11 lowering:</strong> Completely type-erased&mdash;<code>unique T</code> has the identical C layout and ABI as <code>T</code> (including inside tuples), and live <code>gig_drop</code> sites expand directly into <code>T_deinit(a0)</code> calls.
           </p>
         </article>
 
         <article class="kw-entry" id="kw-move">
           <h3>1.2 <code>move</code></h3>
           <p>
-            <strong>Syntax:</strong> Prefix unary operator <code>move &lt;PrefixExpr&gt;</code> (same precedence as <code>try</code> and <code>&amp;</code>). Bare affine identifiers in <code>return</code>, <code>break</code>, <code>spawn</code>, <code>join</code>, and affine call arguments receive implicit <code>move</code> sugar.
+            <strong>Syntax:</strong> Prefix unary operator <code>move &lt;PrefixExpr&gt;</code> (and spread <code>..move arr</code> / <code>for (move arr) |elem|</code>). Bare affine identifiers in <code>return</code>, <code>break</code>, <code>spawn</code>, <code>join</code>, and affine call arguments receive implicit <code>move</code> sugar.
           </p>
           <p>
-            <strong>Semantics:</strong> Transitions a place in <code>Gig/Check.zig</code> from <code>initialized</code> to <code>moved</code>. Using, borrowing, or moving an already-moved place is a compile error, as is moving while any overlapping shared borrow is live or moving an outer affine binding across loop iterations. Disjoint sibling fields (e.g. <code>&amp;s.a</code> and <code>move s.b</code>) do not conflict. When a destructor-bearing value is moved on only one branch of an <code>if</code>/<code>switch</code>, Gig allocates a 1-byte stack drop flag so cleanup runs only if unmoved.
+            <strong>Semantics:</strong> Transitions a place in <code>Gig/Check.zig</code> from <code>initialized</code> to <code>moved</code>. Using, borrowing, or moving an already-moved place is a compile error, as is moving while any overlapping shared borrow is live. On a local <code>var v: unique T</code>, <code>move v</code> leaves <code>v</code> moved until reinitialized by whole-variable assignment <code>v = next;</code>. When a destructor-bearing value is moved on only one branch of an <code>if</code>/<code>switch</code>, Gig synthesizes a 1-byte stack drop flag.
           </p>
           <div class="code-compare">
             <div class="code-pane code-pane-gig">
@@ -259,10 +279,10 @@
         <article class="kw-entry" id="kw-with">
           <h3>1.3 <code>with</code></h3>
           <p>
-            <strong>Syntax:</strong> Primary expression <code class="code-wrap">with(&lt;TargetExpr&gt;, &lt;UpdatesExpr&gt;)</code> where <code>&lt;TargetExpr&gt;</code> has type <code>unique S</code> (a non-tuple struct) and <code>&lt;UpdatesExpr&gt;</code> is an anonymous struct literal <code>.{ .field = val, ... }</code>.
+            <strong>Syntax:</strong> Primary expression <code class="code-wrap">with(&lt;TargetExpr&gt;, &lt;UpdatesExpr&gt;)</code> where <code>&lt;TargetExpr&gt;</code> has type <code>unique S</code> and <code>&lt;UpdatesExpr&gt;</code> is <code>.{ .field = val, ... }</code>.
           </p>
           <p>
-            <strong>Semantics &amp; C11 lowering:</strong> Consumes the target struct and produces an updated <code>unique S</code> with unmentioned fields preserved from the source. Compute any reads from the target struct before <code>move</code>. In the current compiler pass, <code>with</code> lowers to a local C struct initialized field-by-field (guaranteed in-place reuse / FBIP is planned).
+            <strong>Semantics &amp; C11 lowering:</strong> In Gig v0.2 (<code>F7</code>), update field expressions evaluate left-to-right <strong>first</strong> (so <code class="code-wrap">with(move self, .{ .len = self.len + n })</code> can read <code>self</code> directly and leaves <code>self</code> unconsumed if an update exits early via <code>try</code>), then consumes <code>self</code> and drops any replaced owned fields. Lowers to a local C struct populated field-by-field (FBIP in-place reuse is planned).
           </p>
         </article>
       </section>
@@ -273,7 +293,7 @@
         <article class="kw-entry" id="kw-freeze">
           <h3>2.1 <code>freeze</code></h3>
           <p>
-            <strong>Syntax:</strong> Parenthesized prefix expression <code>freeze(&lt;Expr&gt;)</code> (parentheses mandatory), e.g. <code class="code-wrap">const req = freeze(move raw_req);</code>.
+            <strong>Syntax:</strong> Parenthesized prefix expression <code>freeze(&lt;Expr&gt;)</code>, e.g. <code class="code-wrap">const req = freeze(move raw_req);</code>.
           </p>
           <p>
             <strong>Semantics &amp; C11 lowering:</strong> Requires a fully initialized <code>unique T</code> with <strong>zero active overlapping borrows</strong>. Consumes the owned value and returns <code>frozen T</code>. Lowers to zero C instructions on value/struct types and a <code>T const *</code> cast on pointer-backed types.
@@ -286,7 +306,7 @@
             <strong>Syntax:</strong> Prefix type qualifier <code>frozen &lt;TypeExpr&gt;</code> (e.g. <code>frozen Request</code>, <code>frozen []u8</code>).
           </p>
           <p>
-            <strong>Semantics &amp; C11 lowering:</strong> Unlike shallow <code>const</code>, projecting any struct field, slice element, optional/error payload, or pointer dereference from a <code>frozen</code> base transitively wraps reachable pointers and strips write capability. <code>frozen T</code> is non-affine (freely copyable) and safe to share across concurrent <code>spawn</code> tasks without locks. In C11, value types erase <code>frozen</code> and projected pointers lower to <code>T const *</code>.
+            <strong>Semantics &amp; C11 lowering:</strong> Projecting any struct field, slice element, optional/error payload, or pointer dereference from a <code>frozen</code> base transitively strips write capability. <code>frozen T</code> is freely copyable, <code>Sync</code> across concurrent <code>spawn</code> tasks (unless <code>.interior_mutable</code> without <code>.unsafe_sync</code>), and auto-borrows directly to <code>&amp;T</code> on method calls (<code>cfg.port()</code>, <code>F10</code>).
           </p>
         </article>
       </section>
@@ -296,23 +316,16 @@
 
         <article class="kw-entry" id="kw-region">
           <h3>3.1 <code>region</code></h3>
-          <p>
-            <strong>Syntax:</strong> Two grammatical forms:
-          </p>
-          <pre><code class="language-gig"><span class="hl-cmt">// 1. Named lexical region block (runtime-only; statement or expression)</span>
+          <pre><code class="language-gig"><span class="hl-cmt">// 1. Named lexical region block (runtime-only; statement or labeled expression)</span>
 <span class="hl-kw-gig">region</span> scratch {
     <span class="hl-kw">const</span> copy = <span class="hl-kw">try</span> scratch.<span class="hl-fn">dupe</span>(<span class="hl-type">u8</span>, input);
-    ...
+    _ = copy;
 }
 
-<span class="hl-cmt">// 2. Function return-region annotation (references up to the first 15 parameters)</span>
-<span class="hl-kw">fn</span> <span class="hl-fn">pick</span>(a: []<span class="hl-type">u8</span>, b: &amp;<span class="hl-type">Holder</span>) <span class="hl-kw-gig">region</span>(a, b.*) []<span class="hl-type">u8</span> { ... }
-<span class="hl-kw">fn</span> <span class="hl-fn">literalOnly</span>(a: []<span class="hl-type">u8</span>) <span class="hl-kw-gig">region</span>() []<span class="hl-type">u8</span> { ... }</code></pre>
+<span class="hl-cmt">// 2. Function return-region annotation</span>
+<span class="hl-kw">fn</span> <span class="hl-fn">pick</span>(a: []<span class="hl-type">u8</span>, b: &amp;<span class="hl-type">Holder</span>) <span class="hl-kw-gig">region</span>(a, b.*) []<span class="hl-type">u8</span> { ... }</code></pre>
           <p>
-            <strong>Semantics:</strong> <code>region name { ... }</code> binds <code>name: std.lang.Region</code>—a chunked arena providing <code>.alloc</code>, <code>.create</code>, <code>.dupe</code>, <code>.dupeZ</code>, and <code>.allocator()</code>—and registers automatic LIFO cleanup on every exit path. Returning or escaping a reference allocated from <code>name</code> past its block is a compile error, while inner blocks may promote copies into an enclosing region. In function signatures, <code>region(a)</code> ties a returned borrow to parameter <code>a</code>, <code>region(b.*)</code> ties it to data stored inside <code>b</code>’s pointee, and <code>region()</code> restricts returns to static data.
-          </p>
-          <p>
-            <strong>C11 lowering:</strong> <code>Lower.zig</code> allocates a 16-byte-aligned <strong>2,048-byte stack buffer</strong> passed to <code>std_lang_Region_initInline</code> (avoiding <code>mmap</code> for small regions) and emits <code>std_lang_Region_deinit</code> on every exit edge. Function <code>region(...)</code> clauses are erased completely from C prototypes.
+            <strong>Semantics &amp; C11 lowering:</strong> <code>region name { ... }</code> binds <code>name: std.lang.Region</code> backed by a 16-byte-aligned <strong>2,048-byte inline stack buffer</strong> (zero <code>mmap</code> for small scopes) and checks that no reference allocated from <code>name</code> escapes its block. Unannotated single-source accessors coerce automatically to <code>region(...)</code> function pointers (<code>F12</code>), and return types carrying only raw pointers require a <code>_borrowed: [0]&amp;T = .{}</code> carrier field.
           </p>
         </article>
       </section>
@@ -323,30 +336,30 @@
         <article class="kw-entry" id="kw-scope">
           <h3>4.1 <code>scope</code></h3>
           <p>
-            <strong>Syntax:</strong> Block statement or primary expression <code>scope { ... }</code> or <code>scope(&lt;IoExpr&gt;) { ... }</code> (runtime-only).
+            <strong>Syntax:</strong> Block statement or labeled value expression <code>scope [lbl:] { ... }</code> or <code>scope(&lt;IoExpr&gt;) [lbl:] { ... }</code>.
           </p>
           <p>
-            <strong>Semantics &amp; C11 lowering:</strong> Creates a structured task nursery. <code>scope { ... }</code> runs child tasks as cooperative 1 MiB guard-paged fibers (switching on <code>join</code> and <code>std.lang.yieldNow()</code>); <code>scope(io) { ... }</code> with <code>std.Io.Threaded</code> runs each task on its own OS thread (Linux x86_64). Registers an error-path <code>Scope.cancel</code> hook and an unconditional exit <code>Scope.drain</code> barrier so every task finishes before any outer cleanup runs. Task handles cannot escape <code>scope</code>, borrowed memory must outlive <code>scope</code>, and <code>tail return</code> is forbidden inside <code>scope</code>.
+            <strong>Semantics &amp; C11 lowering:</strong> Creates a structured task nursery (1 MiB guard-paged fibers by default, or OS threads with <code>std.Io.Threaded</code>). Normal fallthrough or <code>break :lbl val</code> to the <code>scope</code>&rsquo;s <em>own</em> label drains unjoined children cleanly; exiting past the scope (<code>try</code> error, <code>return</code>, or outer <code>break</code>) runs <code>Scope.cancel</code> first and then drains.
           </p>
         </article>
 
         <article class="kw-entry" id="kw-spawn">
           <h3>4.2 <code>spawn</code></h3>
           <p>
-            <strong>Syntax:</strong> Prefix operator <code class="code-wrap">spawn &lt;CalleeExpr&gt;(&lt;Args...&gt;)</code> inside a lexically enclosing <code>scope</code>.
+            <strong>Syntax:</strong> Prefix operator <code class="code-wrap">spawn &lt;CalleeExpr&gt;(&lt;Args...&gt;)</code> inside an enclosing <code>scope</code>.
           </p>
           <p>
-            <strong>Semantics &amp; C11 lowering:</strong> Callee must be <code>comptime</code>-known (spawning an <code>unsafe fn</code> requires <code>unsafe</code>). Arguments must be plain copyable values, moved <code>unique</code> values, <code>frozen</code> values, or safe borrows (<code>is_sync = true</code> / plain immutable) that strictly outlive the enclosing <code>scope</code>. Returns an affine <code class="code-wrap">std.lang.TaskWith(R, must_join)</code> handle. Lowers to packing runtime arguments into a tuple and calling a monomorphized <code>std_lang_Scope_spawnTask</code>.
+            <strong>Semantics &amp; C11 lowering:</strong> Arguments must be copyable values, moved <code>unique</code> values, <code>frozen</code> values, or <code>Sync</code> borrows of <code>const</code> bindings that outlive <code>scope</code> (borrowing mutable local <code>var</code>s is rejected by <code>C1</code>). Returns an affine <code>TaskWith(R, must_join)</code> handle.
           </p>
         </article>
 
         <article class="kw-entry" id="kw-join">
           <h3>4.3 <code>join</code></h3>
           <p>
-            <strong>Syntax:</strong> Prefix operator <code>join &lt;PrefixExpr&gt;</code> (e.g. <code>const u = try join profile;</code>).
+            <strong>Syntax:</strong> Prefix operator <code>join &lt;PrefixExpr&gt;</code> accepting a single <code>Task(R)</code>, a tuple of handles (<code>join .{ spawn a(), spawn b() }</code>), or a <code>[N]Task(R)</code> array (<code>N &lt;= 256</code>, <code>F6</code>).
           </p>
           <p>
-            <strong>Semantics &amp; C11 lowering:</strong> Consumes a <code>spawn</code> task handle once (double-<code>join</code> is a use-after-move compile error) and returns its result <code>R</code>. On cooperative fibers, drives sibling fibers through <code>Scope.joinLoop</code>; on OS threads, waits on the child thread’s futex and unmaps the task block. Translates directly to <code>std_lang_TaskWith_join(t_task)</code> in C11.
+            <strong>Semantics &amp; C11 lowering:</strong> Evaluates the operand completely first (spawning all tasks before awaiting index <code>0</code>), then awaits handles in index order. <code>join</code> itself never cancels the scope; propagating an error out of <code>scope</code> via <code>try</code> cancels and drains siblings.
           </p>
         </article>
       </section>
@@ -357,33 +370,10 @@
         <article class="kw-entry" id="kw-tail">
           <h3>5.1 <code>tail</code></h3>
           <p>
-            <strong>Syntax:</strong> Must be followed immediately by <code>return</code> and a direct call: <code class="code-wrap">tail return &lt;CalleeExpr&gt;(&lt;Args...&gt;)</code>.
+            <strong>Syntax:</strong> <code class="code-wrap">tail return &lt;CalleeExpr&gt;(&lt;Args...&gt;)</code>.
           </p>
           <p>
-            <strong>Semantics:</strong> Gig’s primary mechanism for stateful loops without <code>var</code>. Rejected inside active <code>scope</code>, <code>region</code>, or <code>defer</code>/<code>errdefer</code> blocks, when unmoved local destructors or <code>must_consume</code> values remain, or when any argument borrows local stack memory of the retiring frame.
-          </p>
-          <div class="code-compare">
-            <div class="code-pane code-pane-gig">
-              <div class="code-pane-label">Gig (Self-Tail Recursion)</div>
-              <pre><code class="language-gig"><span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-fn">sumTail</span>(n: <span class="hl-type">u64</span>, acc: <span class="hl-type">u64</span>) <span class="hl-type">u64</span> {
-    <span class="hl-kw">if</span> (n == <span class="hl-lit">0</span>) <span class="hl-kw">return</span> acc;
-    <span class="hl-kw-gig">tail</span> <span class="hl-kw">return</span> <span class="hl-fn">sumTail</span>(n - <span class="hl-lit">1</span>, acc + n);
-}</code></pre>
-            </div>
-            <div class="code-pane">
-              <div class="code-pane-label">Generated C11 (O(1) Loop)</div>
-              <pre><code class="language-c"><span class="hl-type">uint64_t</span> <span class="hl-fn">sumTail</span>(<span class="hl-type">uint64_t</span> a0, <span class="hl-type">uint64_t</span> a1) {
-    <span class="hl-type">uint64_t</span> t0 = a0, t1 = a1;
-<span class="hl-lbl">zig_loop_0:</span>
-    <span class="hl-kw">if</span> (t0 == <span class="hl-lit">0ull</span>) <span class="hl-kw">return</span> t1;
-    t1 = t1 + t0;
-    t0 = t0 - <span class="hl-lit">1ull</span>;
-    <span class="hl-kw">goto</span> <span class="hl-lbl">zig_loop_0</span>;
-}</code></pre>
-            </div>
-          </div>
-          <p>
-            Cross-function tail calls (<code>tail return otherFn(...)</code>) lower in C11 to <code class="code-wrap">zig_always_tail return otherFn(...)</code> backed by <code>__attribute__((musttail))</code> (supported on C and LLVM backends; rejected on native backends).
+            <strong>Semantics &amp; C11 lowering:</strong> Complements local <code>var</code> loops and <code>F3</code> folds with verified zero-stack-growth tail calls. Rejected inside active <code>scope</code>, <code>region</code>, or <code>defer</code>/<code>errdefer</code> blocks, or when arguments borrow the retiring stack frame. Self-tail calls lower to an in-frame loop on every backend; cross-function tail calls use <code>__attribute__((musttail))</code> on C11 and LLVM.
           </p>
         </article>
       </section>
@@ -394,26 +384,26 @@
         <article class="kw-entry" id="kw-unsafe">
           <h3>6.1 <code>unsafe</code></h3>
           <p>
-            <strong>Syntax:</strong> Block expression (<code>unsafe { ... }</code> / <code class="code-wrap">unsafe blk: { break :blk x; }</code>), function declaration modifier (<code>pub unsafe fn f(...)</code>, <code class="code-wrap">unsafe extern "c" fn puts(...)</code>), and function pointer type (<code>&amp;unsafe fn (...) void</code>).
+            <strong>Syntax:</strong> Statement/labeled block <code>unsafe { ... }</code>, delimited single expression <code>unsafe(expr)</code> (<code>F8</code>), function modifier <code>unsafe fn</code>, and function pointer <code>&amp;unsafe fn (...) R</code>.
           </p>
           <p>
-            <strong>Semantics &amp; C11 lowering:</strong> Sets <code>Block.unsafe_ctx = true</code> in Sema (nested safe functions reset it to <code>false</code>). Safe functions coerce to <code>unsafe fn</code> pointers, never the reverse. Gates calling <code>unsafe fn</code> / <code>extern fn</code>, dereferencing/indexing/mutating raw pointers, <code>undefined</code>, untagged/extern union access, inline <code>asm</code>, provenance casts (<code>@ptrCast</code>, <code>@constCast</code>, <code>@ptrFromInt</code>, <code>@intFromPtr</code>, non-POD <code>@bitCast</code>), raw memory builtins (<code>@memcpy</code>, <code>@memset</code>, <code>@atomic*</code>), and <code>@export</code>/<code>@extern</code>. Automatic drops are paused inside <code>unsafe</code>. Completely erased in C11 codegen.
+            <strong>Semantics &amp; C11 lowering:</strong> Gates calling <code>unsafe fn</code> / <code>extern fn</code>, raw pointer dereferencing/indexing/arithmetic, <code>undefined</code>, untagged/extern union access, inline <code>asm</code>, pointer casts (including <code>@ptrCast(&amp;var_place)</code> without <code>@constCast</code>, <code>U1</code>), <code>@memcpy</code>/<code>@memmove</code>/<code>@memset</code>, <code>@cVaArg</code>/<code>@cVaCopy</code>/<code>@cVaEnd</code>, and <code>@export</code>/<code>@extern</code>. Erased in C11 codegen.
           </p>
         </article>
 
         <article class="kw-entry" id="kw-raw">
           <h3>6.2 <code>raw</code></h3>
           <p>
-            <strong>Syntax:</strong> Pointer modifier mandatory on <code>*</code> and <code>[*]</code> pointers and optional on <code>[]</code> slices: <code>*raw T</code>, <code>*raw const T</code>, <code>[*]raw T</code>, <code>[:0]raw const u8</code>, <code>[]raw T</code>. Combines with <code>align(...)</code>, <code>addrspace(...)</code>, <code>allowzero</code>, and <code>volatile</code>.
+            <strong>Syntax:</strong> Mandatory modifier on <code>*</code> and <code>[*]</code> pointers and optional on <code>[]</code> slices: <code>*raw T</code>, <code>*raw const T</code>, <code>[*]raw T</code>, <code>[:0]raw const u8</code>, <code>[]raw T</code>.
           </p>
           <p>
-            <strong>Semantics &amp; C11 lowering:</strong> Unlike safe <code>&amp;T</code> and <code>[]T</code> (always read-only), <code>*raw T</code> is mutable by default unless <code>const</code> is written. Naming a <code>*raw T</code> type in struct fields or signatures is allowed in safe code (for opaque handles), while dereferencing, mutating, indexing, or pointer arithmetic requires <code>unsafe</code>. Never implicitly coerces to or from safe <code>&amp;T</code>/<code>[]T</code>. Lowers directly to native C pointers (<code>T *</code>, <code>T const *</code>, <code>T volatile *</code>).
+            <strong>Semantics &amp; C11 lowering:</strong> Mutable by default unless <code>const</code> is written. Naming a <code>*raw T</code> type in struct fields or signatures is allowed in safe code for opaque handles, while dereferencing, mutating, or indexing requires <code>unsafe</code>. Lowers directly to native C pointers (<code>T *</code>, <code>T const *</code>).
           </p>
         </article>
       </section>
 
       <nav class="page-pager" aria-label="Adjacent pages">
-        <a href="zig-to-gig.html">&larr; From Zig to Gig</a>
+        <a href="gig-migration.html">&larr; Migrating v0.1 &rarr; v0.2</a>
         <a href="zig-keywords.html">Next: Retained &amp; Removed Zig Keywords &rarr;</a>
       </nav>
     </main>
@@ -427,7 +417,7 @@
           <span>Gig Programming Language</span>
         </div>
         <p>
-          Memory-safe, runtime-less systems programming derived from Zig. Distributed under the MIT License.
+          Memory-safe systems programming with structured concurrency. MIT License.
         </p>
         <p>
           Pure HTML5 &amp; CSS3 &mdash; no JavaScript, animations, cookies, or trackers.
@@ -435,15 +425,13 @@
       </div>
 
       <div>
-        <p class="footer-heading">Documentation</p>
+        <p class="footer-heading">Sections &amp; Docs</p>
         <ul class="footer-links">
-          <li><a href="zig-to-gig.html">From Zig to Gig</a></li>
-          <li><a href="gig-keywords.html">New Gig Keywords (12)</a></li>
-          <li><a href="zig-keywords.html">Retained &amp; Removed Zig Keywords</a></li>
-          <li><a href="gig-vs-zig.html">Gig vs. Zig &amp; Architecture</a></li>
-          <li><a href="stdlib.html">Standard Library</a></li>
-          <li><a href="status.html">Language Status</a></li>
+          <li><a href="install.html">Install</a></li>
+          <li><a href="docs.html">Documentation</a> &middot; <a href="gig-migration.html">v0.1 &rarr; v0.2</a></li>
+          <li><a href="source.html">Source</a></li>
           <li><a href="support.html">Support &amp; Sponsors</a></li>
+          <li><a href="blog.html">Blog</a></li>
         </ul>
       </div>
 
@@ -454,7 +442,7 @@
           &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
         </p>
         <p>
-          Source repository: <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
+          Repository: <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
         </p>
       </div>
     </div>

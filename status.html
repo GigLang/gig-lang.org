@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Language Status — Gig Programming Language</title>
-  <meta name="description" content="Current implementation status of the Gig programming language: what is done across the compiler, safety checker, concurrency runtime, and standard library, and what is still pending.">
+  <meta name="description" content="Current implementation status of Gig v0.2: completed compiler, safety checker, Proposals 1 &amp; 2, concurrency runtime, and standard library work versus pending items toward self-hosting.">
   <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
   <meta name="theme-color" content="#16a34a">
   <link rel="canonical" href="https://gig-lang.org/status.html">
@@ -12,17 +12,17 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Gig Programming Language">
   <meta property="og:title" content="Language Status: What Is Done &amp; What Is Pending — Gig">
-  <meta property="og:description" content="Readiness chart and roadmap covering C11 and Linux x86_64 backends, pure-Gig stdlib, LLVM &amp; FBIP, async OS I/O, and self-hosting in Gig.">
+  <meta property="og:description" content="Readiness chart and roadmap covering Gig v0.2, C11 and Linux x86_64 backends, 69k-line pure-Gig stdlib, LLVM &amp; FBIP, async OS I/O, and self-hosting.">
   <meta property="og:url" content="https://gig-lang.org/status.html">
   <meta property="og:image" content="https://gig-lang.org/og/status.png">
   <meta property="og:image:secure_url" content="https://gig-lang.org/og/status.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Gig Language Status preview showing subsystem readiness bars and the four-stage roadmap from Stage 0 to a compiler written in Gig.">
+  <meta property="og:image:alt" content="Gig Language Status preview showing subsystem readiness bars and the four-stage roadmap.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Language Status: What Is Done &amp; What Is Pending — Gig">
-  <meta name="twitter:description" content="Readiness chart and roadmap covering C11 and Linux x86_64 backends, pure-Gig stdlib, LLVM &amp; FBIP, async OS I/O, and self-hosting in Gig.">
+  <meta name="twitter:description" content="Readiness chart and roadmap covering Gig v0.2, C11 and Linux x86_64 backends, pure-Gig stdlib, and self-hosting.">
   <meta name="twitter:image" content="https://gig-lang.org/og/status.png">
   <meta name="twitter:image:alt" content="Gig readiness chart and self-hosting roadmap preview.">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
@@ -38,41 +38,62 @@
       <a class="topbar-brand" href="index.html">
         <img class="topbar-logo" src="logo.svg" width="34" height="34" alt="">
         <span class="topbar-title">Gig</span>
+        <span class="topbar-badge">v0.2</span>
       </a>
       <nav class="topbar-nav" aria-label="Primary navigation">
         <a href="index.html">Overview</a>
-        <a href="zig-to-gig.html">Zig &rarr; Gig</a>
-        <a href="gig-keywords.html">Gig Keywords</a>
-        <a href="zig-keywords.html">Zig Keywords</a>
-        <a href="gig-vs-zig.html">Architecture</a>
-        <a href="stdlib.html">Stdlib</a>
-        <a href="status.html" aria-current="page">Status</a>
+        <a href="install.html">Install</a>
+        <div class="nav-dropdown">
+          <a href="docs.html" class="nav-dropdown-trigger" aria-current="true">Docs &#9662;</a>
+          <div class="nav-dropdown-menu" aria-label="Documentation subsections">
+            <a href="docs.html">Docs Overview</a>
+            <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+            <a href="gig-migration.html">v0.1 &rarr; v0.2 Migration</a>
+            <a href="gig-keywords.html">Gig Keywords</a>
+            <a href="zig-keywords.html">Zig Keywords</a>
+            <a href="gig-vs-zig.html">Architecture</a>
+            <a href="stdlib.html">Stdlib</a>
+            <a href="status.html" aria-current="page">Status</a>
+          </div>
+        </div>
+        <a href="source.html">Source</a>
         <a href="support.html">Support</a>
-        <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
+        <a href="blog.html">Blog</a>
       </nav>
       <details class="topbar-menu">
         <summary class="topbar-menu-btn">Menu</summary>
         <nav class="topbar-menu-panel" aria-label="Mobile navigation">
           <a href="index.html">Overview</a>
-          <a href="zig-to-gig.html">Zig &rarr; Gig</a>
-          <a href="gig-keywords.html">Gig Keywords</a>
-          <a href="zig-keywords.html">Zig Keywords</a>
-          <a href="gig-vs-zig.html">Architecture</a>
-          <a href="stdlib.html">Stdlib</a>
-          <a href="status.html" aria-current="page">Status</a>
+          <a href="install.html">Install</a>
+          <a href="docs.html" aria-current="true">Docs</a>
+          <a href="source.html">Source</a>
           <a href="support.html">Support</a>
-          <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
+          <a href="blog.html">Blog</a>
         </nav>
       </details>
     </div>
   </header>
 
+  <nav class="docs-subnav" aria-label="Documentation subsections">
+    <div class="wrap docs-subnav-inner">
+      <span class="docs-subnav-label">Docs</span>
+      <a href="docs.html">Overview</a>
+      <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+      <a href="gig-migration.html">v0.1 &rarr; v0.2</a>
+      <a href="gig-keywords.html">Gig Keywords</a>
+      <a href="zig-keywords.html">Zig Keywords</a>
+      <a href="gig-vs-zig.html">Architecture</a>
+      <a href="stdlib.html">Stdlib</a>
+      <a href="status.html" aria-current="page">Status</a>
+    </div>
+  </nav>
+
   <section class="doc-banner">
     <div class="wrap">
       <h1>Language Status</h1>
-      <p class="doc-meta">Stage-0 compiler (host Zig 0.17.1) &middot; C11 &amp; Linux x86_64 backends working &middot; 193 E2E + ~1,160 stdlib tests</p>
+      <p class="doc-meta">Gig v0.2.0 (host Zig 0.17.1) &middot; C11 &amp; Linux x86_64 backends working &middot; 700 E2E + ~1,160 stdlib tests</p>
       <p class="doc-lead">
-        Gig is in active early development. The core language, compile-time safety checker, structured concurrency, C11 and Linux x86_64 backends, and a substantial pure-Gig standard library work today; LLVM linking, FBIP in-place reuse, async OS I/O, tooling, and a self-hosted compiler written in Gig are next.
+        Gig is in active early development. The core v0.2 language, compile-time safety checker, structured concurrency, C11 and Linux x86_64 backends, and 69,064-line pure-Gig standard library work today; LLVM linking, FBIP in-place reuse, evented OS I/O, tooling, and compiler self-hosting are next.
       </p>
     </div>
   </section>
@@ -91,14 +112,14 @@
       <div class="sidebar-group">
         <p class="sidebar-title">Documentation</p>
         <ul class="sidebar-list">
-          <li><a href="index.html">Overview</a></li>
+          <li><a href="docs.html">Docs Overview</a></li>
           <li><a href="zig-to-gig.html">From Zig to Gig</a></li>
+          <li><a href="gig-migration.html">Migrating v0.1 &rarr; v0.2</a></li>
           <li><a href="gig-keywords.html">New Gig Keywords (12)</a></li>
-          <li><a href="zig-keywords.html">Retained &amp; Removed Zig Keywords</a></li>
-          <li><a href="gig-vs-zig.html">Gig vs. Zig &amp; Architecture</a></li>
+          <li><a href="zig-keywords.html">Zig Keywords (41 + 5)</a></li>
+          <li><a href="gig-vs-zig.html">Architecture</a></li>
           <li><a href="stdlib.html">Standard Library</a></li>
           <li><a href="status.html" aria-current="page">Language Status</a></li>
-          <li><a href="support.html">Support &amp; Sponsors</a></li>
         </ul>
       </div>
     </aside>
@@ -107,7 +128,7 @@
       <section id="overview">
         <h2>Readiness &amp; Roadmap</h2>
         <p>
-          The stage-0 <code>gig</code> compiler is currently hosted on Zig 0.17.1 and targets Linux x86_64 and C11 (<code>-ofmt=c</code>). The chart below summarizes what works today and the main milestones from here to a self-hosted compiler written in Gig.
+          The Stage-0 <code>gig</code> compiler is hosted on Zig 0.17.1 and targets Linux x86_64 and C11 (<code>-ofmt=c</code>). The chart below summarizes what works today and the milestones toward a self-hosted compiler written in Gig.
         </p>
 
         <figure class="diagram-frame">
@@ -134,27 +155,32 @@
               <tr>
                 <td><strong>Core language &amp; safety checker</strong></td>
                 <td data-label="Status"><span class="status-tag status-done">Ready</span></td>
-                <td data-label="Current State &amp; Next Steps">Full <code>.gig</code> grammar, <code>gig fmt</code>, <code>unsafe</code> boundary, <code>unique</code>/<code>frozen</code> types, affine moves, borrow checks, deep <code>freeze</code>, lexical regions, and deterministic <code>deinit</code> drops.</td>
+                <td data-label="Current State &amp; Next Steps">Full <code>.gig</code> grammar, <code>gig fmt</code>, <code>unsafe</code> boundary, <code>unique</code>/<code>frozen</code> types, affine moves, composite drops, borrow checks, deep <code>freeze</code>, lexical regions, and <code>.must_consume</code> / <code>.wipe_on_drop</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>v0.2 Simplification &amp; Local <code>var</code></strong></td>
+                <td data-label="Status"><span class="status-tag status-done">Ready</span></td>
+                <td data-label="Current State &amp; Next Steps">Proposals 1 &amp; 2 complete: checked local <code>var</code>, 17 <code>op=</code>, <code>while : (step)</code>, <code>F1</code> array <code>for</code>, <code>F2</code> spreads/<code>**</code>, <code>F3</code> folds (incl. <code>unique</code> state), <code>F6</code> aggregate <code>join</code>, <code>F7</code> update-first <code>with</code>, <code>F8</code> <code>unsafe(expr)</code>, <code>F9</code> tuples, and <code>F14</code> container header options.</td>
               </tr>
               <tr>
                 <td><strong>Structured concurrency &amp; fibers</strong></td>
                 <td data-label="Status"><span class="status-tag status-done">Ready</span></td>
-                <td data-label="Current State &amp; Next Steps">Lexical <code>scope</code>/<code>spawn</code>/<code>join</code>, guard-paged cooperative fibers, one-shot <code>unique Continuation</code>, cooperative <code>Mutex</code>, and parallel OS threads via <code>Io.Threaded</code> on Linux x86_64.</td>
+                <td data-label="Current State &amp; Next Steps">Lexical <code>scope</code>/<code>spawn</code>/<code>join</code>, guard-paged cooperative fibers, one-shot <code>unique Continuation</code>, <code>Io.reduceWaves</code>, cooperative <code>Mutex(T)</code>, and parallel OS threads via <code>Io.Threaded</code> on Linux x86_64.</td>
               </tr>
               <tr>
                 <td><strong>C11 backend (<code>-ofmt=c</code>)</strong></td>
                 <td data-label="Status"><span class="status-tag status-done">Ready</span></td>
-                <td data-label="Current State &amp; Next Steps">Compiles and runs behavior and concurrency suites through standard C11, including guaranteed O(1) self and cross-function <code>tail return</code>.</td>
+                <td data-label="Current State &amp; Next Steps">Compiles and runs behavior and concurrency suites through standard C11, including guaranteed <em>O</em>(1) self and cross-function <code>tail return</code> and <code>unique</code> tuple layouts.</td>
               </tr>
               <tr>
                 <td><strong>Native Linux x86_64 backend</strong></td>
                 <td data-label="Status"><span class="status-tag status-done">Ready</span></td>
-                <td data-label="Current State &amp; Next Steps">Produces standalone Linux x86_64 executables with O(1) self tail calls; cross-function native tail calls remain pending.</td>
+                <td data-label="Current State &amp; Next Steps">Produces standalone Linux x86_64 executables with runtime safety enabled across all 4 optimization modes and <em>O</em>(1) self tail calls.</td>
               </tr>
               <tr>
                 <td><strong>Pure-Gig standard library</strong></td>
                 <td data-label="Status"><span class="status-tag status-partial">In progress</span></td>
-                <td data-label="Current State &amp; Next Steps">~62,900 lines of zero-<code>var</code> Gig across 167 files (~1,160 leak-checked unit tests). Remaining: <code>http</code>/<code>net</code>, <code>json</code>/<code>zon</code>, <code>compress</code>, <code>tar</code>/<code>zip</code>, <code>elf</code>/<code>dwarf</code>, crypto curves/TLS, and <code>std.Build</code> (<a href="stdlib.html">module status</a>).</td>
+                <td data-label="Current State &amp; Next Steps">69,064 lines across 167 <code>.gig</code> files (~1,160 leak-checked unit tests). Remaining: <code>http</code>/<code>net</code>, <code>json</code>/<code>zon</code>, <code>compress</code>, <code>tar</code>/<code>zip</code>, <code>elf</code>/<code>dwarf</code>, crypto curves/TLS, and <code>std.Build</code> (<a href="stdlib.html">module status</a>).</td>
               </tr>
               <tr>
                 <td><strong>LLVM backend &amp; FBIP</strong></td>
@@ -168,8 +194,8 @@
               </tr>
               <tr>
                 <td><strong>Tooling &amp; compiler in Gig</strong></td>
-                <td data-label="Status"><span class="status-tag status-pending">Planned</span></td>
-                <td data-label="Current State &amp; Next Steps">Pure-Gig build runner (<code>Maker.gig</code> for <code>gig build</code>), ported CLI tools (<code>objdump</code>, <code>translate-c</code>, etc.), Gig Language Reference, and rewriting the compiler in Gig for Stage 0 &rarr; 3 self-hosting (<code>gig2 == gig3</code>).</td>
+                <td data-label="Status"><span class="status-tag status-partial">In progress</span></td>
+                <td data-label="Current State &amp; Next Steps">Pure-Gig build runner (<code>Maker.gig</code> for <code>gig build</code>), Gig Language Reference HTML, and porting <code>src/</code> subsystems to Gig for Stage 0 &rarr; 3 self-hosting (<code>gig2 == gig3</code>).</td>
               </tr>
             </tbody>
           </table>
@@ -178,33 +204,30 @@
 
       <section id="limitations">
         <h2>Known Limitations</h2>
-        <p>
-          Key gaps remaining inside the working Stage-0 components:
-        </p>
         <ul>
-          <li><strong>Aggregate &amp; capture drops:</strong> structs without an explicit <code>deinit</code> do not yet auto-drop owned fields, and <code>while</code>/<code>for</code>/<code>switch</code>/<code>catch</code> captures are not yet drop- or leak-checked (<code>if (x) |v|</code> is).</li>
-          <li><strong>Borrows in struct fields:</strong> references stored inside struct fields are not yet tracked by the borrow checker.</li>
-          <li><strong>In-place reuse (<code>with</code>):</strong> <code>with(move s, .{ ... })</code> currently rebuilds fields rather than reusing uniquely owned storage in place.</li>
-          <li><strong>Native cross-function tail calls:</strong> <code>tail return</code> to a different function works on the C11 and LLVM backends; native x86_64/aarch64/wasm backends currently support self tail calls only.</li>
-          <li><strong>Blocking syscalls on fibers:</strong> fiber yields are currently explicit (<code>yieldNow</code>, <code>checkCancel</code>, <code>io.yield</code>) until evented OS I/O backends are added.</li>
+          <li><strong>In-place reuse (<code>with</code>):</strong> <code>with(move s, .{ ... })</code> currently rebuilds fields rather than reusing uniquely owned storage in place (FBIP is planned).</li>
+          <li><strong>Unnamed <code>.wipe_on_drop</code> temporaries:</strong> <code>.wipe_on_drop</code> volatile-zeros pointer-backed <code>const</code> and <code>var</code> stack slots (and before <code>var</code> overwrite); unnamed rvalue temporaries/parameters without a local slot are not wiped.</li>
+          <li><strong>Native cross-function tail calls:</strong> <code>tail return</code> to a different function works on C11 and LLVM backends; native x86_64 rejects cross-function tail calls while supporting self tail calls.</li>
+          <li><strong>Blocking syscalls on fibers:</strong> Fiber yields are explicit (<code>yieldNow</code>, <code>checkCancel</code>, <code>io.yield</code>) until evented OS I/O backends land.</li>
+          <li><strong>Build runner:</strong> <code>gig build</code>, <code>init</code>, and <code>fetch</code> await the pure-Gig build runner (<code>lib/compiler/Maker.gig</code>).</li>
         </ul>
       </section>
 
       <section id="verify">
         <h2>Verify Locally</h2>
         <p>
-          Everything marked <strong>Ready</strong> is tested by 193 end-to-end compiler cases and ~1,160 leak-checked standard-library tests from <a href="https://github.com/UBIDECO/gig"><code>UBIDECO/gig</code></a> (host Zig 0.17.1):
+          Everything marked <strong>Ready</strong> is verified by <strong>700</strong> parallel end-to-end compiler cases and <strong>~1,160</strong> leak-checked standard-library tests under <code>-Werror</code>:
         </p>
         <pre><code class="language-sh"><span class="hl-fn">git</span> clone https://github.com/UBIDECO/gig.git
 <span class="hl-fn">cd</span> gig
-<span class="hl-fn">zig</span> build <span class="hl-bi">-Dno-lib</span>
-<span class="hl-fn">zig</span> build test-gig <span class="hl-bi">-Dno-lib</span>
-<span class="hl-fn">./zig-out/bin/gig</span> test <span class="hl-bi">--zig-lib-dir</span> ./lib lib/std/std.gig</code></pre>
+<span class="hl-fn">zig</span> build <span class="hl-bi">-Dno-lib</span> <span class="hl-bi">-j64</span>
+<span class="hl-fn">zig</span> build test-gig <span class="hl-bi">-Dno-lib</span> <span class="hl-bi">-j64</span>
+<span class="hl-fn">./zig-out/bin/gig</span> test <span class="hl-bi">-Werror</span> <span class="hl-bi">--zig-lib-dir</span> ./lib lib/std/std.gig</code></pre>
       </section>
 
       <nav class="page-pager" aria-label="Adjacent pages">
-        <a href="stdlib.html">&larr; Prev: Standard Library</a>
-        <a href="support.html">Next: Support &amp; Sponsors &rarr;</a>
+        <a href="stdlib.html">&larr; Standard Library</a>
+        <a href="docs.html">Back to Docs Overview &rarr;</a>
       </nav>
     </main>
   </div>
@@ -217,7 +240,7 @@
           <span>Gig Programming Language</span>
         </div>
         <p>
-          Memory-safe, runtime-less systems programming derived from Zig. Distributed under the MIT License.
+          Memory-safe systems programming with structured concurrency. MIT License.
         </p>
         <p>
           Pure HTML5 &amp; CSS3 &mdash; no JavaScript, animations, cookies, or trackers.
@@ -225,15 +248,13 @@
       </div>
 
       <div>
-        <p class="footer-heading">Documentation</p>
+        <p class="footer-heading">Sections &amp; Docs</p>
         <ul class="footer-links">
-          <li><a href="zig-to-gig.html">From Zig to Gig</a></li>
-          <li><a href="gig-keywords.html">New Gig Keywords (12)</a></li>
-          <li><a href="zig-keywords.html">Retained &amp; Removed Zig Keywords</a></li>
-          <li><a href="gig-vs-zig.html">Gig vs. Zig &amp; Architecture</a></li>
-          <li><a href="stdlib.html">Standard Library</a></li>
-          <li><a href="status.html">Language Status</a></li>
+          <li><a href="install.html">Install</a></li>
+          <li><a href="docs.html">Documentation</a> &middot; <a href="gig-migration.html">v0.1 &rarr; v0.2</a></li>
+          <li><a href="source.html">Source</a></li>
           <li><a href="support.html">Support &amp; Sponsors</a></li>
+          <li><a href="blog.html">Blog</a></li>
         </ul>
       </div>
 
@@ -244,7 +265,7 @@
           &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
         </p>
         <p>
-          Source repository: <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
+          Repository: <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
         </p>
       </div>
     </div>

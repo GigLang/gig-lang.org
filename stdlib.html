@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Standard Library &amp; Porting Guide — Gig Programming Language</title>
-  <meta name="description" content="Status and design of Gig's pure zero-var standard library (~62,900 lines across 167 files, ~1,160 leak-checked tests): OwnedSlice containers, immutable Writer/Reader handles, crypto, math, and porting conventions.">
+  <meta name="description" content="Status, SLOC metrics, and design of Gig v0.2's pure standard library (69,064 lines across 167 files, ~1,160 leak-checked tests): OwnedSlice containers, immutable Writer/Reader handles, crypto, math, and porting conventions.">
   <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
   <meta name="theme-color" content="#16a34a">
   <link rel="canonical" href="https://gig-lang.org/stdlib.html">
@@ -12,19 +12,19 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Gig Programming Language">
   <meta property="og:title" content="Standard Library &amp; Porting Status — Gig">
-  <meta property="og:description" content="How Gig's pure zero-var standard library is architected, what modules are ported and tested, and how Zig stdlib code translates to Gig.">
+  <meta property="og:description" content="How Gig v0.2's standard library (69,064 lines, 700 E2E + ~1,160 std tests) is architected and how Zig stdlib modules translate to Gig.">
   <meta property="og:url" content="https://gig-lang.org/stdlib.html">
   <meta property="og:image" content="https://gig-lang.org/og/stdlib.png">
   <meta property="og:image:secure_url" content="https://gig-lang.org/og/stdlib.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Pure-Gig Standard Library preview highlighting ~62,900 lines of Gig across 167 files, ~1,160 leak-checked unit tests, and key stdlib modules.">
+  <meta property="og:image:alt" content="Pure-Gig Standard Library preview highlighting 69,064 lines across 167 files and ~1,160 leak-checked unit tests.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Standard Library &amp; Porting Status — Gig">
-  <meta name="twitter:description" content="How Gig's pure zero-var standard library is architected, what modules are ported and tested, and how Zig stdlib code translates to Gig.">
+  <meta name="twitter:description" content="How Gig v0.2's standard library is architected, module coverage, SLOC metrics, and testing.">
   <meta name="twitter:image" content="https://gig-lang.org/og/stdlib.png">
-  <meta name="twitter:image:alt" content="Pure-Gig Standard Library preview showing module stats and core libraries.">
+  <meta name="twitter:image:alt" content="Pure-Gig Standard Library preview.">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -38,41 +38,61 @@
       <a class="topbar-brand" href="index.html">
         <img class="topbar-logo" src="logo.svg" width="34" height="34" alt="">
         <span class="topbar-title">Gig</span>
-
+        <span class="topbar-badge">v0.2</span>
       </a>
       <nav class="topbar-nav" aria-label="Primary navigation">
         <a href="index.html">Overview</a>
-        <a href="zig-to-gig.html">Zig &rarr; Gig</a>
-        <a href="gig-keywords.html">Gig Keywords</a>
-        <a href="zig-keywords.html">Zig Keywords</a>
-        <a href="gig-vs-zig.html">Architecture</a>
-        <a href="stdlib.html" aria-current="page">Stdlib</a>
-        <a href="status.html">Status</a>
+        <a href="install.html">Install</a>
+        <div class="nav-dropdown">
+          <a href="docs.html" class="nav-dropdown-trigger" aria-current="true">Docs &#9662;</a>
+          <div class="nav-dropdown-menu" aria-label="Documentation subsections">
+            <a href="docs.html">Docs Overview</a>
+            <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+            <a href="gig-migration.html">v0.1 &rarr; v0.2 Migration</a>
+            <a href="gig-keywords.html">Gig Keywords</a>
+            <a href="zig-keywords.html">Zig Keywords</a>
+            <a href="gig-vs-zig.html">Architecture</a>
+            <a href="stdlib.html" aria-current="page">Stdlib</a>
+            <a href="status.html">Status</a>
+          </div>
+        </div>
+        <a href="source.html">Source</a>
         <a href="support.html">Support</a>
-        <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
+        <a href="blog.html">Blog</a>
       </nav>
       <details class="topbar-menu">
         <summary class="topbar-menu-btn">Menu</summary>
         <nav class="topbar-menu-panel" aria-label="Mobile navigation">
           <a href="index.html">Overview</a>
-          <a href="zig-to-gig.html">Zig &rarr; Gig</a>
-          <a href="gig-keywords.html">Gig Keywords</a>
-          <a href="zig-keywords.html">Zig Keywords</a>
-          <a href="gig-vs-zig.html">Architecture</a>
-          <a href="stdlib.html" aria-current="page">Stdlib</a>
-          <a href="status.html">Status</a>
+          <a href="install.html">Install</a>
+          <a href="docs.html" aria-current="true">Docs</a>
+          <a href="source.html">Source</a>
           <a href="support.html">Support</a>
-          <a class="nav-ext" href="https://github.com/UBIDECO/gig">GitHub &#8599;</a>
+          <a href="blog.html">Blog</a>
         </nav>
       </details>
     </div>
   </header>
 
+  <nav class="docs-subnav" aria-label="Documentation subsections">
+    <div class="wrap docs-subnav-inner">
+      <span class="docs-subnav-label">Docs</span>
+      <a href="docs.html">Overview</a>
+      <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+      <a href="gig-migration.html">v0.1 &rarr; v0.2</a>
+      <a href="gig-keywords.html">Gig Keywords</a>
+      <a href="zig-keywords.html">Zig Keywords</a>
+      <a href="gig-vs-zig.html">Architecture</a>
+      <a href="stdlib.html" aria-current="page">Stdlib</a>
+      <a href="status.html">Status</a>
+    </div>
+  </nav>
+
   <section class="doc-banner">
     <div class="wrap">
       <h1>Standard Library &amp; Porting Conventions</h1>
-      <p class="doc-meta">~62,900 lines of pure zero-<code>var</code> Gig in 167 files (<code>lib/std/</code>, <code>lib/compiler_rt/</code>) &middot; ~1,160 passing unit tests &middot; Sources: <code>doc/stdlib-port.md</code>, <code>doc/stdlib-porting.md</code></p>
-      <p class="doc-lead">Gig’s standard library proves that real systems libraries—allocators, hash maps, cryptography, floating-point math, formatting, POSIX/Linux syscalls, and <code>compiler_rt</code>—can be written cleanly with zero <code>var</code> bindings and zero <code>&amp;mut</code> references, exposing safe public APIs backed by minimal, audited <code>unsafe</code> cores.</p>
+      <p class="doc-meta">69,064 lines (53,550 SLOC) across 167 <code>.gig</code> files (<code>lib/std/</code>, <code>lib/compiler_rt/</code>) &middot; 700 E2E + ~1,160 unit tests &middot; Sources: <code>doc/stdlib-port.md</code>, <code>doc/stdlib-porting.md</code></p>
+      <p class="doc-lead">Gig&rsquo;s standard library proves that full-scale systems libraries&mdash;allocators, hash maps, cryptography, floating-point math, formatting, POSIX/Linux syscalls, and <code>compiler_rt</code>&mdash;thrive with zero <code>&amp;mut</code> references and zero global <code>var</code>s, combining Gig v0.2&rsquo;s checked local <code>var</code>, folds, and array comprehensions with minimal, audited <code>unsafe</code> cores.</p>
     </div>
   </section>
 
@@ -82,6 +102,7 @@
         <p class="sidebar-title">On This Page</p>
         <ul class="sidebar-list">
           <li><a href="#design">Architectural Decisions</a></li>
+          <li><a href="#sloc">SLOC &amp; v0.2 Modernization</a></li>
           <li><a href="#modules">Module Coverage Status</a></li>
           <li><a href="#running">Running Stdlib Tests</a></li>
         </ul>
@@ -89,14 +110,14 @@
       <div class="sidebar-group">
         <p class="sidebar-title">Documentation</p>
         <ul class="sidebar-list">
-          <li><a href="index.html">Overview</a></li>
+          <li><a href="docs.html">Docs Overview</a></li>
           <li><a href="zig-to-gig.html">From Zig to Gig</a></li>
+          <li><a href="gig-migration.html">Migrating v0.1 &rarr; v0.2</a></li>
           <li><a href="gig-keywords.html">New Gig Keywords (12)</a></li>
-          <li><a href="zig-keywords.html">Retained &amp; Removed Zig Keywords</a></li>
-          <li><a href="gig-vs-zig.html">Gig vs. Zig &amp; Architecture</a></li>
+          <li><a href="zig-keywords.html">Zig Keywords (41 + 5)</a></li>
+          <li><a href="gig-vs-zig.html">Architecture</a></li>
           <li><a href="stdlib.html" aria-current="page">Standard Library</a></li>
           <li><a href="status.html">Language Status</a></li>
-          <li><a href="support.html">Support &amp; Sponsors</a></li>
         </ul>
       </div>
     </aside>
@@ -106,9 +127,9 @@
         <h2>Architectural Decisions in <code>lib/std/</code></h2>
         <div class="goals-ledger">
           <div class="goal-row">
-            <h3>Safe APIs Over Tiny <code>unsafe</code> Cores</h3>
+            <h3>Gig v0.2 Safe Loops &amp; Tiny <code>unsafe</code> Cores</h3>
             <p>
-              Public signatures avoid <code>unsafe</code> and raw pointers. Fixed arrays build through <code>std.mem.arrayWith</code> / <code>arrayGenerate</code>, heap buffers are <code>unique OwnedSlice(T)</code>, and stateful objects update via consume-and-return.
+              Public APIs avoid raw pointers. Fixed buffers use safe local <code>var buf: [N]T</code>, <code>F1</code> array <code>for</code>, <code>F2</code> spreads, and <code>F3</code> folds (evaluating at <code>comptime</code> too), while syscalls use <code>@ptrCast(&amp;var_place)</code> inside <code>unsafe(...)</code>.
             </p>
           </div>
           <div class="goal-row">
@@ -118,24 +139,75 @@
             </p>
           </div>
           <div class="goal-row">
-            <h3>Owned Nodes &amp; Versioned Cursors</h3>
+            <h3>Owned Nodes, Cursors &amp; Container Headers</h3>
             <p>
-              <code>DoublyLinkedList</code>, <code>SinglyLinkedList</code>, and <code>Treap</code> own their heap nodes behind a <code>unique</code> container and expose version-checked <code>Cursor</code> tokens instead of intrusive raw-node pointers.
+              <code>DoublyLinkedList</code>, <code>SinglyLinkedList</code>, and <code>Treap</code> own their heap nodes behind a <code>unique</code> handle and expose version-checked <code>Cursor</code> tokens. Type contracts use validated <code>struct(.must_consume, .interior_mutable, .unsafe_sync, .wipe_on_drop)</code> headers.
             </p>
           </div>
           <div class="goal-row">
-            <h3>Leak-Checked Unit Testing</h3>
+            <h3>Fixed-Address Pages &amp; Leak-Checked Tests</h3>
             <p>
-              Tests live alongside library code in <code>test "..." { ... }</code> blocks. <code>gig test lib/std/std.gig</code> runs ~1,160 test blocks on Linux x86_64 and fails any test that leaks through <code>std.testing.allocator</code>.
+              With zero mutable globals, process-wide state (task table, argv/envp, test allocator) lives in fixed-address mapped pages. <code>gig test -Werror lib/std/std.gig</code> runs ~1,160 test blocks and fails any test that leaks through <code>std.testing.allocator</code>.
             </p>
           </div>
+        </div>
+      </section>
+
+      <section id="sloc">
+        <h2>SLOC Metrics: Zig 0.17.1 &rarr; Gig v0.1 &rarr; Gig v0.2</h2>
+        <p>
+          Upstream Zig 0.17.1&rsquo;s <code>lib/std</code> spans ~485,000 lines across 563 files (including 83.5k lines of Zig compiler frontend in <code>std.zig</code>, multi-OS layers, CPU feature tables, and <code>libc</code> bindings). Porting 167 core <code>std</code> and <code>compiler_rt</code> files to Gig&mdash;and modernizing them in Gig v0.2&mdash;produced the following line counts:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Module / Scope</th>
+                <th class="num">Zig 0.17.1</th>
+                <th class="num">Gig v0.1</th>
+                <th class="num">Gig v0.2</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Total <code>lib/</code> (167 <code>std</code> + <code>compiler_rt</code> files)</strong></td>
+                <td class="num" data-label="Zig 0.17.1">~485,000 lines (full <code>std</code>)</td>
+                <td class="num" data-label="Gig v0.1">71,918 lines (55,480 SLOC)</td>
+                <td class="num" data-label="Gig v0.2"><strong>69,064 lines</strong> (53,550 SLOC)</td>
+              </tr>
+              <tr>
+                <td><code>ascii.gig</code> + <code>unicode.gig</code> + <code>base64.gig</code> + <code>Uri.gig</code></td>
+                <td class="num" data-label="Zig 0.17.1">4,163 lines (3,246 SLOC)</td>
+                <td class="num" data-label="Gig v0.1">4,378 lines (3,315 SLOC)</td>
+                <td class="num" data-label="Gig v0.2"><strong>4,323 lines</strong> (3,370 SLOC)</td>
+              </tr>
+              <tr>
+                <td><code>PriorityQueue</code> + <code>PriorityDequeue</code> + <code>Deque</code></td>
+                <td class="num" data-label="Zig 0.17.1">2,502 lines (1,855 SLOC)</td>
+                <td class="num" data-label="Gig v0.1">1,893 lines (1,521 SLOC)</td>
+                <td class="num" data-label="Gig v0.2"><strong>1,861 lines</strong> (1,494 SLOC)</td>
+              </tr>
+              <tr>
+                <td><code>wyhash.gig</code> + <code>xxhash.gig</code> + <code>fnv.gig</code></td>
+                <td class="num" data-label="Zig 0.17.1">1,239 lines (1,031 SLOC)</td>
+                <td class="num" data-label="Gig v0.1">1,115 lines (879 SLOC)</td>
+                <td class="num" data-label="Gig v0.2"><strong>1,089 lines</strong> (870 SLOC)</td>
+              </tr>
+              <tr>
+                <td><code>sha2.gig</code> + <code>blake3.gig</code> + <code>chacha20.gig</code> (portable)</td>
+                <td class="num" data-label="Zig 0.17.1">3,515 lines (2,905 SLOC)</td>
+                <td class="num" data-label="Gig v0.1">1,548 lines (1,158 SLOC)</td>
+                <td class="num" data-label="Gig v0.2"><strong>1,456 lines</strong> (1,101 SLOC)</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
       <section id="modules">
         <h2>Module Coverage Status</h2>
         <p>
-          Verified on Linux x86_64 by <code>zig build test-gig -Dno-lib</code> (193 cases including 43 per-module <code>test-std</code> filters and 41 <code>compiler_rt</code> verification programs). Linux aarch64 code is currently compile-checked and disassembled only.
+          Verified on Linux x86_64 by <code>zig build test-gig -Dno-lib -j64</code> (<strong>700</strong> cases under <code>-Werror</code>, including 43 per-module <code>test-std</code> suites and 41 <code>compiler_rt</code> verification programs). Linux aarch64 code is currently compile-checked and disassembled only.
         </p>
 
         <div class="table-wrap">
@@ -151,12 +223,12 @@
               <tr>
                 <td><code>lang</code> &amp; <code>start</code></td>
                 <td data-label="Status"><span class="status-tag status-done">Native Gig</span></td>
-                <td data-label="Coverage &amp; Notes">Gig runtime core: <code>Region</code> (stack-first arena), <code>Scope</code>, <code>Task</code>, <code>Type</code> reflection, <code>_start</code> argv/envp capture</td>
+                <td data-label="Coverage &amp; Notes">Gig runtime core: <code>Region</code> (stack-first arena), <code>Scope</code>, <code>Task</code>, <code>Type</code> &amp; <code>TypeOptions</code> reflection, <code>_start</code> argv/envp capture</td>
               </tr>
               <tr>
                 <td><code>mem</code>, <code>sort</code>, <code>unicode</code>, <code>bit_set</code></td>
                 <td data-label="Status"><span class="status-tag status-done">Ported</span></td>
-                <td data-label="Coverage &amp; Notes">Search, split/tokenize, <code>OwnedSlice</code>/<code>OwnedBox</code>, <code>arrayWith</code>/<code>arrayGenerate</code>; insertion/heap/block/pdq sort; UTF-8/UTF-16LE/WTF-8; static &amp; dynamic bit sets</td>
+                <td data-label="Coverage &amp; Notes">Search, split/tokenize, <code>OwnedSlice</code> (<code>set</code>, <code>setSlice</code>) &amp; <code>OwnedBox</code>; insertion/heap/block/pdq sort; UTF-8/UTF-16LE/WTF-8; static &amp; dynamic bit sets</td>
               </tr>
               <tr>
                 <td><code>math</code> &amp; <code>lib/compiler_rt</code></td>
@@ -171,7 +243,7 @@
               <tr>
                 <td><code>Uri</code>, <code>base64</code>, <code>ascii</code>, <code>leb128</code>, <code>time</code>, <code>log</code>, <code>static_string_map</code></td>
                 <td data-label="Status"><span class="status-tag status-done">Ported</span></td>
-                <td data-label="Coverage &amp; Notes">Text, wire encoding, URI parsing, time, and logging modules ported with pure Gig signatures</td>
+                <td data-label="Coverage &amp; Notes">Text, wire encoding, URI parsing, time, and logging modules ported with safe local <code>var</code> arrays and tuple returns</td>
               </tr>
               <tr>
                 <td>Containers &amp; <code>heap</code></td>
@@ -186,12 +258,12 @@
               <tr>
                 <td><code>Io</code>, <code>os</code>, <code>posix</code>, <code>fs</code>, <code>process</code></td>
                 <td data-label="Status"><span class="status-tag status-partial">Partial</span></td>
-                <td data-label="Coverage &amp; Notes">Fibers, threads, one-shot continuations, <code>Writer</code>/<code>Reader</code>; Linux x86_64/aarch64 syscalls (~90 wrappers), <code>fs.path</code>, linear <code>File</code>/<code>Dir</code>, <code>process.Child</code>, <code>process.Init</code>. Not yet: sockets, <code>io_uring</code>, non-Linux OSes</td>
+                <td data-label="Coverage &amp; Notes">Fibers, threads, one-shot continuations, <code>Io.reduceWaves</code>, <code>Writer</code>/<code>Reader</code>; Linux x86_64/aarch64 syscalls (~90 wrappers), <code>fs.path</code>, linear <code>File</code>/<code>Dir</code>, <code>process.Child</code>, <code>process.Init</code>. Not yet: sockets, <code>io_uring</code>, non-Linux OSes</td>
               </tr>
               <tr>
                 <td><code>enums</code>, <code>meta</code>, <code>testing</code>, <code>debug</code></td>
                 <td data-label="Status"><span class="status-tag status-partial">Partial</span></td>
-                <td data-label="Coverage &amp; Notes"><code>EnumSet</code>/<code>Map</code>/<code>Array</code>, reflection helpers, structural <code>expectEqual</code>, <code>expectFmt</code>, panic &amp; <code>debug.print</code>. Not yet: DWARF stack traces, fuzzing</td>
+                <td data-label="Coverage &amp; Notes"><code>EnumSet</code>/<code>Map</code>/<code>Array</code>, <code>TypeOptions</code> reflection helpers, structural <code>expectEqual</code>, <code>expectFmt</code>, panic &amp; <code>debug.print</code>. Not yet: DWARF stack traces, fuzzing</td>
               </tr>
               <tr>
                 <td><code>compress</code>, <code>json</code>/<code>zon</code>, <code>tar</code>/<code>zip</code>, <code>http</code>/<code>net</code>, <code>Build</code></td>
@@ -205,15 +277,15 @@
 
       <section id="running">
         <h2>Running Standard Library Tests</h2>
-        <pre><code class="language-sh"><span class="hl-cmt"># Run tests for a single stdlib module with a fresh cache directory</span>
-<span class="hl-fn">./zig-out/bin/gig</span> test <span class="hl-bi">--test-filter</span> hash <span class="hl-bi">--zig-lib-dir</span> ./lib <span class="hl-bi">--cache-dir</span> <span class="hl-str">"$(mktemp -d)"</span> lib/std/std.gig
+        <pre><code class="language-sh"><span class="hl-cmt"># Run tests for a single stdlib module under -Werror with an isolated cache</span>
+<span class="hl-fn">./zig-out/bin/gig</span> test <span class="hl-bi">-Werror</span> <span class="hl-bi">--test-filter</span> hash <span class="hl-bi">--zig-lib-dir</span> ./lib <span class="hl-bi">--cache-dir</span> <span class="hl-str">"$(mktemp -d)"</span> lib/std/std.gig
 
 <span class="hl-cmt"># Run the entire ~1,160-test standard library suite with leak checking</span>
-<span class="hl-fn">./zig-out/bin/gig</span> test <span class="hl-bi">--zig-lib-dir</span> ./lib <span class="hl-bi">--cache-dir</span> <span class="hl-str">"$(mktemp -d)"</span> lib/std/std.gig</code></pre>
+<span class="hl-fn">./zig-out/bin/gig</span> test <span class="hl-bi">-Werror</span> <span class="hl-bi">--zig-lib-dir</span> ./lib <span class="hl-bi">--cache-dir</span> <span class="hl-str">"$(mktemp -d)"</span> lib/std/std.gig</code></pre>
       </section>
 
       <nav class="page-pager" aria-label="Adjacent pages">
-        <a href="zig-keywords.html">&larr; Retained &amp; Removed Zig Keywords</a>
+        <a href="gig-vs-zig.html">&larr; Architecture (Gig vs. Zig)</a>
         <a href="status.html">Next: Language Status &rarr;</a>
       </nav>
     </main>
@@ -227,7 +299,7 @@
           <span>Gig Programming Language</span>
         </div>
         <p>
-          Memory-safe, runtime-less systems programming derived from Zig. Distributed under the MIT License.
+          Memory-safe systems programming with structured concurrency. MIT License.
         </p>
         <p>
           Pure HTML5 &amp; CSS3 &mdash; no JavaScript, animations, cookies, or trackers.
@@ -235,15 +307,13 @@
       </div>
 
       <div>
-        <p class="footer-heading">Documentation</p>
+        <p class="footer-heading">Sections &amp; Docs</p>
         <ul class="footer-links">
-          <li><a href="zig-to-gig.html">From Zig to Gig</a></li>
-          <li><a href="gig-keywords.html">New Gig Keywords (12)</a></li>
-          <li><a href="zig-keywords.html">Retained &amp; Removed Zig Keywords</a></li>
-          <li><a href="gig-vs-zig.html">Gig vs. Zig &amp; Architecture</a></li>
-          <li><a href="stdlib.html">Standard Library</a></li>
-          <li><a href="status.html">Language Status</a></li>
+          <li><a href="install.html">Install</a></li>
+          <li><a href="docs.html">Documentation</a> &middot; <a href="gig-migration.html">v0.1 &rarr; v0.2</a></li>
+          <li><a href="source.html">Source</a></li>
           <li><a href="support.html">Support &amp; Sponsors</a></li>
+          <li><a href="blog.html">Blog</a></li>
         </ul>
       </div>
 
@@ -254,7 +324,7 @@
           &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
         </p>
         <p>
-          Source repository: <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
+          Repository: <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
         </p>
       </div>
     </div>
