@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Blog — Gig</title>
-  <meta name="description" content="Read the Gig v0.2 and v0.1 release notes for changes to memory safety and structured concurrency.">
+  <meta name="description" content="How Gig handles memory safety and structured concurrency, one release at a time.">
   <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
   <meta name="theme-color" content="#16a34a">
   <link rel="canonical" href="https://gig-lang.org/blog.html">
@@ -12,19 +12,19 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Gig Programming Language">
   <meta property="og:title" content="Blog — Gig">
-  <meta property="og:description" content="Read the Gig v0.2 and v0.1 release notes for changes to memory safety and structured concurrency.">
+  <meta property="og:description" content="How Gig handles memory safety and structured concurrency, one release at a time.">
   <meta property="og:url" content="https://gig-lang.org/blog.html">
   <meta property="og:image" content="https://gig-lang.org/og/blog.png">
   <meta property="og:image:secure_url" content="https://gig-lang.org/og/blog.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Gig release notes covering local variables and concurrent tasks in v0.2.">
+  <meta property="og:image:alt" content="Release posts for Gig v0.2 and v0.1 from UBIDECO Labs.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Blog — Gig">
-  <meta name="twitter:description" content="Read the Gig v0.2 and v0.1 release notes for changes to memory safety and structured concurrency.">
+  <meta name="twitter:description" content="How Gig handles memory safety and structured concurrency, one release at a time.">
   <meta name="twitter:image" content="https://gig-lang.org/og/blog.png">
-  <meta name="twitter:image:alt" content="Gig release notes covering local variables and concurrent tasks in v0.2.">
+  <meta name="twitter:image:alt" content="Release posts for Gig v0.2 and v0.1 from UBIDECO Labs.">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -42,7 +42,9 @@
       </a>
       <nav class="topbar-nav" aria-label="Primary navigation">
         <a href="index.html">Overview</a>
+        <a href="source.html">Source</a>
         <a href="install.html">Install</a>
+        <a href="support.html">Sponsor</a>
         <div class="nav-dropdown">
           <a href="docs.html" class="nav-dropdown-trigger">Docs &#9662;</a>
           <div class="nav-dropdown-menu" aria-label="Documentation subsections">
@@ -56,18 +58,16 @@
             <a href="status.html">Status</a>
           </div>
         </div>
-        <a href="source.html">Source</a>
-        <a href="support.html">Support</a>
         <a href="blog.html" aria-current="page">Blog</a>
       </nav>
       <details class="topbar-menu">
         <summary class="topbar-menu-btn">Menu</summary>
         <nav class="topbar-menu-panel" aria-label="Mobile navigation">
           <a href="index.html">Overview</a>
-          <a href="install.html">Install</a>
-          <a href="docs.html">Docs</a>
           <a href="source.html">Source</a>
-          <a href="support.html">Support</a>
+          <a href="install.html">Install</a>
+          <a href="support.html">Sponsor</a>
+          <a href="docs.html">Docs</a>
           <a href="blog.html" aria-current="page">Blog</a>
         </nav>
       </details>
@@ -77,20 +77,18 @@
   <section class="doc-banner">
     <div class="wrap">
       <h1>Blog</h1>
-      <p class="doc-meta">Release notes by Dr Maxim Orlovsky &middot; UBIDECO Labs</p>
-      <p class="doc-lead">
-        Follow the latest changes to memory safety and structured concurrency in Gig.
-      </p>
+      <p class="doc-meta">Release posts by Dr Maxim Orlovsky &middot; UBIDECO Labs</p>
+      <p class="doc-lead">How Gig handles memory safety and structured concurrency, one release at a time.</p>
     </div>
   </section>
 
   <div class="wrap doc-shell">
-    <aside class="doc-sidebar" aria-label="Blog posts">
+    <aside class="doc-sidebar" aria-label="Blog navigation">
       <div class="sidebar-group">
         <p class="sidebar-title">Releases</p>
         <ul class="sidebar-list">
-          <li><a href="#gig-0-2">Gig v0.2</a></li>
-          <li><a href="#gig-0-1">Gig v0.1</a></li>
+          <li><a href="gig-0-2.html">Gig v0.2</a></li>
+          <li><a href="gig-0-1.html">Gig v0.1</a></li>
         </ul>
       </div>
     </aside>
@@ -98,61 +96,24 @@
     <main class="doc-main">
       <article id="gig-0-2" class="blog-post">
         <p class="blog-meta">
-          <span class="blog-date">2026-12-22</span>
+          <time class="blog-date" datetime="2026-12-22">2026-12-22</time>
           <span>Dr Maxim Orlovsky</span>
           <span>Release &middot; v0.2.0</span>
         </p>
-        <h2>Gig v0.2 makes everyday code shorter</h2>
-        <p>
-          When we wrote Gig&rsquo;s standard library, even a simple counter took extra work.
-          Gig v0.2 makes local updates simpler and lets you collect several task results at once.
-        </p>
-        <ul>
-          <li><strong>Memory safety.</strong> Use <code>var</code> for a local counter. Gig blocks changes while another part of your code borrows it.</li>
-          <li><strong>Structured concurrency.</strong> Start several tasks together and collect their results in order with one <code>join</code>.</li>
-          <li><strong>Shorter loops.</strong> Build an array or sum a list with a single <code>for</code> expression.</li>
-        </ul>
-        <p>Here, two tasks check the same read-only data. Both must pass.</p>
-        <pre><code class="language-gig"><span class="hl-kw">const</span> std = <span class="hl-bi">@import</span>(<span class="hl-str">"std"</span>);
-
-<span class="hl-kw">fn</span> <span class="hl-fn">verifyPair</span>(
-    io: std.<span class="hl-type">Io</span>,
-    input: <span class="hl-kw-gig">unique</span> <span class="hl-type">Batch</span>,
-) !<span class="hl-type">bool</span> {
-    <span class="hl-kw">const</span> batch = <span class="hl-kw-gig">freeze</span>(<span class="hl-kw-gig">move</span> input);
-    <span class="hl-kw">const</span> pair = <span class="hl-kw">try</span> <span class="hl-kw-gig">scope</span>(io) <span class="hl-lbl">par:</span> {
-        <span class="hl-kw">break</span> <span class="hl-lbl">:par</span> <span class="hl-kw-gig">join</span> .{
-            <span class="hl-kw-gig">spawn</span> <span class="hl-fn">checkLeft</span>(batch),
-            <span class="hl-kw-gig">spawn</span> <span class="hl-fn">checkRight</span>(batch),
-        };
-    };
-    <span class="hl-kw">const</span> a, <span class="hl-kw">const</span> b = pair;
-    <span class="hl-kw">return</span> a <span class="hl-kw">and</span> b;
-}</code></pre>
-        <p>
-          These changes and shorter loops helped us cut <strong>2,854 lines</strong> from Gig&rsquo;s libraries.
-          <a href="gig-migration.html">Upgrade from v0.1 to v0.2</a>.
-        </p>
+        <h2><a href="gig-0-2.html">Why Gig v0.2 lets local variables change</a></h2>
+        <p>A simple counter exposed a rough edge in v0.1. Here’s how checked local updates and grouped joins cut 2,854 lines from Gig’s libraries.</p>
+        <a href="gig-0-2.html">Read the v0.2 release post &rarr;</a>
       </article>
 
       <article id="gig-0-1" class="blog-post">
         <p class="blog-meta">
-          <span class="blog-date">2026-12-15</span>
+          <time class="blog-date" datetime="2026-12-15">2026-12-15</time>
           <span>Dr Maxim Orlovsky</span>
           <span>Release &middot; v0.1.0</span>
         </p>
-        <h2>Meet Gig v0.1</h2>
-        <p>
-          We built Gig on Zig to make it easier to share data safely and keep related tasks together.
-        </p>
-        <ul>
-          <li><strong>Memory safety.</strong> Gig tracks who owns each value. The compiler catches attempts to use a value after you hand it off.</li>
-          <li><strong>Structured concurrency.</strong> Start related tasks in one block. Gig waits for them before the block ends.</li>
-        </ul>
-        <p>
-          The first release builds programs for Linux x86_64 and can generate portable C11 code.
-          <a href="index.html#comparisons">Compare Gig with Zig, Rust and C</a>.
-        </p>
+        <h2><a href="gig-0-1.html">Introducing Gig v0.1</a></h2>
+        <p>When a request fails, who can still read its data?</p>
+        <a href="gig-0-1.html">Read the v0.1 release post &rarr;</a>
       </article>
     </main>
   </div>
@@ -190,7 +151,8 @@
           &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
         </p>
         <p>
-          <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
+          <a href="https://github.com/GigLang/gig">github.com/GigLang/gig</a> &middot;
+          <a href="https://x.com/Gig_Lang">@Gig_Lang on X</a>
         </p>
       </div>
     </div>

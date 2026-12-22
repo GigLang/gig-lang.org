@@ -1,0 +1,69 @@
+const std = @import("std");
+
+fn first(samples: []u8) ?u8 {
+    // The slice carries its length.
+    if (samples.len == 0) return null;
+    return samples[0];
+}
+
+fn sum(samples: []u8) u64 {
+    var total: u64 = 0;
+    // Read only this slice.
+    for (samples) |value| {
+        total += value;
+    }
+    return total;
+}
+
+fn snapshot(samples: []u8) !u64 {
+    if (samples.len == 0) return 0;
+    return region scratch done: {
+        const copy = try scratch.dupe(u8, samples);
+        // Return only the total.
+        break :done sum(copy);
+    };
+}
+
+fn oneWorker(samples: []u8) u64 {
+    return scope done: {
+        const task = spawn sum(samples);
+        // Read the task’s result.
+        break :done join task;
+    };
+}
+
+fn acceptBatch(samples: []u8, valid: bool) !u64 {
+    return scope done: {
+        const task = spawn sum(samples);
+        // Request cancellation on exit.
+        if (!valid) return error.Rejected;
+        break :done join task;
+    };
+}
+
+fn split(io: std.Io, samples: []u8) u64 {
+    const mid = samples.len / 2;
+    const a, const b = scope(io) pair: {
+        // Both jobs stay in scope.
+        break :pair join .{
+            spawn sum(samples[0..mid]),
+            spawn sum(samples[mid..]),
+        };
+    };
+    return a + b;
+}
+
+pub fn main() !void {
+    const data = [_]u8{ 0, 10, 20, 30 };
+    std.debug.assert(first(data[0..0]) == null);
+    std.debug.assert(first(&data).? == 0);
+    std.debug.assert(try snapshot(&data) == 60);
+    std.debug.assert(oneWorker(&data) == 60);
+    std.debug.assert(try acceptBatch(&data, true) == 60);
+    const rejected = acceptBatch(&data, false) catch 0;
+    std.debug.assert(rejected == 0);
+
+    const th = std.Io.Threaded.init();
+    defer th.deinit();
+    std.debug.assert(split(th.io(), &data) == 60);
+}

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Gig v0.2 lets local variables change — Gig</title>
+  <meta name="description" content="A counter in a loop helped us separate two ideas that Gig v0.1 treated alike. Changing a value is easy to follow when you know who can see it.">
+  <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
+  <meta name="theme-color" content="#16a34a">
+  <link rel="canonical" href="https://gig-lang.org/gig-0-2.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-22">
+  <meta property="og:site_name" content="Gig Programming Language">
+  <meta property="og:title" content="Why Gig v0.2 lets local variables change — Gig">
+  <meta property="og:description" content="A counter in a loop helped us separate two ideas that Gig v0.1 treated alike. Changing a value is easy to follow when you know who can see it.">
+  <meta property="og:url" content="https://gig-lang.org/gig-0-2.html">
+  <meta property="og:image" content="https://gig-lang.org/og/gig-0-2.png">
+  <meta property="og:image:secure_url" content="https://gig-lang.org/og/gig-0-2.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Why Gig v0.2 lets local variables change. The cost of counting.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Why Gig v0.2 lets local variables change — Gig">
+  <meta name="twitter:description" content="A counter in a loop helped us separate two ideas that Gig v0.1 treated alike. Changing a value is easy to follow when you know who can see it.">
+  <meta name="twitter:image" content="https://gig-lang.org/og/gig-0-2.png">
+  <meta name="twitter:image:alt" content="Why Gig v0.2 lets local variables change. The cost of counting.">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-brand" href="index.html">
+        <img class="topbar-logo" src="logo.svg" width="34" height="34" alt="">
+        <span class="topbar-title">Gig</span>
+        <span class="topbar-badge">v0.2</span>
+      </a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="source.html">Source</a>
+        <a href="install.html">Install</a>
+        <a href="support.html">Sponsor</a>
+        <div class="nav-dropdown">
+          <a href="docs.html" class="nav-dropdown-trigger">Docs &#9662;</a>
+          <div class="nav-dropdown-menu" aria-label="Documentation subsections">
+            <a href="docs.html">Docs Overview</a>
+            <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+            <a href="gig-migration.html">v0.1 &rarr; v0.2 Migration</a>
+            <a href="gig-keywords.html">Gig Keywords</a>
+            <a href="zig-keywords.html">Zig Keywords</a>
+            <a href="gig-vs-zig.html">Architecture</a>
+            <a href="stdlib.html">Stdlib</a>
+            <a href="status.html">Status</a>
+          </div>
+        </div>
+        <a href="blog.html" aria-current="page">Blog</a>
+      </nav>
+      <details class="topbar-menu">
+        <summary class="topbar-menu-btn">Menu</summary>
+        <nav class="topbar-menu-panel" aria-label="Mobile navigation">
+          <a href="index.html">Overview</a>
+          <a href="source.html">Source</a>
+          <a href="install.html">Install</a>
+          <a href="support.html">Sponsor</a>
+          <a href="docs.html">Docs</a>
+          <a href="blog.html" aria-current="page">Blog</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <section class="doc-banner">
+    <div class="wrap">
+      <h1>Why Gig v0.2 lets local variables change</h1>
+      <p class="doc-meta"><a href="blog.html">Blog</a> &middot; <time datetime="2026-12-22">2026-12-22</time> &middot; Dr Maxim Orlovsky &middot; UBIDECO Labs</p>
+      <p class="doc-lead">A counter in a loop helped us separate two ideas that Gig v0.1 treated alike. Changing a value is easy to follow when you know who can see it.</p>
+    </div>
+  </section>
+
+  <div class="wrap doc-shell">
+    <aside class="doc-sidebar" aria-label="Blog navigation">
+      <div class="sidebar-group">
+        <p class="sidebar-title">In this post</p>
+        <ul class="sidebar-list">
+          <li><a href="#counter">The cost of counting</a></li>
+          <li><a href="#borrow">Where the compiler draws the line</a></li>
+          <li><a href="#join">Two counts, one wait</a></li>
+          <li><a href="#migration">What changed in the library</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <p class="sidebar-title">Releases</p>
+        <ul class="sidebar-list">
+          <li><a href="gig-0-2.html" aria-current="page">Gig v0.2</a></li>
+          <li><a href="gig-0-1.html">Gig v0.1</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="doc-main">
+      <article class="blog-post">
+        <section id="counter">
+          <h2>The cost of counting</h2>
+          <p>In the first version of Gig, counting empty entries in a batch took a surprising amount of explanation. You had to name a second function, decide which state to pass along and make sure the next call used a fixed amount of stack space. All that to add one when you saw a zero.</p>
+          <p>We ran into variations of this problem while moving the standard library to Gig. The original rule was simple to explain. Once you gave a value a name, you couldn’t assign to that name again. The rule also made a private loop counter as hard to update as data shared between workers.</p>
+          <p><strong>Gig v0.2</strong> allows local variables to change. The compiler checks who else can see the value. Here’s the old version of our counter, written in the style of v0.1.</p>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">countFrom</span>(
+    xs: []<span class="hl-type">u8</span>, i: <span class="hl-type">usize</span>, n: <span class="hl-type">usize</span>,
+) <span class="hl-type">usize</span> {
+    <span class="hl-kw">if</span> (i == xs.len) <span class="hl-kw">return</span> n;
+    <span class="hl-kw">const</span> step: <span class="hl-type">usize</span> =
+        <span class="hl-kw">if</span> (xs[i] == <span class="hl-lit">0</span>) <span class="hl-lit">1</span> <span class="hl-kw">else</span> <span class="hl-lit">0</span>;
+    tail <span class="hl-kw">return</span> <span class="hl-fn">countFrom</span>(
+        xs, i + <span class="hl-lit">1</span>, n + step,
+    );
+}</code></pre>
+          <p>The first call is <code>countFrom(xs, 0, 0)</code>. Those two zeros mean different things. One is the next position to read and one is the answer so far. The compiler can turn this into a loop, but the reader still has to reconstruct that loop from the arguments.</p>
+          <p>Here’s the same operation in v0.2.</p>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">countEmpty</span>(xs: []<span class="hl-type">u8</span>) <span class="hl-type">usize</span> {
+    <span class="hl-kw">var</span> count: <span class="hl-type">usize</span> = <span class="hl-lit">0</span>;
+    <span class="hl-kw">for</span> (xs) |value| {
+        <span class="hl-kw">if</span> (value == <span class="hl-lit">0</span>) count += <span class="hl-lit">1</span>;
+    }
+    <span class="hl-kw">return</span> count;
+}</code></pre>
+          <p>The caller supplies the data. The loop takes care of the position. The only piece of state we name is the one we care about.</p>
+        </section>
+
+        <section id="borrow">
+          <h2>Where the compiler draws the line</h2>
+          <p>Our counter is easy to reason about because the loop owns every update. Suppose a second part of the function keeps a reference to the old count. Is it expecting the value before the increment or the one after?</p>
+          <p>Try this small example in isolation. The compiler rejects the update because the last line still needs the borrow.</p>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">ambiguous</span>() <span class="hl-type">usize</span> {
+    <span class="hl-kw">var</span> count: <span class="hl-type">usize</span> = <span class="hl-lit">3</span>;
+    <span class="hl-kw">const</span> before = &amp;count;
+    <span class="hl-cmt">// Rejected while before is in use.</span>
+    count += <span class="hl-lit">1</span>;
+    <span class="hl-kw">return</span> before.*;
+}</code></pre>
+          <p>If you want a snapshot, write <code>const before = count</code> and return <code>before</code>. A copy of a small integer is enough. If you need to inspect a larger object through a reference, finish the read before updating the owner.</p>
+          <p>That distinction also applies to tasks. A worker cannot borrow a mutable local variable just because its parent intends to wait for it. Each worker can have a private counter and return a result. The parent then has two numbers to add and no lock to manage.</p>
+        </section>
+
+        <section id="join">
+          <h2>Two counts, one wait</h2>
+          <p>Let’s give each half of the batch to a different task. In v0.1 we had to name two task handles, then join each one. This works well when the decision to start the second task depends on the first result. Here both inputs are ready.</p>
+          <p>In v0.2 a grouped <code>join</code> lets us write the two calls together. The compiler evaluates both launches before it waits for the first answer.</p>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">countBatch</span>(xs: []<span class="hl-type">u8</span>) <span class="hl-type">usize</span> {
+    <span class="hl-kw">const</span> mid = xs.len / <span class="hl-lit">2</span>;
+    <span class="hl-kw">const</span> left, <span class="hl-kw">const</span> right = <span class="hl-kw-gig">scope</span> batch: {
+        <span class="hl-kw">break</span> :batch <span class="hl-kw-gig">join</span> .{
+            <span class="hl-kw-gig">spawn</span> <span class="hl-fn">countEmpty</span>(xs[<span class="hl-lit">0</span>..mid]),
+            <span class="hl-kw-gig">spawn</span> <span class="hl-fn">countEmpty</span>(xs[mid..]),
+        };
+    };
+    <span class="hl-kw">return</span> left + right;
+}</code></pre>
+          <p>The first result always belongs to the first slice, even if the second task finishes first. For an odd number of entries the right side gets the extra one. For an empty batch both slices are empty and the answer is zero.</p>
+          <p>This example uses lightweight tasks so you can see the structure. Running two tasks to count five bytes would be expensive. In a real pipeline the workers might read separate files or decode large blocks. You can use the same shape with a threaded I/O provider when the work needs separate cores.</p>
+          <p>One detail matters for functions that can fail. A grouped join collects results in order. If you handle an error inside the scope, other work can finish normally. If you propagate the error out of the scope, Gig requests cancellation and waits for unfinished tasks.</p>
+        </section>
+
+        <section id="migration">
+          <h2>What changed in the library</h2>
+          <p>We applied these ideas to the library itself. Local variables replaced chains of numbered temporary values. Array expressions replaced helpers that built one element at a time. Some small functions disappeared entirely once the loop could live beside its caller.</p>
+          <p>Across <code>lib/</code>, the change took us from <strong>71,918 to 69,064 lines</strong>. That’s 2,854 fewer lines across the library, including comments and blank lines. The number covers the whole migration. The more useful result for the next person reading a function like <code>countEmpty</code> is that the complete algorithm fits in one place.</p>
+          <p>If you’re upgrading, start with a small helper whose inputs and result you can check. Keep the old version around long enough to compare them. These checks cover the empty case and an uneven split.</p>
+          <pre><code class="language-gig"><span class="hl-kw">const</span> std = <span class="hl-bi">@import</span>(<span class="hl-str">"std"</span>);
+
+<span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-fn">main</span>() <span class="hl-kw">void</span> {
+    <span class="hl-kw">const</span> xs = [_]<span class="hl-type">u8</span>{ <span class="hl-lit">0</span>, <span class="hl-lit">7</span>, <span class="hl-lit">0</span>, <span class="hl-lit">4</span>, <span class="hl-lit">0</span> };
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-fn">countFrom</span>(&amp;xs, <span class="hl-lit">0</span>, <span class="hl-lit">0</span>) == <span class="hl-lit">3</span>);
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-fn">countEmpty</span>(&amp;xs) == <span class="hl-lit">3</span>);
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-fn">countBatch</span>(&amp;xs) == <span class="hl-lit">3</span>);
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-fn">countBatch</span>(xs[<span class="hl-lit">0</span>..<span class="hl-lit">0</span>]) == <span class="hl-lit">0</span>);
+}</code></pre>
+          <p>To run the checks, combine the three counting functions and <code>main</code> in <code>batch.gig</code>. Leave out the deliberately invalid borrow example. From the Gig repository run <code class="code-wrap">./zig-out/bin/gig build-exe --zig-lib-dir ./lib batch.gig</code> and <code>./batch</code>. All four checks should pass silently.</p>
+          <p>The <a href="gig-migration.html">migration guide</a> covers the other changes, including array expressions, cleanup rules and updated syntax. If you’re starting fresh, <a href="install.html">install Gig</a> and try a program that shares one list across two tasks.</p>
+        </section>
+      </article>
+      <nav class="page-pager" aria-label="More release posts">
+        <a href="blog.html">&larr; All posts</a>
+        <a href="gig-0-1.html">Gig v0.1 release &rarr;</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="logo.svg" width="28" height="28" alt="">
+          <span>Gig Programming Language</span>
+        </div>
+        <p>
+          Memory-safe systems programming with structured concurrency. MIT License.
+        </p>
+        <p>
+          No JavaScript, animations, cookies or trackers.
+        </p>
+      </div>
+
+      <div>
+        <p class="footer-heading">Explore Gig</p>
+        <ul class="footer-links">
+          <li><a href="install.html">Install</a></li>
+          <li><a href="docs.html">Documentation</a> &middot; <a href="gig-migration.html">v0.1 &rarr; v0.2</a></li>
+          <li><a href="source.html">Source</a></li>
+          <li><a href="support.html">Support &amp; Sponsors</a></li>
+          <li><a href="blog.html">Blog</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-heading">About Gig</p>
+        <p>
+          Created by <strong>Dr Maxim Orlovsky</strong>.<br>
+          &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
+        </p>
+        <p>
+          <a href="https://github.com/GigLang/gig">github.com/GigLang/gig</a> &middot;
+          <a href="https://x.com/Gig_Lang">@Gig_Lang on X</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

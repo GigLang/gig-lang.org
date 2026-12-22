@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rust vs. Gig in six examples</title>
+  <meta name="description" content="Build a packet inspector. Borrow a payload, hand off a packet, then share it across tasks and count the results.">
+  <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
+  <meta name="theme-color" content="#16a34a">
+  <link rel="canonical" href="https://gig-lang.org/rust-vs-gig.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Gig Programming Language">
+  <meta property="og:title" content="Rust vs. Gig in six examples">
+  <meta property="og:description" content="Build a packet inspector. Borrow a payload, hand off a packet, then share it across tasks and count the results.">
+  <meta property="og:url" content="https://gig-lang.org/rust-vs-gig.html">
+  <meta property="og:image" content="https://gig-lang.org/og/rust-vs-gig.png">
+  <meta property="og:image:secure_url" content="https://gig-lang.org/og/rust-vs-gig.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Rust and Gig side by side. Read a packet without copying it.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Rust vs. Gig in six examples">
+  <meta name="twitter:description" content="Build a packet inspector. Borrow a payload, hand off a packet, then share it across tasks and count the results.">
+  <meta name="twitter:image" content="https://gig-lang.org/og/rust-vs-gig.png">
+  <meta name="twitter:image:alt" content="Rust and Gig side by side. Read a packet without copying it.">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-brand" href="index.html">
+        <img class="topbar-logo" src="logo.svg" width="34" height="34" alt="">
+        <span class="topbar-title">Gig</span>
+        <span class="topbar-badge">v0.2</span>
+      </a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="index.html" aria-current="page">Overview</a>
+        <a href="source.html">Source</a>
+        <a href="install.html">Install</a>
+        <a href="support.html">Sponsor</a>
+        <div class="nav-dropdown">
+          <a href="docs.html" class="nav-dropdown-trigger">Docs &#9662;</a>
+          <div class="nav-dropdown-menu" aria-label="Documentation subsections">
+            <a href="docs.html">Docs Overview</a>
+            <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+            <a href="gig-migration.html">v0.1 &rarr; v0.2 Migration</a>
+            <a href="gig-keywords.html">Gig Keywords</a>
+            <a href="zig-keywords.html">Zig Keywords</a>
+            <a href="gig-vs-zig.html">Architecture</a>
+            <a href="stdlib.html">Stdlib</a>
+            <a href="status.html">Status</a>
+          </div>
+        </div>
+        <a href="blog.html">Blog</a>
+      </nav>
+      <details class="topbar-menu">
+        <summary class="topbar-menu-btn">Menu</summary>
+        <nav class="topbar-menu-panel" aria-label="Mobile navigation">
+          <a href="index.html" aria-current="page">Overview</a>
+          <a href="source.html">Source</a>
+          <a href="install.html">Install</a>
+          <a href="support.html">Sponsor</a>
+          <a href="docs.html">Docs</a>
+          <a href="blog.html">Blog</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <section class="doc-banner">
+    <div class="wrap">
+      <h1>Rust vs. Gig in six examples</h1>
+      <p class="doc-meta"><a href="index.html#comparisons">Compare languages</a> &middot; Rust 2021 edition · Gig v0.2</p>
+      <p class="doc-lead">Build a packet inspector. Borrow a payload, hand off a packet, then share it across tasks and count the results.</p>
+    </div>
+  </section>
+
+  <main class="wrap page-main">
+    <p class="section-intro">Both languages check ownership before your code runs. The differences show up when you store a reference, change a value or send work to another thread. These examples use Rust’s standard library and Gig’s built-in task scopes.</p>
+    <nav class="section-intro" aria-label="Jump to examples">
+      <a href="#view">Memory safety</a> &middot;
+      <a href="#share">Structured concurrency</a> &middot;
+      <a href="#run">Run the examples</a>
+    </nav>
+
+    <section id="view">
+      <h2>1. Read a packet without copying it</h2>
+      <p>The first byte is a header. Keep a view of the remaining bytes so the parser can inspect them in place.</p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">Rust</div>
+          <pre><code class="language-rust"><span class="hl-kw">use</span> std::thread;
+<span class="hl-kw">use</span> std::sync::<span class="hl-type">Mutex</span>;
+
+<span class="hl-cmt">// The view borrows its caller’s bytes.</span>
+<span class="hl-kw">struct</span> <span class="hl-type">Payload</span>&lt;'a&gt; {
+    bytes: &amp;'a [<span class="hl-type">u8</span>],
+}
+
+<span class="hl-kw">fn</span> <span class="hl-fn">payload</span>(packet: &amp;[<span class="hl-type">u8</span>]) -&gt; <span class="hl-type">Payload</span>&lt;'_&gt; {
+    <span class="hl-cmt">// Caller checked for a header.</span>
+    <span class="hl-type">Payload</span> { bytes: &amp;packet[<span class="hl-lit">1</span>..] }
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">const</span> std = <span class="hl-bi">@import</span>(<span class="hl-str">"std"</span>);
+
+<span class="hl-cmt">// A slice is a read-only view.</span>
+<span class="hl-kw">const</span> <span class="hl-type">Payload</span> = <span class="hl-kw">struct</span> { bytes: []<span class="hl-type">u8</span> };
+
+<span class="hl-kw">fn</span> <span class="hl-fn">payload</span>(packet: []<span class="hl-type">u8</span>) <span class="hl-type">Payload</span> {
+    <span class="hl-cmt">// Gig tracks the source here.</span>
+    <span class="hl-kw">return</span> .{ .bytes = packet[<span class="hl-lit">1</span>..] };
+}</code></pre>
+        </div>
+      </div>
+      <p>Rust names the lifetime on the struct. The function leaves it for Rust to infer from the input. Gig tracks the source of this borrow without a lifetime parameter on the struct. Both examples require a nonempty packet.</p>
+    </section>
+
+    <section id="change">
+      <h2>2. Update a count after reading it</h2>
+      <p>Count how many payload bytes are zero. Only the counter needs to change.</p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">Rust</div>
+          <pre><code class="language-rust"><span class="hl-kw">fn</span> <span class="hl-fn">zeros</span>(bytes: &amp;[<span class="hl-type">u8</span>]) -&gt; <span class="hl-type">usize</span> {
+    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> count = <span class="hl-lit">0</span>;
+    <span class="hl-kw">for</span> &amp;byte <span class="hl-kw">in</span> bytes {
+        <span class="hl-kw">if</span> byte == <span class="hl-lit">0</span> {
+            <span class="hl-cmt">// One exclusive writer.</span>
+            <span class="hl-kw">let</span> next = &amp;<span class="hl-kw">mut</span> count;
+            *next += <span class="hl-lit">1</span>;
+        }
+    }
+    count
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">zeros</span>(bytes: []<span class="hl-type">u8</span>) <span class="hl-type">usize</span> {
+    <span class="hl-kw">var</span> count: <span class="hl-type">usize</span> = <span class="hl-lit">0</span>;
+    <span class="hl-kw">for</span> (bytes) |byte| {
+        <span class="hl-cmt">// Only count changes.</span>
+        <span class="hl-kw">if</span> (byte == <span class="hl-lit">0</span>) count += <span class="hl-lit">1</span>;
+    }
+    <span class="hl-kw">return</span> count;
+}</code></pre>
+        </div>
+      </div>
+      <p>Rust can update <code>count</code> directly too. The explicit borrow shows a choice you have in Rust when passing a counter to a helper. In Gig a helper can return a new count. The compiler prevents a local update while a read-only borrow is still in use.</p>
+    </section>
+
+    <section id="handoff">
+      <h2>3. Hand a packet to the next stage</h2>
+      <p>Mark the packet as inspected and hand it back to the caller. The original owner must stop using it.</p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">Rust</div>
+          <pre><code class="language-rust"><span class="hl-kw">struct</span> <span class="hl-type">Packet</span> {
+    bytes: [<span class="hl-type">u8</span>; <span class="hl-lit">4</span>],
+    checked: <span class="hl-type">bool</span>,
+}
+
+<span class="hl-kw">fn</span> <span class="hl-fn">mark</span>(<span class="hl-kw">mut</span> packet: <span class="hl-type">Packet</span>) -&gt; <span class="hl-type">Packet</span> {
+    <span class="hl-cmt">// Packet does not implement Copy.</span>
+    packet.checked = <span class="hl-lit">true</span>;
+    packet
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">const</span> <span class="hl-type">Packet</span> = <span class="hl-kw">struct</span> {
+    bytes: [<span class="hl-lit">4</span>]<span class="hl-type">u8</span>,
+    checked: <span class="hl-type">bool</span>,
+};
+
+<span class="hl-kw">fn</span> <span class="hl-fn">mark</span>(packet: <span class="hl-kw-gig">unique</span> <span class="hl-type">Packet</span>) <span class="hl-kw-gig">unique</span> <span class="hl-type">Packet</span> {
+    <span class="hl-cmt">// Replace only the flag.</span>
+    <span class="hl-kw">return</span> <span class="hl-kw-gig">with</span>(<span class="hl-kw-gig">move</span> packet, .{ .checked = <span class="hl-lit">true</span> });
+}</code></pre>
+        </div>
+      </div>
+      <p>Calling <code>mark(packet)</code> moves this Rust value because the type has no <code>Copy</code> implementation. Gig puts the ownership rule on <code>unique Packet</code>. In both programs you continue with the returned packet.</p>
+    </section>
+
+    <section id="share">
+      <h2>4. Give two readers the same packet</h2>
+      <p>One task checks the header. Another checks the flag. Both can finish before the packet’s storage disappears.</p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">Rust</div>
+          <pre><code class="language-rust"><span class="hl-kw">fn</span> <span class="hl-fn">inspect</span>(packet: &amp;<span class="hl-type">Packet</span>) {
+    thread::<span class="hl-fn">scope</span>(|s| {
+        <span class="hl-cmt">// Both borrow the packet.</span>
+        s.<span class="hl-fn">spawn</span>(|| <span class="hl-fn">assert_eq</span>!(packet.bytes[<span class="hl-lit">0</span>], <span class="hl-lit">1</span>));
+        s.<span class="hl-fn">spawn</span>(|| <span class="hl-fn">assert</span>!(packet.checked));
+    }); <span class="hl-cmt">// Rust joins both threads here.</span>
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">header</span>(p: <span class="hl-kw-gig">frozen</span> <span class="hl-type">Packet</span>) <span class="hl-kw">void</span> {
+    std.debug.<span class="hl-fn">assert</span>(p.bytes[<span class="hl-lit">0</span>] == <span class="hl-lit">1</span>);
+}
+
+<span class="hl-kw">fn</span> <span class="hl-fn">flag</span>(p: <span class="hl-kw-gig">frozen</span> <span class="hl-type">Packet</span>) <span class="hl-kw">void</span> {
+    std.debug.<span class="hl-fn">assert</span>(p.checked);
+}
+
+<span class="hl-kw">fn</span> <span class="hl-fn">inspect</span>(packet: <span class="hl-kw-gig">unique</span> <span class="hl-type">Packet</span>) <span class="hl-kw">void</span> {
+    <span class="hl-cmt">// Give up write access.</span>
+    <span class="hl-kw">const</span> p = <span class="hl-kw-gig">freeze</span>(<span class="hl-kw-gig">move</span> packet);
+    <span class="hl-kw-gig">scope</span> {
+        _ = <span class="hl-kw-gig">spawn</span> <span class="hl-fn">header</span>(p);
+        _ = <span class="hl-kw-gig">spawn</span> <span class="hl-fn">flag</span>(p);
+    }
+}</code></pre>
+        </div>
+      </div>
+      <p>Rust’s scoped threads borrow the original packet without a reference count. The caller can change it again after the borrows end. Gig’s <code>freeze</code> consumes the owner and makes this packet read-only for good. A shorter-lived read-only borrow also works when the owner must keep the data.</p>
+    </section>
+
+    <section id="results">
+      <h2>5. Collect independent results</h2>
+      <p>Split a packet in half. Both tasks count zero bytes, and the parent combines their results without a shared counter.</p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">Rust</div>
+          <pre><code class="language-rust"><span class="hl-kw">fn</span> <span class="hl-fn">parallel_count</span>(bytes: &amp;[<span class="hl-type">u8</span>]) -&gt; <span class="hl-type">usize</span> {
+    <span class="hl-kw">let</span> (left, right) = bytes.<span class="hl-fn">split_at</span>(bytes.<span class="hl-fn">len</span>() / <span class="hl-lit">2</span>);
+    thread::<span class="hl-fn">scope</span>(|s| {
+        <span class="hl-kw">let</span> a = s.<span class="hl-fn">spawn</span>(|| <span class="hl-fn">zeros</span>(left));
+        <span class="hl-kw">let</span> b = s.<span class="hl-fn">spawn</span>(|| <span class="hl-fn">zeros</span>(right));
+        <span class="hl-cmt">// Rethrow worker panics.</span>
+        a.<span class="hl-fn">join</span>().<span class="hl-fn">unwrap</span>() + b.<span class="hl-fn">join</span>().<span class="hl-fn">unwrap</span>()
+    })
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">parallelCount</span>(bytes: []<span class="hl-type">u8</span>) <span class="hl-type">usize</span> {
+    <span class="hl-kw">const</span> mid = bytes.len / <span class="hl-lit">2</span>;
+    <span class="hl-kw">const</span> a, <span class="hl-kw">const</span> b = <span class="hl-kw-gig">scope</span> count: {
+        <span class="hl-cmt">// Start both before waiting.</span>
+        <span class="hl-kw">break</span> :count <span class="hl-kw-gig">join</span> .{
+            <span class="hl-kw-gig">spawn</span> <span class="hl-fn">zeros</span>(bytes[<span class="hl-lit">0</span>..mid]),
+            <span class="hl-kw-gig">spawn</span> <span class="hl-fn">zeros</span>(bytes[mid..]),
+        };
+    };
+    <span class="hl-kw">return</span> a + b;
+}</code></pre>
+        </div>
+      </div>
+      <p>Rust’s handles let the parent decide when to collect each result. Gig’s grouped join returns values in the order listed. The bare Gig scope uses lightweight tasks. For CPU work on separate OS threads, use <code>scope(io)</code> with a threaded provider. Splitting four bytes here makes the output easy to check.</p>
+    </section>
+
+    <section id="counter">
+      <h2>6. Protect a shared counter</h2>
+      <p>Sometimes a live total matters. Give two workers access to one counter and make each increment exclusive.</p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">Rust</div>
+          <pre><code class="language-rust"><span class="hl-kw">fn</span> <span class="hl-fn">record</span>(counter: &amp;<span class="hl-type">Mutex</span>&lt;<span class="hl-type">u64</span>&gt;) {
+    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> guard = counter.<span class="hl-fn">lock</span>().<span class="hl-fn">unwrap</span>();
+    *guard += <span class="hl-lit">1</span>;
+    <span class="hl-cmt">// Drop the guard to unlock.</span>
+}
+
+<span class="hl-kw">fn</span> <span class="hl-fn">recorded</span>() -&gt; <span class="hl-type">u64</span> {
+    <span class="hl-kw">let</span> counter = <span class="hl-type">Mutex</span>::<span class="hl-fn">new</span>(<span class="hl-lit">0</span>);
+    thread::<span class="hl-fn">scope</span>(|s| {
+        s.<span class="hl-fn">spawn</span>(|| <span class="hl-fn">record</span>(&amp;counter));
+        s.<span class="hl-fn">spawn</span>(|| <span class="hl-fn">record</span>(&amp;counter));
+    });
+    counter.<span class="hl-fn">into_inner</span>().<span class="hl-fn">unwrap</span>()
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">const</span> <span class="hl-type">Counter</span> = std.sync.<span class="hl-type">Mutex</span>(<span class="hl-type">u64</span>);
+
+<span class="hl-kw">fn</span> <span class="hl-fn">record</span>(counter: &amp;<span class="hl-type">Counter</span>) <span class="hl-kw">void</span> {
+    <span class="hl-kw">const</span> key, <span class="hl-kw">const</span> n = counter.<span class="hl-fn">acquire</span>();
+    <span class="hl-cmt">// Return the token and new value.</span>
+    counter.<span class="hl-fn">release</span>(<span class="hl-kw-gig">move</span> key, n + <span class="hl-lit">1</span>);
+}
+
+<span class="hl-kw">fn</span> <span class="hl-fn">recorded</span>() !<span class="hl-type">u64</span> {
+    <span class="hl-kw">const</span> counter = <span class="hl-kw">try</span> <span class="hl-type">Counter</span>.<span class="hl-fn">init</span>(
+        std.heap.page_allocator, <span class="hl-lit">0</span>,
+    );
+    <span class="hl-kw-gig">scope</span> {
+        _ = <span class="hl-kw-gig">spawn</span> <span class="hl-fn">record</span>(&amp;counter);
+        _ = <span class="hl-kw-gig">spawn</span> <span class="hl-fn">record</span>(&amp;counter);
+    }
+    <span class="hl-kw">return</span> counter.<span class="hl-fn">intoInner</span>();
+}</code></pre>
+        </div>
+      </div>
+      <p>Rust ties access to a lock guard. This example treats a poisoned lock as a failure. Gig hands out a token that must be consumed by <code>release</code>. Both parents wait until the workers finish before taking the final value out of the mutex.</p>
+    </section>
+
+    <section id="run">
+      <h2>Run the packet inspector</h2>
+      <p>Download the complete programs or combine each column in order, including the entry points below. Each program checks its results and exits silently on success.</p>
+      <p>
+        <a href="examples/packet.rs" download>Download packet.rs</a> &middot;
+        <a href="examples/packet.gig" download>Download packet.gig</a>
+      </p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">Rust</div>
+          <pre><code class="language-rust"><span class="hl-kw">fn</span> <span class="hl-fn">main</span>() {
+    <span class="hl-kw">let</span> packet = <span class="hl-type">Packet</span> {
+        bytes: [<span class="hl-lit">1</span>, <span class="hl-lit">0</span>, <span class="hl-lit">7</span>, <span class="hl-lit">0</span>],
+        checked: <span class="hl-lit">false</span>,
+    };
+    <span class="hl-kw">let</span> body = <span class="hl-fn">payload</span>(&amp;packet.bytes);
+    <span class="hl-fn">assert_eq</span>!(<span class="hl-fn">zeros</span>(body.bytes), <span class="hl-lit">2</span>);
+    <span class="hl-fn">assert_eq</span>!(<span class="hl-fn">parallel_count</span>(&amp;packet.bytes), <span class="hl-lit">2</span>);
+    <span class="hl-kw">let</span> checked = <span class="hl-fn">mark</span>(packet);
+    <span class="hl-fn">inspect</span>(&amp;checked);
+    <span class="hl-fn">assert_eq</span>!(<span class="hl-fn">recorded</span>(), <span class="hl-lit">2</span>);
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-fn">main</span>() !<span class="hl-kw">void</span> {
+    <span class="hl-kw">const</span> packet: <span class="hl-kw-gig">unique</span> <span class="hl-type">Packet</span> = .{
+        .bytes = .{ <span class="hl-lit">1</span>, <span class="hl-lit">0</span>, <span class="hl-lit">7</span>, <span class="hl-lit">0</span> },
+        .checked = <span class="hl-lit">false</span>,
+    };
+    <span class="hl-kw">const</span> body = <span class="hl-fn">payload</span>(&amp;packet.bytes);
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-fn">zeros</span>(body.bytes) == <span class="hl-lit">2</span>);
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-fn">parallelCount</span>(&amp;packet.bytes) == <span class="hl-lit">2</span>);
+    <span class="hl-kw">const</span> checked = <span class="hl-fn">mark</span>(<span class="hl-kw-gig">move</span> packet);
+    <span class="hl-fn">inspect</span>(<span class="hl-kw-gig">move</span> checked);
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-kw">try</span> <span class="hl-fn">recorded</span>() == <span class="hl-lit">2</span>);
+}</code></pre>
+        </div>
+      </div>
+      <p>In the Gig repository, save <code>packet.rs</code> and <code>packet.gig</code>. Run <code class="code-wrap">rustc --edition 2021 packet.rs -o packet-rs</code> and <code>./packet-rs</code>. Then run <code class="code-wrap">./zig-out/bin/gig build-exe --zig-lib-dir ./lib packet.gig</code> and <code>./packet</code>.</p>
+    </section>
+
+    <nav class="page-pager" aria-label="More comparisons">
+      <a href="index.html#rust-vs-gig">&larr; All comparisons</a>
+      <a href="zig-vs-gig.html">Zig vs. Gig &rarr;</a>
+      <a href="c-vs-gig.html">C vs. Gig &rarr;</a>
+      <a href="install.html">Install Gig &rarr;</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="logo.svg" width="28" height="28" alt="">
+          <span>Gig Programming Language</span>
+        </div>
+        <p>
+          Memory-safe systems programming with structured concurrency. MIT License.
+        </p>
+        <p>
+          No JavaScript, animations, cookies or trackers.
+        </p>
+      </div>
+
+      <div>
+        <p class="footer-heading">Explore Gig</p>
+        <ul class="footer-links">
+          <li><a href="install.html">Install</a></li>
+          <li><a href="docs.html">Documentation</a> &middot; <a href="gig-migration.html">v0.1 &rarr; v0.2</a></li>
+          <li><a href="source.html">Source</a></li>
+          <li><a href="support.html">Support &amp; Sponsors</a></li>
+          <li><a href="blog.html">Blog</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-heading">About Gig</p>
+        <p>
+          Created by <strong>Dr Maxim Orlovsky</strong>.<br>
+          &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
+        </p>
+        <p>
+          <a href="https://github.com/GigLang/gig">github.com/GigLang/gig</a> &middot;
+          <a href="https://x.com/Gig_Lang">@Gig_Lang on X</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

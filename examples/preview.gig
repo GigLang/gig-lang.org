@@ -1,0 +1,86 @@
+const std = @import("std");
+const List = std.ArrayList(u8);
+const alloc = std.heap.page_allocator;
+
+fn first(n: u8) !u8 {
+    const empty = List.init(alloc);
+    // Append transfers ownership.
+    const list = try empty.append(n);
+    return list.items()[0];
+}
+
+fn grow() !u8 {
+    const empty = List.init(alloc);
+    const list = try empty.append(7);
+    const view = list.items();
+    const saved = view[0]; // Last read.
+
+    const larger = try list.append(42);
+    // The old view is now invalid.
+    return saved + larger.items()[1];
+}
+
+fn score(src: []u8) !usize {
+    return region tmp done: {
+        const copy = try tmp.dupe(u8, src);
+        var count: usize = 0;
+        for (copy) |px| {
+            if (px != 0) count += 1;
+        }
+        // Only the count leaves.
+        break :done count;
+    };
+}
+
+fn preview(row: []u8) void {
+    std.debug.assert(row[0] == 7);
+}
+
+fn previewThenGrow() !usize {
+    const empty = List.init(alloc);
+    const list = try empty.append(7);
+    scope {
+        _ = spawn preview(list.items());
+    } // The reader has finished.
+
+    const larger = try list.append(42);
+    return larger.items().len;
+}
+
+fn submit(reject: bool) !void {
+    const row = [_]u8{ 7, 42 };
+    scope {
+        _ = spawn preview(&row);
+        // Return requests cancellation.
+        if (reject) return error.BadRow;
+    }
+}
+
+fn readEdge(row: []u8, i: usize) u8 {
+    return row[i];
+}
+
+fn edges() [2]u8 {
+    const row = [_]u8{ 7, 12, 42 };
+    const left, const right = scope pair: {
+        // Start both before waiting.
+        break :pair join .{
+            spawn readEdge(&row, 0),
+            spawn readEdge(&row, 2),
+        };
+    };
+    return .{ left, right };
+}
+
+pub fn main() !void {
+    std.debug.assert(try first(7) == 7);
+    std.debug.assert(try grow() == 49);
+    std.debug.assert(try score(&.{ 0, 7, 42 }) == 2);
+    std.debug.assert(try previewThenGrow() == 2);
+    try submit(false);
+    submit(true) catch |e| {
+        std.debug.assert(e == error.BadRow);
+    };
+    const pair = edges();
+    std.debug.assert(pair[0] == 7 and pair[1] == 42);
+}

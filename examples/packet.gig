@@ -1,0 +1,89 @@
+const std = @import("std");
+
+// A slice is a read-only view.
+const Payload = struct { bytes: []u8 };
+
+fn payload(packet: []u8) Payload {
+    // Gig tracks the source here.
+    return .{ .bytes = packet[1..] };
+}
+
+fn zeros(bytes: []u8) usize {
+    var count: usize = 0;
+    for (bytes) |byte| {
+        // Only count changes.
+        if (byte == 0) count += 1;
+    }
+    return count;
+}
+
+const Packet = struct {
+    bytes: [4]u8,
+    checked: bool,
+};
+
+fn mark(packet: unique Packet) unique Packet {
+    // Replace only the flag.
+    return with(move packet, .{ .checked = true });
+}
+
+fn header(p: frozen Packet) void {
+    std.debug.assert(p.bytes[0] == 1);
+}
+
+fn flag(p: frozen Packet) void {
+    std.debug.assert(p.checked);
+}
+
+fn inspect(packet: unique Packet) void {
+    // Give up write access.
+    const p = freeze(move packet);
+    scope {
+        _ = spawn header(p);
+        _ = spawn flag(p);
+    }
+}
+
+fn parallelCount(bytes: []u8) usize {
+    const mid = bytes.len / 2;
+    const a, const b = scope count: {
+        // Start both before waiting.
+        break :count join .{
+            spawn zeros(bytes[0..mid]),
+            spawn zeros(bytes[mid..]),
+        };
+    };
+    return a + b;
+}
+
+const Counter = std.sync.Mutex(u64);
+
+fn record(counter: &Counter) void {
+    const key, const n = counter.acquire();
+    // Return the token and new value.
+    counter.release(move key, n + 1);
+}
+
+fn recorded() !u64 {
+    const counter = try Counter.init(
+        std.heap.page_allocator, 0,
+    );
+    scope {
+        _ = spawn record(&counter);
+        _ = spawn record(&counter);
+    }
+    return counter.intoInner();
+}
+
+pub fn main() !void {
+    const packet: unique Packet = .{
+        .bytes = .{ 1, 0, 7, 0 },
+        .checked = false,
+    };
+    const body = payload(&packet.bytes);
+    std.debug.assert(zeros(body.bytes) == 2);
+    std.debug.assert(parallelCount(&packet.bytes) == 2);
+    const checked = mark(move packet);
+    inspect(move checked);
+    std.debug.assert(try recorded() == 2);
+}

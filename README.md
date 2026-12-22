@@ -7,6 +7,7 @@ Official website and online documentation for the **[Gig Programming Language](h
 Pure, static HTML5, CSS3, and standalone SVG diagrams — zero JavaScript, zero build step, zero external runtime requests, zero cookies, and zero animations:
 
 - `index.html` — Overview: memory safety & structured concurrency pillars, Zig/Rust/C comparisons, `decaf448` benchmarks, and `lib/std` SLOC metrics
+- `zig-vs-gig.html`, `rust-vs-gig.html`, `c-vs-gig.html` — Six paired examples per language, with entry points and run instructions
 - `install.html` — Compiler build instructions, v0.2 quickstart example, and CLI reference
 - `docs.html` — Documentation hub with subsection directory:
   - `zig-to-gig.html` — Practical side-by-side Zig → Gig v0.2 guide
@@ -18,7 +19,10 @@ Pure, static HTML5, CSS3, and standalone SVG diagrams — zero JavaScript, zero 
   - `status.html` — Subsystem readiness chart and self-hosting roadmap
 - `source.html` — Open-source repositories, compiler tree layout, and verification suites
 - `support.html` — Founding sponsor, institutional stewardship, donors roster, sponsorship enquiries, and Bitcoin donations
-- `blog.html` — Release announcements (v0.1 and v0.2) from UBIDECO Labs
+- `blog.html` — Release index
+  - `gig-0-1.html` — Ownership and structured concurrency in a request handler
+  - `gig-0-2.html` — Checked local updates and grouped joins
+- `examples/` — Downloadable source files for the comparisons. Each file combines one column of examples and its entry point in page order.
 - `style.css` — Shared emerald-accented technical stylesheet
 - `logo.svg` — Official Gig F-clef vector emblem
 - `diagrams/` — Responsive desktop and mobile technical SVG diagrams

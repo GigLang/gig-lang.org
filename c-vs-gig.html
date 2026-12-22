@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C vs. Gig in six examples</title>
+  <meta name="description" content="Process a batch of sensor readings. Keep buffers valid, send work to two workers and handle a failed launch without losing track of the first worker.">
+  <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
+  <meta name="theme-color" content="#16a34a">
+  <link rel="canonical" href="https://gig-lang.org/c-vs-gig.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Gig Programming Language">
+  <meta property="og:title" content="C vs. Gig in six examples">
+  <meta property="og:description" content="Process a batch of sensor readings. Keep buffers valid, send work to two workers and handle a failed launch without losing track of the first worker.">
+  <meta property="og:url" content="https://gig-lang.org/c-vs-gig.html">
+  <meta property="og:image" content="https://gig-lang.org/og/c-vs-gig.png">
+  <meta property="og:image:secure_url" content="https://gig-lang.org/og/c-vs-gig.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="C and Gig side by side. Check for a missing reading.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="C vs. Gig in six examples">
+  <meta name="twitter:description" content="Process a batch of sensor readings. Keep buffers valid, send work to two workers and handle a failed launch without losing track of the first worker.">
+  <meta name="twitter:image" content="https://gig-lang.org/og/c-vs-gig.png">
+  <meta name="twitter:image:alt" content="C and Gig side by side. Check for a missing reading.">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-brand" href="index.html">
+        <img class="topbar-logo" src="logo.svg" width="34" height="34" alt="">
+        <span class="topbar-title">Gig</span>
+        <span class="topbar-badge">v0.2</span>
+      </a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="index.html" aria-current="page">Overview</a>
+        <a href="source.html">Source</a>
+        <a href="install.html">Install</a>
+        <a href="support.html">Sponsor</a>
+        <div class="nav-dropdown">
+          <a href="docs.html" class="nav-dropdown-trigger">Docs &#9662;</a>
+          <div class="nav-dropdown-menu" aria-label="Documentation subsections">
+            <a href="docs.html">Docs Overview</a>
+            <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+            <a href="gig-migration.html">v0.1 &rarr; v0.2 Migration</a>
+            <a href="gig-keywords.html">Gig Keywords</a>
+            <a href="zig-keywords.html">Zig Keywords</a>
+            <a href="gig-vs-zig.html">Architecture</a>
+            <a href="stdlib.html">Stdlib</a>
+            <a href="status.html">Status</a>
+          </div>
+        </div>
+        <a href="blog.html">Blog</a>
+      </nav>
+      <details class="topbar-menu">
+        <summary class="topbar-menu-btn">Menu</summary>
+        <nav class="topbar-menu-panel" aria-label="Mobile navigation">
+          <a href="index.html" aria-current="page">Overview</a>
+          <a href="source.html">Source</a>
+          <a href="install.html">Install</a>
+          <a href="support.html">Sponsor</a>
+          <a href="docs.html">Docs</a>
+          <a href="blog.html">Blog</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <section class="doc-banner">
+    <div class="wrap">
+      <h1>C vs. Gig in six examples</h1>
+      <p class="doc-meta"><a href="index.html#comparisons">Compare languages</a> &middot; C11 with POSIX threads · Gig v0.2</p>
+      <p class="doc-lead">Process a batch of sensor readings. Keep buffers valid, send work to two workers and handle a failed launch without losing track of the first worker.</p>
+    </div>
+  </section>
+
+  <main class="wrap page-main">
+    <p class="section-intro">C lets you express the lifetime of a buffer through the way you organize your program. Gig checks those relationships in safe code. Start with a four-byte sample and follow it across a thread boundary.</p>
+    <nav class="section-intro" aria-label="Jump to examples">
+      <a href="#bounds">Memory safety</a> &middot;
+      <a href="#worker">Structured concurrency</a> &middot;
+      <a href="#run">Run the examples</a>
+    </nav>
+
+    <section id="bounds">
+      <h2>1. Check for a missing reading</h2>
+      <p>A caller asks for the first reading. Empty input is a normal case, and a reading of zero is valid.</p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">C</div>
+          <pre><code class="language-c">#include &lt;assert.h&gt;
+#include &lt;pthread.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+<span class="hl-kw">static</span> <span class="hl-type">int</span> <span class="hl-fn">first</span>(<span class="hl-kw">const</span> <span class="hl-type">uint8_t</span> *p, <span class="hl-type">size_t</span> n) {
+    <span class="hl-cmt">// Reserve -1 for an empty batch.</span>
+    <span class="hl-kw">if</span> (n == <span class="hl-lit">0</span>) <span class="hl-kw">return</span> -<span class="hl-lit">1</span>;
+    <span class="hl-kw">return</span> p[<span class="hl-lit">0</span>];
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">const</span> std = <span class="hl-bi">@import</span>(<span class="hl-str">"std"</span>);
+
+<span class="hl-kw">fn</span> <span class="hl-fn">first</span>(samples: []<span class="hl-type">u8</span>) ?<span class="hl-type">u8</span> {
+    <span class="hl-cmt">// The slice carries its length.</span>
+    <span class="hl-kw">if</span> (samples.len == <span class="hl-lit">0</span>) <span class="hl-kw">return</span> <span class="hl-lit">null</span>;
+    <span class="hl-kw">return</span> samples[<span class="hl-lit">0</span>];
+}</code></pre>
+        </div>
+      </div>
+      <p>C needs the pointer and length to agree. This function uses an integer wide enough to hold every byte plus a sentinel. Gig packages the address and length in a slice and expresses the missing value with <code>?u8</code>. Both versions check before indexing.</p>
+    </section>
+
+    <section id="sum">
+      <h2>2. Accumulate readings without changing them</h2>
+      <p>A worker will need a sum. Make it possible to reuse the same function in a plain loop and in a task.</p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">C</div>
+          <pre><code class="language-c"><span class="hl-kw">static</span> <span class="hl-type">uint64_t</span> <span class="hl-fn">sum</span>(<span class="hl-kw">const</span> <span class="hl-type">uint8_t</span> *p, <span class="hl-type">size_t</span> n) {
+    <span class="hl-type">uint64_t</span> total = <span class="hl-lit">0</span>;
+    <span class="hl-cmt">// The caller supplies the length.</span>
+    <span class="hl-kw">for</span> (<span class="hl-type">size_t</span> i = <span class="hl-lit">0</span>; i &lt; n; i++) {
+        total += p[i];
+    }
+    <span class="hl-kw">return</span> total;
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">sum</span>(samples: []<span class="hl-type">u8</span>) <span class="hl-type">u64</span> {
+    <span class="hl-kw">var</span> total: <span class="hl-type">u64</span> = <span class="hl-lit">0</span>;
+    <span class="hl-cmt">// Read only this slice.</span>
+    <span class="hl-kw">for</span> (samples) |value| {
+        total += value;
+    }
+    <span class="hl-kw">return</span> total;
+}</code></pre>
+        </div>
+      </div>
+      <p>Both versions keep the total local. C’s <code>const</code> prevents writes through this pointer. A Gig slice is read-only, and the compiler also checks that its owner stays valid during the read.</p>
+    </section>
+
+    <section id="copy">
+      <h2>3. Give temporary storage a clear end</h2>
+      <p>Take a private copy of a batch and return its sum. Real filters might need a snapshot for several passes. This small example isolates the cleanup.</p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">C</div>
+          <pre><code class="language-c"><span class="hl-kw">static</span> <span class="hl-type">int</span> <span class="hl-fn">snapshot</span>(<span class="hl-kw">const</span> <span class="hl-type">uint8_t</span> *p, <span class="hl-type">size_t</span> n,
+                    <span class="hl-type">uint64_t</span> *out) {
+    <span class="hl-kw">if</span> (n == <span class="hl-lit">0</span>) {
+        *out = <span class="hl-lit">0</span>;
+        <span class="hl-kw">return</span> <span class="hl-lit">0</span>;
+    }
+    <span class="hl-type">uint8_t</span> *copy = <span class="hl-fn">malloc</span>(n);
+    <span class="hl-kw">if</span> (!copy) <span class="hl-kw">return</span> -<span class="hl-lit">1</span>;
+    <span class="hl-fn">memcpy</span>(copy, p, n);
+    *out = <span class="hl-fn">sum</span>(copy, n);
+    <span class="hl-fn">free</span>(copy); <span class="hl-cmt">// Last use was above.</span>
+    <span class="hl-kw">return</span> <span class="hl-lit">0</span>;
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">snapshot</span>(samples: []<span class="hl-type">u8</span>) !<span class="hl-type">u64</span> {
+    <span class="hl-kw">if</span> (samples.len == <span class="hl-lit">0</span>) <span class="hl-kw">return</span> <span class="hl-lit">0</span>;
+    <span class="hl-kw">return</span> <span class="hl-kw-gig">region</span> scratch done: {
+        <span class="hl-kw">const</span> copy = <span class="hl-kw">try</span> scratch.<span class="hl-fn">dupe</span>(<span class="hl-type">u8</span>, samples);
+        <span class="hl-cmt">// Return only the total.</span>
+        <span class="hl-kw">break</span> :done <span class="hl-fn">sum</span>(copy);
+    };
+}</code></pre>
+        </div>
+      </div>
+      <p>In C, a new error path after allocation needs to reach <code>free</code> too. Gig releases region storage on exit, including an error return. Try returning the temporary slice from a function with a slice result and Gig will reject the escape.</p>
+    </section>
+
+    <section id="worker">
+      <h2>4. Pass a batch to a worker</h2>
+      <p>A POSIX thread accepts one pointer and returns a pointer. Package the input and output together. Gig can use the original sum function as a task.</p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">C</div>
+          <pre><code class="language-c"><span class="hl-kw">struct</span> <span class="hl-type">Job</span> {
+    <span class="hl-kw">const</span> <span class="hl-type">uint8_t</span> *data;
+    <span class="hl-type">size_t</span> len;
+    <span class="hl-type">uint64_t</span> result;
+};
+
+<span class="hl-kw">static</span> <span class="hl-kw">void</span> *<span class="hl-fn">worker</span>(<span class="hl-kw">void</span> *arg) {
+    <span class="hl-kw">struct</span> <span class="hl-type">Job</span> *job = arg;
+    <span class="hl-cmt">// Only this worker writes its result.</span>
+    job-&gt;result = <span class="hl-fn">sum</span>(job-&gt;data, job-&gt;len);
+    <span class="hl-kw">return</span> <span class="hl-lit">NULL</span>;
+}
+
+<span class="hl-kw">static</span> <span class="hl-kw">void</span> <span class="hl-fn">finish</span>(<span class="hl-type">pthread_t</span> t) {
+    <span class="hl-cmt">// Stop if the join fails.</span>
+    <span class="hl-kw">if</span> (<span class="hl-fn">pthread_join</span>(t, <span class="hl-lit">NULL</span>) != <span class="hl-lit">0</span>) <span class="hl-fn">abort</span>();
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">oneWorker</span>(samples: []<span class="hl-type">u8</span>) <span class="hl-type">u64</span> {
+    <span class="hl-kw">return</span> <span class="hl-kw-gig">scope</span> done: {
+        <span class="hl-kw">const</span> task = <span class="hl-kw-gig">spawn</span> <span class="hl-fn">sum</span>(samples);
+        <span class="hl-cmt">// Read the task’s result.</span>
+        <span class="hl-kw">break</span> :done <span class="hl-kw-gig">join</span> task;
+    };
+}</code></pre>
+        </div>
+      </div>
+      <p>The C parent must keep the job and the bytes alive until the join succeeds. This small program stops on an unexpected join failure. Gig checks the task’s borrow and keeps the handle inside the scope. The next example shows where the C parent waits.</p>
+    </section>
+
+    <section id="early">
+      <h2>5. Reject a batch while work is in flight</h2>
+      <p>Imagine a validation result arrives after work has started. The parent must be able to discard the result safely.</p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">C</div>
+          <pre><code class="language-c"><span class="hl-kw">static</span> <span class="hl-type">int</span> <span class="hl-fn">accept_batch</span>(<span class="hl-kw">struct</span> <span class="hl-type">Job</span> *job, <span class="hl-type">int</span> valid) {
+    <span class="hl-type">pthread_t</span> t;
+    <span class="hl-type">int</span> err = <span class="hl-fn">pthread_create</span>(&amp;t, <span class="hl-lit">NULL</span>, worker, job);
+    <span class="hl-kw">if</span> (err) <span class="hl-kw">return</span> err;
+
+    <span class="hl-cmt">// Even a rejected batch needs a join.</span>
+    <span class="hl-fn">finish</span>(t);
+    <span class="hl-kw">if</span> (!valid) <span class="hl-kw">return</span> -<span class="hl-lit">1</span>;
+    <span class="hl-kw">return</span> <span class="hl-lit">0</span>;
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">acceptBatch</span>(samples: []<span class="hl-type">u8</span>, valid: <span class="hl-type">bool</span>) !<span class="hl-type">u64</span> {
+    <span class="hl-kw">return</span> <span class="hl-kw-gig">scope</span> done: {
+        <span class="hl-kw">const</span> task = <span class="hl-kw-gig">spawn</span> <span class="hl-fn">sum</span>(samples);
+        <span class="hl-cmt">// Request cancellation on exit.</span>
+        <span class="hl-kw">if</span> (!valid) <span class="hl-kw">return</span> error.<span class="hl-type">Rejected</span>;
+        <span class="hl-kw">break</span> :done <span class="hl-kw-gig">join</span> task;
+    };
+}</code></pre>
+        </div>
+      </div>
+      <p>The C version deliberately waits even when it will discard the result. Gig requests cancellation and waits before leaving. Cancellation is cooperative. A running sum can finish before it observes a request, so avoid relying on cancellation to undo side effects.</p>
+    </section>
+
+    <section id="split">
+      <h2>6. Handle a partial launch</h2>
+      <p>Split the batch into two jobs. In C, consider what happens if the first thread starts and the second one fails to start.</p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">C</div>
+          <pre><code class="language-c"><span class="hl-kw">static</span> <span class="hl-type">int</span> <span class="hl-fn">split</span>(<span class="hl-kw">const</span> <span class="hl-type">uint8_t</span> *p, <span class="hl-type">size_t</span> n,
+                 <span class="hl-type">uint64_t</span> *out) {
+    <span class="hl-type">size_t</span> mid = n / <span class="hl-lit">2</span>;
+    <span class="hl-kw">struct</span> <span class="hl-type">Job</span> a = {p, mid, <span class="hl-lit">0</span>};
+    <span class="hl-kw">struct</span> <span class="hl-type">Job</span> b = {p + mid, n - mid, <span class="hl-lit">0</span>};
+    <span class="hl-type">pthread_t</span> left, right;
+
+    <span class="hl-type">int</span> err = <span class="hl-fn">pthread_create</span>(&amp;left, <span class="hl-lit">NULL</span>, worker, &amp;a);
+    <span class="hl-kw">if</span> (err) <span class="hl-kw">return</span> err;
+    err = <span class="hl-fn">pthread_create</span>(&amp;right, <span class="hl-lit">NULL</span>, worker, &amp;b);
+    <span class="hl-cmt">// Always wait for the first thread.</span>
+    <span class="hl-fn">finish</span>(left);
+    <span class="hl-kw">if</span> (err) <span class="hl-kw">return</span> err;
+    <span class="hl-fn">finish</span>(right);
+    *out = a.result + b.result;
+    <span class="hl-kw">return</span> <span class="hl-lit">0</span>;
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">split</span>(io: std.<span class="hl-type">Io</span>, samples: []<span class="hl-type">u8</span>) <span class="hl-type">u64</span> {
+    <span class="hl-kw">const</span> mid = samples.len / <span class="hl-lit">2</span>;
+    <span class="hl-kw">const</span> a, <span class="hl-kw">const</span> b = <span class="hl-kw-gig">scope</span>(io) pair: {
+        <span class="hl-cmt">// Both jobs stay in scope.</span>
+        <span class="hl-kw">break</span> :pair <span class="hl-kw-gig">join</span> .{
+            <span class="hl-kw-gig">spawn</span> <span class="hl-fn">sum</span>(samples[<span class="hl-lit">0</span>..mid]),
+            <span class="hl-kw-gig">spawn</span> <span class="hl-fn">sum</span>(samples[mid..]),
+        };
+    };
+    <span class="hl-kw">return</span> a + b;
+}</code></pre>
+        </div>
+      </div>
+      <p>Both functions read disjoint halves of a valid array. In C, moving the second error check above <code>finish(left)</code> could leave the first thread using a dead stack frame. Gig’s scope takes care of waiting. The I/O provider below selects OS threads.</p>
+    </section>
+
+    <section id="run">
+      <h2>Run the sensor checks</h2>
+      <p>Download the complete programs or combine each column in order, including the entry points below. Each program checks its results and exits silently on success.</p>
+      <p>
+        <a href="examples/sensor.c" download>Download sensor.c</a> &middot;
+        <a href="examples/sensor.gig" download>Download sensor.gig</a>
+      </p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">C</div>
+          <pre><code class="language-c"><span class="hl-type">int</span> <span class="hl-fn">main</span>(<span class="hl-kw">void</span>) {
+    <span class="hl-kw">const</span> <span class="hl-type">uint8_t</span> data[] = {<span class="hl-lit">0</span>, <span class="hl-lit">10</span>, <span class="hl-lit">20</span>, <span class="hl-lit">30</span>};
+    <span class="hl-type">uint64_t</span> total = <span class="hl-lit">0</span>;
+    <span class="hl-fn">assert</span>(<span class="hl-fn">first</span>(data, <span class="hl-lit">0</span>) == -<span class="hl-lit">1</span>);
+    <span class="hl-fn">assert</span>(<span class="hl-fn">first</span>(data, <span class="hl-lit">4</span>) == <span class="hl-lit">0</span>);
+    <span class="hl-fn">assert</span>(<span class="hl-fn">snapshot</span>(data, <span class="hl-lit">4</span>, &amp;total) == <span class="hl-lit">0</span>);
+    <span class="hl-fn">assert</span>(total == <span class="hl-lit">60</span>);
+
+    <span class="hl-kw">struct</span> <span class="hl-type">Job</span> job = {data, <span class="hl-lit">4</span>, <span class="hl-lit">0</span>};
+    <span class="hl-fn">assert</span>(<span class="hl-fn">accept_batch</span>(&amp;job, <span class="hl-lit">1</span>) == <span class="hl-lit">0</span>);
+    <span class="hl-fn">assert</span>(job.result == <span class="hl-lit">60</span>);
+    <span class="hl-fn">assert</span>(<span class="hl-fn">accept_batch</span>(&amp;job, <span class="hl-lit">0</span>) == -<span class="hl-lit">1</span>);
+    <span class="hl-fn">assert</span>(<span class="hl-fn">split</span>(data, <span class="hl-lit">4</span>, &amp;total) == <span class="hl-lit">0</span>);
+    <span class="hl-fn">assert</span>(total == <span class="hl-lit">60</span>);
+    <span class="hl-kw">return</span> <span class="hl-lit">0</span>;
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-fn">main</span>() !<span class="hl-kw">void</span> {
+    <span class="hl-kw">const</span> data = [_]<span class="hl-type">u8</span>{ <span class="hl-lit">0</span>, <span class="hl-lit">10</span>, <span class="hl-lit">20</span>, <span class="hl-lit">30</span> };
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-fn">first</span>(data[<span class="hl-lit">0</span>..<span class="hl-lit">0</span>]) == <span class="hl-lit">null</span>);
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-fn">first</span>(&amp;data).? == <span class="hl-lit">0</span>);
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-kw">try</span> <span class="hl-fn">snapshot</span>(&amp;data) == <span class="hl-lit">60</span>);
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-fn">oneWorker</span>(&amp;data) == <span class="hl-lit">60</span>);
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-kw">try</span> <span class="hl-fn">acceptBatch</span>(&amp;data, <span class="hl-lit">true</span>) == <span class="hl-lit">60</span>);
+    <span class="hl-kw">const</span> rejected = <span class="hl-fn">acceptBatch</span>(&amp;data, <span class="hl-lit">false</span>) <span class="hl-kw">catch</span> <span class="hl-lit">0</span>;
+    std.debug.<span class="hl-fn">assert</span>(rejected == <span class="hl-lit">0</span>);
+
+    <span class="hl-kw">const</span> th = std.<span class="hl-type">Io</span>.<span class="hl-type">Threaded</span>.<span class="hl-fn">init</span>();
+    <span class="hl-kw">defer</span> th.<span class="hl-fn">deinit</span>();
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-fn">split</span>(th.<span class="hl-fn">io</span>(), &amp;data) == <span class="hl-lit">60</span>);
+}</code></pre>
+        </div>
+      </div>
+      <p>On a POSIX system, keep assertions enabled. Save the files as <code>sensor.c</code> and <code>sensor.gig</code> in the Gig repository. Run <code class="code-wrap">cc -std=c11 -pthread sensor.c -o sensor-c</code> and <code>./sensor-c</code>. Then run <code class="code-wrap">./zig-out/bin/gig build-exe --zig-lib-dir ./lib sensor.gig</code> and <code>./sensor</code>.</p>
+    </section>
+
+    <nav class="page-pager" aria-label="More comparisons">
+      <a href="index.html#c-vs-gig">&larr; All comparisons</a>
+      <a href="zig-vs-gig.html">Zig vs. Gig &rarr;</a>
+      <a href="rust-vs-gig.html">Rust vs. Gig &rarr;</a>
+      <a href="install.html">Install Gig &rarr;</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="logo.svg" width="28" height="28" alt="">
+          <span>Gig Programming Language</span>
+        </div>
+        <p>
+          Memory-safe systems programming with structured concurrency. MIT License.
+        </p>
+        <p>
+          No JavaScript, animations, cookies or trackers.
+        </p>
+      </div>
+
+      <div>
+        <p class="footer-heading">Explore Gig</p>
+        <ul class="footer-links">
+          <li><a href="install.html">Install</a></li>
+          <li><a href="docs.html">Documentation</a> &middot; <a href="gig-migration.html">v0.1 &rarr; v0.2</a></li>
+          <li><a href="source.html">Source</a></li>
+          <li><a href="support.html">Support &amp; Sponsors</a></li>
+          <li><a href="blog.html">Blog</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-heading">About Gig</p>
+        <p>
+          Created by <strong>Dr Maxim Orlovsky</strong>.<br>
+          &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
+        </p>
+        <p>
+          <a href="https://github.com/GigLang/gig">github.com/GigLang/gig</a> &middot;
+          <a href="https://x.com/Gig_Lang">@Gig_Lang on X</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

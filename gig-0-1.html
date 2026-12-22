@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Introducing Gig v0.1 — Gig</title>
+  <meta name="description" content="A request arrives. Two tasks need to read it. One fails. When is it safe to release the memory?">
+  <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
+  <meta name="theme-color" content="#16a34a">
+  <link rel="canonical" href="https://gig-lang.org/gig-0-1.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-15">
+  <meta property="og:site_name" content="Gig Programming Language">
+  <meta property="og:title" content="Introducing Gig v0.1 — Gig">
+  <meta property="og:description" content="A request arrives. Two tasks need to read it. One fails. When is it safe to release the memory?">
+  <meta property="og:url" content="https://gig-lang.org/gig-0-1.html">
+  <meta property="og:image" content="https://gig-lang.org/og/gig-0-1.png">
+  <meta property="og:image:secure_url" content="https://gig-lang.org/og/gig-0-1.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Introducing Gig v0.1. One request, two readers.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Introducing Gig v0.1 — Gig">
+  <meta name="twitter:description" content="A request arrives. Two tasks need to read it. One fails. When is it safe to release the memory?">
+  <meta name="twitter:image" content="https://gig-lang.org/og/gig-0-1.png">
+  <meta name="twitter:image:alt" content="Introducing Gig v0.1. One request, two readers.">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-brand" href="index.html">
+        <img class="topbar-logo" src="logo.svg" width="34" height="34" alt="">
+        <span class="topbar-title">Gig</span>
+        <span class="topbar-badge">v0.2</span>
+      </a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="source.html">Source</a>
+        <a href="install.html">Install</a>
+        <a href="support.html">Sponsor</a>
+        <div class="nav-dropdown">
+          <a href="docs.html" class="nav-dropdown-trigger">Docs &#9662;</a>
+          <div class="nav-dropdown-menu" aria-label="Documentation subsections">
+            <a href="docs.html">Docs Overview</a>
+            <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+            <a href="gig-migration.html">v0.1 &rarr; v0.2 Migration</a>
+            <a href="gig-keywords.html">Gig Keywords</a>
+            <a href="zig-keywords.html">Zig Keywords</a>
+            <a href="gig-vs-zig.html">Architecture</a>
+            <a href="stdlib.html">Stdlib</a>
+            <a href="status.html">Status</a>
+          </div>
+        </div>
+        <a href="blog.html" aria-current="page">Blog</a>
+      </nav>
+      <details class="topbar-menu">
+        <summary class="topbar-menu-btn">Menu</summary>
+        <nav class="topbar-menu-panel" aria-label="Mobile navigation">
+          <a href="index.html">Overview</a>
+          <a href="source.html">Source</a>
+          <a href="install.html">Install</a>
+          <a href="support.html">Sponsor</a>
+          <a href="docs.html">Docs</a>
+          <a href="blog.html" aria-current="page">Blog</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <section class="doc-banner">
+    <div class="wrap">
+      <h1>Introducing Gig v0.1</h1>
+      <p class="doc-meta"><a href="blog.html">Blog</a> &middot; <time datetime="2026-12-15">2026-12-15</time> &middot; Dr Maxim Orlovsky &middot; UBIDECO Labs</p>
+      <p class="doc-lead">A request arrives. Two tasks need to read it. One fails. When is it safe to release the memory?</p>
+    </div>
+  </section>
+
+  <div class="wrap doc-shell">
+    <aside class="doc-sidebar" aria-label="Blog navigation">
+      <div class="sidebar-group">
+        <p class="sidebar-title">In this post</p>
+        <ul class="sidebar-list">
+          <li><a href="#request">One request, two readers</a></li>
+          <li><a href="#owner">Choose the last writer</a></li>
+          <li><a href="#failure">Follow the failed lookup</a></li>
+          <li><a href="#try">Try all three paths</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <p class="sidebar-title">Releases</p>
+        <ul class="sidebar-list">
+          <li><a href="gig-0-2.html">Gig v0.2</a></li>
+          <li><a href="gig-0-1.html" aria-current="page">Gig v0.1</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="doc-main">
+      <article class="blog-post">
+        <section id="request">
+          <h2>One request, two readers</h2>
+          <p>Imagine a server opening a private document. It needs to find the reader’s account and check the document’s access rules. The two lookups are independent, so starting them together makes sense. On a good day the server gets two answers, opens the document and moves on.</p>
+          <p>Now take away the account service. The first lookup fails immediately. The second is still reading the document ID from the request. Returning an error to the caller looks like one line of code. That line also decides the fate of a block of memory another task is using.</p>
+          <p>Today we’re releasing <strong>Gig v0.1</strong>, a systems language built on Zig. We wanted to keep explicit control over allocation and write ordinary functions for concurrent work. The request above explains why we put memory safety and structured concurrency in the same language.</p>
+          <p>Let’s give the request a single owner. For this example, account zero stands in for a failed lookup, and document seven is the only document we allow. There’s no network setup to distract from the question of who can read the data.</p>
+          <pre><code class="language-gig"><span class="hl-kw">const</span> <span class="hl-type">Request</span> = <span class="hl-kw">struct</span> {
+    account: <span class="hl-type">u32</span>,
+    document: <span class="hl-type">u32</span>,
+};
+
+<span class="hl-kw">fn</span> <span class="hl-fn">lookup</span>(req: <span class="hl-kw-gig">frozen</span> <span class="hl-type">Request</span>) !<span class="hl-type">u32</span> {
+    <span class="hl-kw">if</span> (req.account == <span class="hl-lit">0</span>)
+        <span class="hl-kw">return</span> error.<span class="hl-type">Offline</span>;
+    <span class="hl-kw">return</span> req.account;
+}
+
+<span class="hl-kw">fn</span> <span class="hl-fn">allowed</span>(req: <span class="hl-kw-gig">frozen</span> <span class="hl-type">Request</span>) <span class="hl-type">bool</span> {
+    <span class="hl-kw">return</span> req.document == <span class="hl-lit">7</span>;
+}</code></pre>
+          <p>Both functions take a <code>frozen Request</code>. They can read the fields. Neither can change the document ID while the other is deciding what to do with it.</p>
+        </section>
+
+        <section id="owner">
+          <h2>Choose the last writer</h2>
+          <p>Before dispatch, one part of the program has to assemble the request. A parser might fill in the account first and the document ID later. Sharing the unfinished request would expose a state that makes no sense to the access check.</p>
+          <p>The handler receives a <code>unique Request</code>. When it calls <code>freeze(move input)</code>, it gives up the original owner’s ability to write. The compiler rejects any later attempt to use <code>input</code>. That one line marks the point where a piece of work in progress becomes data the readers can trust.</p>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">canOpen</span>(input: <span class="hl-kw-gig">unique</span> <span class="hl-type">Request</span>) !<span class="hl-type">bool</span> {
+    <span class="hl-kw">const</span> req = <span class="hl-kw-gig">freeze</span>(<span class="hl-kw-gig">move</span> input);
+    <span class="hl-kw-gig">scope</span> {
+        <span class="hl-kw">const</span> account = <span class="hl-kw-gig">spawn</span> <span class="hl-fn">lookup</span>(req);
+        <span class="hl-kw">const</span> policy = <span class="hl-kw-gig">spawn</span> <span class="hl-fn">allowed</span>(req);
+
+        <span class="hl-kw">const</span> id = <span class="hl-kw">try</span> <span class="hl-kw-gig">join</span> account;
+        <span class="hl-kw">const</span> ok = <span class="hl-kw-gig">join</span> policy;
+        <span class="hl-kw">return</span> id != <span class="hl-lit">0</span> and ok;
+    }
+}</code></pre>
+          <p>Each <code>spawn</code> starts a task in the surrounding <code>scope</code>. The two launches come before the first wait. The order of the joins tells us which result the handler examines first. It says nothing about which task will finish first.</p>
+        </section>
+
+        <section id="failure">
+          <h2>Follow the failed lookup</h2>
+          <p>Look at <code>try join account</code>. For account zero, the result is an error. The handler leaves the scope before it reaches <code>join policy</code>. This is the path that’s easy to miss when reviewing a successful test run.</p>
+          <p>Gig requests cancellation for outstanding work and waits for the children to finish before control returns to the caller. The policy check might never start. It might already be done. Either way, it cannot still be reading the request after the handler returns.</p>
+          <p>That guarantee has a cost worth understanding. A running task that takes a long time to respond to cancellation can delay the return. And cancellation cannot undo a write that has already reached a database. Keep the lookups read-only and wait for both answers before committing a change.</p>
+          <p>There are two separate decisions here. Freezing the request settles who can change it. The scope settles when the readers are finished. Either rule on its own would leave part of the original problem unanswered.</p>
+        </section>
+
+        <section id="try">
+          <h2>Try all three paths</h2>
+          <p>Add this entry point after the two snippets. The first request succeeds. The second gets a valid answer denying access. The third fails to get an answer at all.</p>
+          <pre><code class="language-gig"><span class="hl-kw">const</span> std = <span class="hl-bi">@import</span>(<span class="hl-str">"std"</span>);
+
+<span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-fn">main</span>() !<span class="hl-kw">void</span> {
+    <span class="hl-kw">const</span> a: <span class="hl-kw-gig">unique</span> <span class="hl-type">Request</span> = .{
+        .account = <span class="hl-lit">1</span>, .document = <span class="hl-lit">7</span>,
+    };
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-kw">try</span> <span class="hl-fn">canOpen</span>(<span class="hl-kw-gig">move</span> a));
+
+    <span class="hl-kw">const</span> b: <span class="hl-kw-gig">unique</span> <span class="hl-type">Request</span> = .{
+        .account = <span class="hl-lit">1</span>, .document = <span class="hl-lit">8</span>,
+    };
+    std.debug.<span class="hl-fn">assert</span>(!<span class="hl-kw">try</span> <span class="hl-fn">canOpen</span>(<span class="hl-kw-gig">move</span> b));
+
+    <span class="hl-kw">const</span> c: <span class="hl-kw-gig">unique</span> <span class="hl-type">Request</span> = .{
+        .account = <span class="hl-lit">0</span>, .document = <span class="hl-lit">7</span>,
+    };
+    <span class="hl-kw">if</span> (<span class="hl-fn">canOpen</span>(<span class="hl-kw-gig">move</span> c)) |_| {
+        <span class="hl-bi">@panic</span>(<span class="hl-str">"expected a lookup error"</span>);
+    } <span class="hl-kw">else</span> |err| {
+        std.debug.<span class="hl-fn">assert</span>(err == error.<span class="hl-type">Offline</span>);
+    }
+}</code></pre>
+          <p>Save the three blocks together as <code>request.gig</code>. Follow the <a href="install.html#build">build instructions</a>, then run <code class="code-wrap">./zig-out/bin/gig build-exe --zig-lib-dir ./lib request.gig</code> and <code>./request</code>. A successful run is silent. To see the ownership check, try reading <code>input.account</code> in the handler just after the freeze.</p>
+          <p>This first release supports native Linux x86_64 programs and portable C11 output. The compiler is still written in Zig. We’d like to hear about the places where the ownership rules make your code easier to read, and where they get in the way. You can <a href="source.html">explore the source</a> and <a href="https://x.com/Gig_Lang">follow Gig on X</a>.</p>
+        </section>
+      </article>
+      <nav class="page-pager" aria-label="More release posts">
+        <a href="blog.html">&larr; All posts</a>
+        <a href="gig-0-2.html">Gig v0.2 release &rarr;</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="logo.svg" width="28" height="28" alt="">
+          <span>Gig Programming Language</span>
+        </div>
+        <p>
+          Memory-safe systems programming with structured concurrency. MIT License.
+        </p>
+        <p>
+          No JavaScript, animations, cookies or trackers.
+        </p>
+      </div>
+
+      <div>
+        <p class="footer-heading">Explore Gig</p>
+        <ul class="footer-links">
+          <li><a href="install.html">Install</a></li>
+          <li><a href="docs.html">Documentation</a> &middot; <a href="gig-migration.html">v0.1 &rarr; v0.2</a></li>
+          <li><a href="source.html">Source</a></li>
+          <li><a href="support.html">Support &amp; Sponsors</a></li>
+          <li><a href="blog.html">Blog</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-heading">About Gig</p>
+        <p>
+          Created by <strong>Dr Maxim Orlovsky</strong>.<br>
+          &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
+        </p>
+        <p>
+          <a href="https://github.com/GigLang/gig">github.com/GigLang/gig</a> &middot;
+          <a href="https://x.com/Gig_Lang">@Gig_Lang on X</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

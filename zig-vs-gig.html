@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zig vs. Gig in six examples</title>
+  <meta name="description" content="A list can move when it grows. Follow a preview service from its first allocation to the moment a worker finishes reading the list.">
+  <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
+  <meta name="theme-color" content="#16a34a">
+  <link rel="canonical" href="https://gig-lang.org/zig-vs-gig.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Gig Programming Language">
+  <meta property="og:title" content="Zig vs. Gig in six examples">
+  <meta property="og:description" content="A list can move when it grows. Follow a preview service from its first allocation to the moment a worker finishes reading the list.">
+  <meta property="og:url" content="https://gig-lang.org/zig-vs-gig.html">
+  <meta property="og:image" content="https://gig-lang.org/og/zig-vs-gig.png">
+  <meta property="og:image:secure_url" content="https://gig-lang.org/og/zig-vs-gig.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Zig and Gig side by side. Return a value from a temporary list.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Zig vs. Gig in six examples">
+  <meta name="twitter:description" content="A list can move when it grows. Follow a preview service from its first allocation to the moment a worker finishes reading the list.">
+  <meta name="twitter:image" content="https://gig-lang.org/og/zig-vs-gig.png">
+  <meta name="twitter:image:alt" content="Zig and Gig side by side. Return a value from a temporary list.">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-brand" href="index.html">
+        <img class="topbar-logo" src="logo.svg" width="34" height="34" alt="">
+        <span class="topbar-title">Gig</span>
+        <span class="topbar-badge">v0.2</span>
+      </a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="index.html" aria-current="page">Overview</a>
+        <a href="source.html">Source</a>
+        <a href="install.html">Install</a>
+        <a href="support.html">Sponsor</a>
+        <div class="nav-dropdown">
+          <a href="docs.html" class="nav-dropdown-trigger">Docs &#9662;</a>
+          <div class="nav-dropdown-menu" aria-label="Documentation subsections">
+            <a href="docs.html">Docs Overview</a>
+            <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+            <a href="gig-migration.html">v0.1 &rarr; v0.2 Migration</a>
+            <a href="gig-keywords.html">Gig Keywords</a>
+            <a href="zig-keywords.html">Zig Keywords</a>
+            <a href="gig-vs-zig.html">Architecture</a>
+            <a href="stdlib.html">Stdlib</a>
+            <a href="status.html">Status</a>
+          </div>
+        </div>
+        <a href="blog.html">Blog</a>
+      </nav>
+      <details class="topbar-menu">
+        <summary class="topbar-menu-btn">Menu</summary>
+        <nav class="topbar-menu-panel" aria-label="Mobile navigation">
+          <a href="index.html" aria-current="page">Overview</a>
+          <a href="source.html">Source</a>
+          <a href="install.html">Install</a>
+          <a href="support.html">Sponsor</a>
+          <a href="docs.html">Docs</a>
+          <a href="blog.html">Blog</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <section class="doc-banner">
+    <div class="wrap">
+      <h1>Zig vs. Gig in six examples</h1>
+      <p class="doc-meta"><a href="index.html#comparisons">Compare languages</a> &middot; Zig 0.17.1 · Gig v0.2</p>
+      <p class="doc-lead">A list can move when it grows. Follow a preview service from its first allocation to the moment a worker finishes reading the list.</p>
+    </div>
+  </section>
+
+  <main class="wrap page-main">
+    <p class="section-intro">Zig lets you pick an allocator and decide exactly when to free storage. Gig keeps that choice and adds rules about who can use the storage. Both files below use the page allocator so you can focus on the list.</p>
+    <nav class="section-intro" aria-label="Jump to examples">
+      <a href="#first">Memory safety</a> &middot;
+      <a href="#worker">Structured concurrency</a> &middot;
+      <a href="#run">Run the examples</a>
+    </nav>
+
+    <section id="first">
+      <h2>1. Return a value from a temporary list</h2>
+      <p>Start with one byte. A caller wants the byte itself, so the list can disappear as soon as the function returns.</p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">Zig</div>
+          <pre><code class="language-zig"><span class="hl-kw">const</span> std = <span class="hl-bi">@import</span>(<span class="hl-str">"std"</span>);
+<span class="hl-kw">const</span> <span class="hl-type">List</span> = std.<span class="hl-type">ArrayList</span>(<span class="hl-type">u8</span>);
+<span class="hl-kw">const</span> alloc = std.heap.page_allocator;
+
+<span class="hl-kw">fn</span> <span class="hl-fn">first</span>(n: <span class="hl-type">u8</span>) !<span class="hl-type">u8</span> {
+    <span class="hl-kw">var</span> list: <span class="hl-type">List</span> = .empty;
+    <span class="hl-cmt">// Clean up on success and on error.</span>
+    <span class="hl-kw">defer</span> list.<span class="hl-fn">deinit</span>(alloc);
+    <span class="hl-kw">try</span> list.<span class="hl-fn">append</span>(alloc, n);
+    <span class="hl-kw">return</span> list.items[<span class="hl-lit">0</span>];
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">const</span> std = <span class="hl-bi">@import</span>(<span class="hl-str">"std"</span>);
+<span class="hl-kw">const</span> <span class="hl-type">List</span> = std.<span class="hl-type">ArrayList</span>(<span class="hl-type">u8</span>);
+<span class="hl-kw">const</span> alloc = std.heap.page_allocator;
+
+<span class="hl-kw">fn</span> <span class="hl-fn">first</span>(n: <span class="hl-type">u8</span>) !<span class="hl-type">u8</span> {
+    <span class="hl-kw">const</span> empty = <span class="hl-type">List</span>.<span class="hl-fn">init</span>(alloc);
+    <span class="hl-cmt">// Append transfers ownership.</span>
+    <span class="hl-kw">const</span> list = <span class="hl-kw">try</span> empty.<span class="hl-fn">append</span>(n);
+    <span class="hl-kw">return</span> list.<span class="hl-fn">items</span>()[<span class="hl-lit">0</span>];
+}</code></pre>
+        </div>
+      </div>
+      <p>Zig’s <code>defer</code> puts cleanup beside the allocation. Gig’s list has a single owner and a destructor, so the compiler inserts cleanup. Both functions return a copy of the byte. Returning a view into the list would be a different promise.</p>
+    </section>
+
+    <section id="resize">
+      <h2>2. Keep a byte across a resize</h2>
+      <p>The preview needs the first byte even if a later append moves the list. Take the copy while the view is valid.</p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">Zig</div>
+          <pre><code class="language-zig"><span class="hl-kw">fn</span> <span class="hl-fn">grow</span>() !<span class="hl-type">u8</span> {
+    <span class="hl-kw">var</span> list: <span class="hl-type">List</span> = .empty;
+    <span class="hl-kw">defer</span> list.<span class="hl-fn">deinit</span>(alloc);
+    <span class="hl-kw">try</span> list.<span class="hl-fn">append</span>(alloc, <span class="hl-lit">7</span>);
+
+    <span class="hl-kw">const</span> view = list.items;
+    <span class="hl-kw">const</span> saved = view[<span class="hl-lit">0</span>]; <span class="hl-cmt">// Copy now.</span>
+    <span class="hl-kw">try</span> list.<span class="hl-fn">append</span>(alloc, <span class="hl-lit">42</span>);
+    <span class="hl-cmt">// Read through the new view.</span>
+    <span class="hl-kw">return</span> saved + list.items[<span class="hl-lit">1</span>];
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">grow</span>() !<span class="hl-type">u8</span> {
+    <span class="hl-kw">const</span> empty = <span class="hl-type">List</span>.<span class="hl-fn">init</span>(alloc);
+    <span class="hl-kw">const</span> list = <span class="hl-kw">try</span> empty.<span class="hl-fn">append</span>(<span class="hl-lit">7</span>);
+    <span class="hl-kw">const</span> view = list.<span class="hl-fn">items</span>();
+    <span class="hl-kw">const</span> saved = view[<span class="hl-lit">0</span>]; <span class="hl-cmt">// Last read.</span>
+
+    <span class="hl-kw">const</span> larger = <span class="hl-kw">try</span> list.<span class="hl-fn">append</span>(<span class="hl-lit">42</span>);
+    <span class="hl-cmt">// The old view is now invalid.</span>
+    <span class="hl-kw">return</span> saved + larger.<span class="hl-fn">items</span>()[<span class="hl-lit">1</span>];
+}</code></pre>
+        </div>
+      </div>
+      <p>Both return 49. Try removing the <code>saved</code> declaration and using <code>view[0]</code> in its place on the last line. Zig leaves it to you to account for a possible reallocation. Gig rejects the append because it would move the owner while a reader still needs it.</p>
+    </section>
+
+    <section id="snapshot">
+      <h2>3. Keep an independent snapshot</h2>
+      <p>Sometimes one byte won’t do. Copy a whole row into temporary storage and compute a score from the snapshot.</p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">Zig</div>
+          <pre><code class="language-zig"><span class="hl-kw">fn</span> <span class="hl-fn">score</span>(src: []<span class="hl-kw">const</span> <span class="hl-type">u8</span>) !<span class="hl-type">usize</span> {
+    <span class="hl-kw">const</span> copy = <span class="hl-kw">try</span> alloc.<span class="hl-fn">dupe</span>(<span class="hl-type">u8</span>, src);
+    <span class="hl-kw">defer</span> alloc.<span class="hl-fn">free</span>(copy);
+
+    <span class="hl-cmt">// Count nonzero pixels.</span>
+    <span class="hl-kw">var</span> count: <span class="hl-type">usize</span> = <span class="hl-lit">0</span>;
+    <span class="hl-kw">for</span> (copy) |px| {
+        <span class="hl-kw">if</span> (px != <span class="hl-lit">0</span>) count += <span class="hl-lit">1</span>;
+    }
+    <span class="hl-kw">return</span> count;
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">score</span>(src: []<span class="hl-type">u8</span>) !<span class="hl-type">usize</span> {
+    <span class="hl-kw">return</span> <span class="hl-kw-gig">region</span> tmp done: {
+        <span class="hl-kw">const</span> copy = <span class="hl-kw">try</span> tmp.<span class="hl-fn">dupe</span>(<span class="hl-type">u8</span>, src);
+        <span class="hl-kw">var</span> count: <span class="hl-type">usize</span> = <span class="hl-lit">0</span>;
+        <span class="hl-kw">for</span> (copy) |px| {
+            <span class="hl-kw">if</span> (px != <span class="hl-lit">0</span>) count += <span class="hl-lit">1</span>;
+        }
+        <span class="hl-cmt">// Only the count leaves.</span>
+        <span class="hl-kw">break</span> :done count;
+    };
+}</code></pre>
+        </div>
+      </div>
+      <p>For a simple count, both versions could read the input directly. A copy earns its keep when the original storage needs to change independently. Gig groups temporary allocations in a <code>region</code> and rejects a reference that would escape with the result.</p>
+    </section>
+
+    <section id="worker">
+      <h2>4. Let a worker borrow the list</h2>
+      <p>A worker checks the first pixel. Once it finishes, the parent can append another pixel. The list stays alive for the entire read.</p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">Zig</div>
+          <pre><code class="language-zig"><span class="hl-kw">fn</span> <span class="hl-fn">preview</span>(row: []<span class="hl-kw">const</span> <span class="hl-type">u8</span>) <span class="hl-kw">void</span> {
+    std.debug.<span class="hl-fn">assert</span>(row[<span class="hl-lit">0</span>] == <span class="hl-lit">7</span>);
+}
+
+<span class="hl-kw">fn</span> <span class="hl-fn">previewThenGrow</span>() !<span class="hl-type">usize</span> {
+    <span class="hl-kw">var</span> list: <span class="hl-type">List</span> = .empty;
+    <span class="hl-kw">defer</span> list.<span class="hl-fn">deinit</span>(alloc);
+    <span class="hl-kw">try</span> list.<span class="hl-fn">append</span>(alloc, <span class="hl-lit">7</span>);
+
+    <span class="hl-kw">const</span> t = <span class="hl-kw">try</span> std.<span class="hl-type">Thread</span>.<span class="hl-fn">spawn</span>(
+        .{}, preview, .{list.items},
+    );
+    t.<span class="hl-fn">join</span>(); <span class="hl-cmt">// Read before resizing.</span>
+    <span class="hl-kw">try</span> list.<span class="hl-fn">append</span>(alloc, <span class="hl-lit">42</span>);
+    <span class="hl-kw">return</span> list.items.len;
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">preview</span>(row: []<span class="hl-type">u8</span>) <span class="hl-kw">void</span> {
+    std.debug.<span class="hl-fn">assert</span>(row[<span class="hl-lit">0</span>] == <span class="hl-lit">7</span>);
+}
+
+<span class="hl-kw">fn</span> <span class="hl-fn">previewThenGrow</span>() !<span class="hl-type">usize</span> {
+    <span class="hl-kw">const</span> empty = <span class="hl-type">List</span>.<span class="hl-fn">init</span>(alloc);
+    <span class="hl-kw">const</span> list = <span class="hl-kw">try</span> empty.<span class="hl-fn">append</span>(<span class="hl-lit">7</span>);
+    <span class="hl-kw-gig">scope</span> {
+        _ = <span class="hl-kw-gig">spawn</span> <span class="hl-fn">preview</span>(list.<span class="hl-fn">items</span>());
+    } <span class="hl-cmt">// The reader has finished.</span>
+
+    <span class="hl-kw">const</span> larger = <span class="hl-kw">try</span> list.<span class="hl-fn">append</span>(<span class="hl-lit">42</span>);
+    <span class="hl-kw">return</span> larger.<span class="hl-fn">items</span>().len;
+}</code></pre>
+        </div>
+      </div>
+      <p>In Zig the call to <code>join</code> marks the end of the read. In Gig the closing brace does that work. The bare <code>scope</code> here runs a lightweight task. Pass a threaded I/O provider to <code>scope(io)</code> for OS threads.</p>
+    </section>
+
+    <section id="exit">
+      <h2>5. Return early after launching a worker</h2>
+      <p>Suppose the parent discovers a bad row after starting the preview. The worker still has access to the parent’s data.</p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">Zig</div>
+          <pre><code class="language-zig"><span class="hl-kw">fn</span> <span class="hl-fn">submit</span>(reject: <span class="hl-type">bool</span>) !<span class="hl-kw">void</span> {
+    <span class="hl-kw">const</span> row = [_]<span class="hl-type">u8</span>{ <span class="hl-lit">7</span>, <span class="hl-lit">42</span> };
+    <span class="hl-kw">const</span> t = <span class="hl-kw">try</span> std.<span class="hl-type">Thread</span>.<span class="hl-fn">spawn</span>(
+        .{}, preview, .{&amp;row},
+    );
+    <span class="hl-cmt">// Register the join before any exit.</span>
+    <span class="hl-kw">defer</span> t.<span class="hl-fn">join</span>();
+    <span class="hl-kw">if</span> (reject) <span class="hl-kw">return</span> error.<span class="hl-type">BadRow</span>;
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">submit</span>(reject: <span class="hl-type">bool</span>) !<span class="hl-kw">void</span> {
+    <span class="hl-kw">const</span> row = [_]<span class="hl-type">u8</span>{ <span class="hl-lit">7</span>, <span class="hl-lit">42</span> };
+    <span class="hl-kw-gig">scope</span> {
+        _ = <span class="hl-kw-gig">spawn</span> <span class="hl-fn">preview</span>(&amp;row);
+        <span class="hl-cmt">// Return requests cancellation.</span>
+        <span class="hl-kw">if</span> (reject) <span class="hl-kw">return</span> error.<span class="hl-type">BadRow</span>;
+    }
+}</code></pre>
+        </div>
+      </div>
+      <p>Zig’s deferred join waits on both paths. In Gig a normal exit waits, while an early return requests cancellation first. A task may already have run. If you must publish a preview only for valid rows, validate before spawning it.</p>
+    </section>
+
+    <section id="pair">
+      <h2>6. Collect two results in order</h2>
+      <p>The preview now needs both ends of the row. Compute each separately. The first result must always describe the left edge.</p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">Zig</div>
+          <pre><code class="language-zig"><span class="hl-kw">fn</span> <span class="hl-fn">readEdge</span>(row: []<span class="hl-kw">const</span> <span class="hl-type">u8</span>, i: <span class="hl-type">usize</span>, out: *<span class="hl-type">u8</span>) <span class="hl-kw">void</span> {
+    out.* = row[i];
+}
+
+<span class="hl-kw">fn</span> <span class="hl-fn">edges</span>() ![<span class="hl-lit">2</span>]<span class="hl-type">u8</span> {
+    <span class="hl-kw">const</span> row = [_]<span class="hl-type">u8</span>{ <span class="hl-lit">7</span>, <span class="hl-lit">12</span>, <span class="hl-lit">42</span> };
+    <span class="hl-kw">var</span> result: [<span class="hl-lit">2</span>]<span class="hl-type">u8</span> = <span class="hl-lit">undefined</span>;
+    {
+        <span class="hl-kw">const</span> left = <span class="hl-kw">try</span> std.<span class="hl-type">Thread</span>.<span class="hl-fn">spawn</span>(
+            .{}, readEdge, .{ &amp;row, <span class="hl-lit">0</span>, &amp;result[<span class="hl-lit">0</span>] },
+        );
+        <span class="hl-cmt">// Join even if spawn fails.</span>
+        <span class="hl-kw">defer</span> left.<span class="hl-fn">join</span>();
+        <span class="hl-kw">const</span> right = <span class="hl-kw">try</span> std.<span class="hl-type">Thread</span>.<span class="hl-fn">spawn</span>(
+            .{}, readEdge, .{ &amp;row, <span class="hl-lit">2</span>, &amp;result[<span class="hl-lit">1</span>] },
+        );
+        <span class="hl-kw">defer</span> right.<span class="hl-fn">join</span>();
+    }
+    <span class="hl-kw">return</span> result;
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">readEdge</span>(row: []<span class="hl-type">u8</span>, i: <span class="hl-type">usize</span>) <span class="hl-type">u8</span> {
+    <span class="hl-kw">return</span> row[i];
+}
+
+<span class="hl-kw">fn</span> <span class="hl-fn">edges</span>() [<span class="hl-lit">2</span>]<span class="hl-type">u8</span> {
+    <span class="hl-kw">const</span> row = [_]<span class="hl-type">u8</span>{ <span class="hl-lit">7</span>, <span class="hl-lit">12</span>, <span class="hl-lit">42</span> };
+    <span class="hl-kw">const</span> left, <span class="hl-kw">const</span> right = <span class="hl-kw-gig">scope</span> pair: {
+        <span class="hl-cmt">// Start both before waiting.</span>
+        <span class="hl-kw">break</span> :pair <span class="hl-kw-gig">join</span> .{
+            <span class="hl-kw-gig">spawn</span> <span class="hl-fn">readEdge</span>(&amp;row, <span class="hl-lit">0</span>),
+            <span class="hl-kw-gig">spawn</span> <span class="hl-fn">readEdge</span>(&amp;row, <span class="hl-lit">2</span>),
+        };
+    };
+    <span class="hl-kw">return</span> .{ left, right };
+}</code></pre>
+        </div>
+      </div>
+      <p>Zig gives each worker a separate output slot. The inner block puts both joins before the return value is read. Gig returns the results directly, in the order written. For a row this small, direct indexing is cheaper. The same pattern works for two expensive filters.</p>
+    </section>
+
+    <section id="run">
+      <h2>Run the preview checks</h2>
+      <p>Download the complete programs or combine each column in order, including the entry points below. Each program checks its results and exits silently on success.</p>
+      <p>
+        <a href="examples/preview.zig" download>Download preview.zig</a> &middot;
+        <a href="examples/preview.gig" download>Download preview.gig</a>
+      </p>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-label">Zig</div>
+          <pre><code class="language-zig"><span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-fn">main</span>() !<span class="hl-kw">void</span> {
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-kw">try</span> <span class="hl-fn">first</span>(<span class="hl-lit">7</span>) == <span class="hl-lit">7</span>);
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-kw">try</span> <span class="hl-fn">grow</span>() == <span class="hl-lit">49</span>);
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-kw">try</span> <span class="hl-fn">score</span>(&amp;.{ <span class="hl-lit">0</span>, <span class="hl-lit">7</span>, <span class="hl-lit">42</span> }) == <span class="hl-lit">2</span>);
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-kw">try</span> <span class="hl-fn">previewThenGrow</span>() == <span class="hl-lit">2</span>);
+    <span class="hl-kw">try</span> <span class="hl-fn">submit</span>(<span class="hl-lit">false</span>);
+    <span class="hl-fn">submit</span>(<span class="hl-lit">true</span>) <span class="hl-kw">catch</span> |e| {
+        std.debug.<span class="hl-fn">assert</span>(e == error.<span class="hl-type">BadRow</span>);
+    };
+    <span class="hl-kw">const</span> pair = <span class="hl-kw">try</span> <span class="hl-fn">edges</span>();
+    std.debug.<span class="hl-fn">assert</span>(pair[<span class="hl-lit">0</span>] == <span class="hl-lit">7</span> and pair[<span class="hl-lit">1</span>] == <span class="hl-lit">42</span>);
+}</code></pre>
+        </div>
+        <div class="code-pane code-pane-gig">
+          <div class="code-pane-label">Gig</div>
+          <pre><code class="language-gig"><span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-fn">main</span>() !<span class="hl-kw">void</span> {
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-kw">try</span> <span class="hl-fn">first</span>(<span class="hl-lit">7</span>) == <span class="hl-lit">7</span>);
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-kw">try</span> <span class="hl-fn">grow</span>() == <span class="hl-lit">49</span>);
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-kw">try</span> <span class="hl-fn">score</span>(&amp;.{ <span class="hl-lit">0</span>, <span class="hl-lit">7</span>, <span class="hl-lit">42</span> }) == <span class="hl-lit">2</span>);
+    std.debug.<span class="hl-fn">assert</span>(<span class="hl-kw">try</span> <span class="hl-fn">previewThenGrow</span>() == <span class="hl-lit">2</span>);
+    <span class="hl-kw">try</span> <span class="hl-fn">submit</span>(<span class="hl-lit">false</span>);
+    <span class="hl-fn">submit</span>(<span class="hl-lit">true</span>) <span class="hl-kw">catch</span> |e| {
+        std.debug.<span class="hl-fn">assert</span>(e == error.<span class="hl-type">BadRow</span>);
+    };
+    <span class="hl-kw">const</span> pair = <span class="hl-fn">edges</span>();
+    std.debug.<span class="hl-fn">assert</span>(pair[<span class="hl-lit">0</span>] == <span class="hl-lit">7</span> and pair[<span class="hl-lit">1</span>] == <span class="hl-lit">42</span>);
+}</code></pre>
+        </div>
+      </div>
+      <p>Save the files as <code>preview.zig</code> and <code>preview.gig</code> in the Gig repository. Run <code>zig run preview.zig</code>, then <code class="code-wrap">./zig-out/bin/gig build-exe --zig-lib-dir ./lib preview.gig</code> and <code>./preview</code>.</p>
+    </section>
+
+    <nav class="page-pager" aria-label="More comparisons">
+      <a href="index.html#zig-vs-gig">&larr; All comparisons</a>
+      <a href="rust-vs-gig.html">Rust vs. Gig &rarr;</a>
+      <a href="c-vs-gig.html">C vs. Gig &rarr;</a>
+      <a href="install.html">Install Gig &rarr;</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="logo.svg" width="28" height="28" alt="">
+          <span>Gig Programming Language</span>
+        </div>
+        <p>
+          Memory-safe systems programming with structured concurrency. MIT License.
+        </p>
+        <p>
+          No JavaScript, animations, cookies or trackers.
+        </p>
+      </div>
+
+      <div>
+        <p class="footer-heading">Explore Gig</p>
+        <ul class="footer-links">
+          <li><a href="install.html">Install</a></li>
+          <li><a href="docs.html">Documentation</a> &middot; <a href="gig-migration.html">v0.1 &rarr; v0.2</a></li>
+          <li><a href="source.html">Source</a></li>
+          <li><a href="support.html">Support &amp; Sponsors</a></li>
+          <li><a href="blog.html">Blog</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-heading">About Gig</p>
+        <p>
+          Created by <strong>Dr Maxim Orlovsky</strong>.<br>
+          &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
+        </p>
+        <p>
+          <a href="https://github.com/GigLang/gig">github.com/GigLang/gig</a> &middot;
+          <a href="https://x.com/Gig_Lang">@Gig_Lang on X</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

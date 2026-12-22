@@ -42,7 +42,9 @@
       </a>
       <nav class="topbar-nav" aria-label="Primary navigation">
         <a href="index.html" aria-current="page">Overview</a>
+        <a href="source.html">Source</a>
         <a href="install.html">Install</a>
+        <a href="support.html">Sponsor</a>
         <div class="nav-dropdown">
           <a href="docs.html" class="nav-dropdown-trigger">Docs &#9662;</a>
           <div class="nav-dropdown-menu" aria-label="Documentation subsections">
@@ -56,18 +58,16 @@
             <a href="status.html">Status</a>
           </div>
         </div>
-        <a href="source.html">Source</a>
-        <a href="support.html">Support</a>
         <a href="blog.html">Blog</a>
       </nav>
       <details class="topbar-menu">
         <summary class="topbar-menu-btn">Menu</summary>
         <nav class="topbar-menu-panel" aria-label="Mobile navigation">
           <a href="index.html" aria-current="page">Overview</a>
-          <a href="install.html">Install</a>
-          <a href="docs.html">Docs</a>
           <a href="source.html">Source</a>
-          <a href="support.html">Support</a>
+          <a href="install.html">Install</a>
+          <a href="support.html">Sponsor</a>
+          <a href="docs.html">Docs</a>
           <a href="blog.html">Blog</a>
         </nav>
       </details>
@@ -191,8 +191,8 @@
                 <p><strong>Gig</strong> waits for every task in a block and cancels unfinished work if you return early.</p>
               </div>
             </div>
-            <details class="vs-examples">
-              <summary class="vs-examples-title">Read a list before resizing it</summary>
+            <div class="vs-examples">
+              <p class="vs-examples-title">Read a list before resizing it</p>
               <div class="code-compare">
                 <div class="code-pane">
                   <div class="code-pane-label">Zig</div>
@@ -209,7 +209,8 @@ t.<span class="hl-fn">join</span>();
 <span class="hl-kw">const</span> larger = <span class="hl-kw">try</span> list.<span class="hl-fn">append</span>(<span class="hl-lit">42</span>);</code></pre>
                 </div>
               </div>
-            </details>
+              <a href="zig-vs-gig.html">Explore all six Zig vs. Gig examples &rarr;</a>
+            </div>
           </article>
 
           <article id="rust-vs-gig" class="vs-block">
@@ -229,8 +230,8 @@ t.<span class="hl-fn">join</span>();
                 <p><strong>Gig</strong> uses the same syntax for coroutines and threads. Both run ordinary functions.</p>
               </div>
             </div>
-            <details class="vs-examples">
-              <summary class="vs-examples-title">Share one input across two tasks</summary>
+            <div class="vs-examples">
+              <p class="vs-examples-title">Share one input across two tasks</p>
               <div class="code-compare">
                 <div class="code-pane">
                   <div class="code-pane-label">Rust</div>
@@ -247,7 +248,8 @@ t.<span class="hl-fn">join</span>();
 }</code></pre>
                 </div>
               </div>
-            </details>
+              <a href="rust-vs-gig.html">Explore all six Rust vs. Gig examples &rarr;</a>
+            </div>
           </article>
 
           <article id="c-vs-gig" class="vs-block">
@@ -267,8 +269,8 @@ t.<span class="hl-fn">join</span>();
                 <p><strong>Gig</strong> checks that the data outlives the tasks that read it.</p>
               </div>
             </div>
-            <details class="vs-examples">
-              <summary class="vs-examples-title">Let a worker borrow local data</summary>
+            <div class="vs-examples">
+              <p class="vs-examples-title">Let a worker borrow local data</p>
               <div class="code-compare">
                 <div class="code-pane">
                   <div class="code-pane-label">C</div>
@@ -284,7 +286,8 @@ t.<span class="hl-fn">join</span>();
 } <span class="hl-cmt">// The worker has finished.</span></code></pre>
                 </div>
               </div>
-            </details>
+              <a href="c-vs-gig.html">Explore all six C vs. Gig examples &rarr;</a>
+            </div>
           </article>
         </div>
       </div>
@@ -582,7 +585,8 @@ t.<span class="hl-fn">join</span>();
           &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
         </p>
         <p>
-          <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
+          <a href="https://github.com/GigLang/gig">github.com/GigLang/gig</a> &middot;
+          <a href="https://x.com/Gig_Lang">@Gig_Lang on X</a>
         </p>
       </div>
     </div>
