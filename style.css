@@ -349,10 +349,11 @@ pre code,
 .nav-dropdown-menu::before {
   content: "";
   position: absolute;
-  top: -0.55rem;
+  /* Bridge the gap from the trigger, including the menu's top border. */
+  top: calc(-0.55rem - 3px);
   left: 0;
   right: 0;
-  height: 0.55rem;
+  height: calc(0.55rem + 3px);
 }
 
 .nav-dropdown:hover .nav-dropdown-menu,
@@ -1727,7 +1728,8 @@ th.num {
     user-select: none;
   }
 
-  .topbar-menu-btn::-webkit-details-marker {
+  .topbar-menu-btn::-webkit-details-marker,
+  .topbar-submenu summary::-webkit-details-marker {
     display: none;
   }
 
@@ -1756,13 +1758,17 @@ th.num {
     z-index: 40;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    max-height: calc(100dvh - 100%);
+    overflow-y: auto;
     background-color: var(--bg);
     border-top: 1px solid var(--border);
     border-bottom: 2px solid var(--border-strong);
     box-shadow: 0 10px 24px rgba(10, 20, 13, 0.14);
   }
 
-  .topbar-menu-panel a {
+  .topbar-menu-panel a,
+  .topbar-submenu summary {
     display: flex;
     align-items: center;
     padding: 0.72rem 1rem;
@@ -1774,18 +1780,57 @@ th.num {
     border-right: 1px solid var(--border-subtle);
   }
 
-  .topbar-menu-panel a:nth-child(2n) {
+  .topbar-menu-panel a:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    border-right: none;
+  }
+
+  .topbar-submenu summary {
+    justify-content: space-between;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .topbar-submenu summary::after {
+    content: "\25BE";
+  }
+
+  .topbar-submenu[open] summary::after {
+    content: "\25B4";
+  }
+
+  .topbar-submenu-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    background-color: var(--surface);
+  }
+
+  /* Expand the submenu across both columns beneath its trigger. */
+  .topbar-submenu:nth-child(even) .topbar-submenu-links {
+    margin-inline-start: -100%;
+  }
+
+  .topbar-submenu:nth-child(odd) .topbar-submenu-links {
+    margin-inline-end: -100%;
+  }
+
+  .topbar-menu-panel a:nth-child(2n),
+  .topbar-submenu:nth-child(even) summary {
     border-right: none;
   }
 
   .topbar-menu-panel a:hover,
-  .topbar-menu-panel a:focus-visible {
+  .topbar-menu-panel a:focus-visible,
+  .topbar-submenu summary:hover,
+  .topbar-submenu summary:focus-visible {
     background-color: var(--surface);
     color: var(--brand-ink);
   }
 
   .topbar-menu-panel a[aria-current="page"],
-  .topbar-menu-panel a[aria-current="true"] {
+  .topbar-menu-panel a[aria-current="true"],
+  .topbar-submenu[open] summary,
+  .topbar-submenu:has(a[aria-current="page"]) summary {
     background-color: var(--surface-tint);
     color: var(--brand-dark);
     font-weight: 600;
@@ -2146,11 +2191,17 @@ th.num {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .topbar-menu-panel {
+  .topbar-menu-panel,
+  .topbar-submenu-links {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .topbar-menu-panel a {
+  .topbar-menu-panel .topbar-submenu .topbar-submenu-links {
+    margin-inline: 0;
+  }
+
+  .topbar-menu-panel a,
+  .topbar-submenu summary {
     border-right: none;
   }
 }
