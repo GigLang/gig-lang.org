@@ -322,168 +322,45 @@ t.<span class="hl-fn">join</span>();
       </div>
     </section>
 
-    <section id="benchmarks" class="home-section">
+    <section id="code-size" class="home-section">
       <div class="wrap">
         <div class="section-head">
-          <h2>Speed &amp; Code Size</h2>
-          <p class="section-head-note">Results from the Decaf448 library and 15 standard library modules.</p>
+          <h2>Code Size</h2>
+          <p class="section-head-note">Zig and Gig v0.2</p>
         </div>
-
-        <h3>How fast is Gig?</h3>
         <p class="section-intro">
-          Gig led the two scalar arithmetic tests. C was fastest in the other five, including key generation.
-          These results compare specific implementations on an Apple M3 Max.
+          Across three libraries, the Gig implementations use <strong>45.7% fewer lines</strong>
+          than their Zig counterparts. That’s 7,001 fewer lines across the three <code>src/</code> directories.
         </p>
 
-        <details>
-          <summary>See all seven Decaf448 benchmarks</summary>
-          <p>Each time is the median of seven runs. Lower is faster. Gig and Zig store numbers in 32-bit chunks here. <code>libdecaf</code> and <code>ed448-goldilocks</code> use 64-bit chunks.</p>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Operation</th>
-                  <th class="num">Gig</th>
-                  <th class="num">Zig 0.17.1</th>
-                  <th class="num">C (<code>libdecaf</code>)</th>
-                  <th class="num">Rust (<code>ed448-goldilocks</code>)</th>
-                  <th class="num">Rust (<code>cx448</code>)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>scalar_mul</code> (56B)</td>
-                  <td class="num" data-label="Gig"><strong>163.0 ns</strong></td>
-                  <td class="num" data-label="Zig 0.17.1">188.7 ns</td>
-                  <td class="num" data-label="C (libdecaf)">975.2 ns</td>
-                  <td class="num" data-label="Rust (ed448-goldilocks)">324.8 ns</td>
-                  <td class="num" data-label="Rust (cx448)">6.88 &micro;s</td>
-                </tr>
-                <tr>
-                  <td><code>scalar_reduce_wide</code> (112B)</td>
-                  <td class="num" data-label="Gig"><strong>96.1 ns</strong></td>
-                  <td class="num" data-label="Zig 0.17.1">115.9 ns</td>
-                  <td class="num" data-label="C (libdecaf)">521.1 ns</td>
-                  <td class="num" data-label="Rust (ed448-goldilocks)">435.0 ns</td>
-                  <td class="num" data-label="Rust (cx448)">13.73 &micro;s</td>
-                </tr>
-                <tr>
-                  <td><code>element_decode</code> (56B)</td>
-                  <td class="num" data-label="Gig">15.59 &micro;s</td>
-                  <td class="num" data-label="Zig 0.17.1">8.12 &micro;s</td>
-                  <td class="num" data-label="C (libdecaf)"><strong>6.62 &micro;s</strong></td>
-                  <td class="num" data-label="Rust (ed448-goldilocks)">8.42 &micro;s</td>
-                  <td class="num" data-label="Rust (cx448)">24.72 &micro;s</td>
-                </tr>
-                <tr>
-                  <td><code>element_add</code> (dec+add+enc)</td>
-                  <td class="num" data-label="Gig">47.68 &micro;s</td>
-                  <td class="num" data-label="Zig 0.17.1">24.89 &micro;s</td>
-                  <td class="num" data-label="C (libdecaf)"><strong>19.55 &micro;s</strong></td>
-                  <td class="num" data-label="Rust (ed448-goldilocks)">25.67 &micro;s</td>
-                  <td class="num" data-label="Rust (cx448)">74.00 &micro;s</td>
-                </tr>
-                <tr>
-                  <td><code>scalarmul_base</code> (keygen)</td>
-                  <td class="num" data-label="Gig">85.34 &micro;s</td>
-                  <td class="num" data-label="Zig 0.17.1">35.03 &micro;s</td>
-                  <td class="num" data-label="C (libdecaf)"><strong>23.71 &micro;s</strong></td>
-                  <td class="num" data-label="Rust (ed448-goldilocks)">238.66 &micro;s</td>
-                  <td class="num" data-label="Rust (cx448)">526.61 &micro;s</td>
-                </tr>
-                <tr>
-                  <td><code>scalarmul_var</code> (ECDH)</td>
-                  <td class="num" data-label="Gig">233.43 &micro;s</td>
-                  <td class="num" data-label="Zig 0.17.1">98.22 &micro;s</td>
-                  <td class="num" data-label="C (libdecaf)"><strong>80.20 &micro;s</strong></td>
-                  <td class="num" data-label="Rust (ed448-goldilocks)">244.75 &micro;s</td>
-                  <td class="num" data-label="Rust (cx448)">547.30 &micro;s</td>
-                </tr>
-                <tr>
-                  <td><code>pubkey_tweak_add</code></td>
-                  <td class="num" data-label="Gig">102.16 &micro;s</td>
-                  <td class="num" data-label="Zig 0.17.1">44.24 &micro;s</td>
-                  <td class="num" data-label="C (libdecaf)"><strong>30.28 &micro;s</strong></td>
-                  <td class="num" data-label="Rust (ed448-goldilocks)">246.65 &micro;s</td>
-                  <td class="num" data-label="Rust (cx448)">549.97 &micro;s</td>
-                </tr>
-              </tbody>
-            </table>
+        <figure class="line-chart">
+          <div class="line-group">
+            <div>All three libraries <strong>45.7% fewer</strong></div>
+            <span>Zig <i style="width: 100%"></i> 15,320</span>
+            <span>Gig <i style="width: 54.3%"></i> 8,319</span>
           </div>
-        </details>
+          <div class="line-group">
+            <div>decaf448 <strong>21.1% fewer</strong></div>
+            <span>Zig <i style="width: 100%"></i> 5,647</span>
+            <span>Gig <i style="width: 78.9%"></i> 4,455</span>
+          </div>
+          <div class="line-group">
+            <div>x448decaf <strong>55.4% fewer</strong></div>
+            <span>Zig <i style="width: 100%"></i> 2,442</span>
+            <span>Gig <i style="width: 44.6%"></i> 1,090</span>
+          </div>
+          <div class="line-group">
+            <div>schnorr448 <strong>61.6% fewer</strong></div>
+            <span>Zig <i style="width: 100%"></i> 7,231</span>
+            <span>Gig <i style="width: 38.4%"></i> 2,774</span>
+          </div>
+          <figcaption>Each pair shows total lines relative to its Zig implementation.
+            The Gig counts for x448decaf and schnorr448 include concurrent code.</figcaption>
+        </figure>
 
-        <h3>How much code does it take?</h3>
-        <p class="section-intro">
-          Across 15 matching standard library modules, we wrote <strong>19% fewer lines of code</strong> in Gig than in Zig.
-          <a href="stdlib.html#sloc">See the module breakdown</a>.
-        </p>
-
-        <div class="status-bar status-bar-4">
-          <div class="status-cell">
-            <p class="status-val">69,064 lines</p>
-            <p class="status-key">Gig library across 167 files</p>
-          </div>
-          <div class="status-cell">
-            <p class="status-val">&minus;2,854 lines</p>
-            <p class="status-key">Change from Gig v0.1 to v0.2</p>
-          </div>
-          <div class="status-cell">
-            <p class="status-val">7,470 vs 9,203</p>
-            <p class="status-key">Lines of code in 15 modules, Gig vs. Zig</p>
-          </div>
-          <div class="status-cell">
-            <p class="status-val">1,840 vs 1,978</p>
-            <p class="status-key">Lines of Decaf448 code, Gig vs. Zig</p>
-          </div>
-        </div>
-
-        <details>
-          <summary>Compare line counts across versions</summary>
-          <p>Source lines of code (SLOC) exclude blank lines and comments.</p>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Codebase</th>
-                  <th class="num">Zig 0.17.1</th>
-                  <th class="num">Gig v0.1</th>
-                  <th class="num">Gig v0.2</th>
-                  <th>Notes</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Gig <code>lib/</code> (<code>std</code> + <code>compiler_rt</code>)</strong></td>
-                  <td class="num" data-label="Zig 0.17.1">~485k lines (all OSes)</td>
-                  <td class="num" data-label="Gig v0.1">71,918 lines (55,480 SLOC)</td>
-                  <td class="num" data-label="Gig v0.2"><strong>69,064 lines</strong> (53,550 SLOC)</td>
-                  <td data-label="Notes">Gig v0.2 cut 2,854 lines. Zig covers more platforms.</td>
-                </tr>
-                <tr>
-                  <td><strong>15 matching modules</strong></td>
-                  <td class="num" data-label="Zig 0.17.1">11,630 lines (9,203 SLOC)</td>
-                  <td class="num" data-label="Gig v0.1">9,819 lines (7,535 SLOC)</td>
-                  <td class="num" data-label="Gig v0.2"><strong>9,577 lines</strong> (7,470 SLOC)</td>
-                  <td data-label="Notes">Includes text, queues, hashing and encryption.</td>
-                </tr>
-                <tr>
-                  <td><strong><code>decaf448</code> Core (6 Modules)</strong></td>
-                  <td class="num" data-label="Zig 0.17.1">1,978 SLOC</td>
-                  <td class="num" data-label="Gig v0.1">2,379 SLOC</td>
-                  <td class="num" data-label="Gig v0.2"><strong>1,840 SLOC</strong></td>
-                  <td data-label="Notes">7% fewer lines than Zig, including automatic key cleanup.</td>
-                </tr>
-                <tr>
-                  <td><strong><code>decaf448/gig</code> Full Suite (+ Concurrency)</strong></td>
-                  <td class="num" data-label="Zig 0.17.1">&mdash;</td>
-                  <td class="num" data-label="Gig v0.1">5,223 lines (3,879 SLOC)</td>
-                  <td class="num" data-label="Gig v0.2"><strong>4,455 lines</strong> (3,237 SLOC)</td>
-                  <td data-label="Notes">14.7% fewer lines in v0.2.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </details>
+        <p>Across <a href="stdlib.html#sloc">15 matching standard library modules</a>,
+          Gig uses <strong>19% fewer source lines</strong> than Zig
+          (7,470 vs. 9,203). This comparison excludes blank lines and comments.</p>
       </div>
     </section>
 

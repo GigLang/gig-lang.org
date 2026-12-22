@@ -2235,3 +2235,51 @@ th.num {
     break-inside: avoid;
   }
 }
+
+.line-chart {
+  margin: 1.5rem 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+  gap: 1.5rem 3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.line-group > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-weight: 600;
+  margin-bottom: .5rem;
+}
+
+.line-group strong {
+  color: var(--brand-ink);
+}
+
+.line-group span {
+  display: grid;
+  grid-template-columns: 2em 1fr 4em;
+  align-items: center;
+  gap: .6em;
+  text-align: right;
+  font-size: .9rem;
+}
+
+.line-group i {
+  height: .75rem;
+  background: var(--ink-muted);
+  border-radius: 2px;
+}
+
+.line-group span:last-child i {
+  background: var(--brand);
+}
+
+.line-chart figcaption {
+  grid-column: 1 / -1;
+  color: var(--ink-muted);
+  font-size: .875rem;
+}

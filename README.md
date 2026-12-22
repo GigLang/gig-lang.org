@@ -6,7 +6,7 @@ Official website and online documentation for the **[Gig Programming Language](h
 
 Pure, static HTML5, CSS3, and standalone SVG diagrams — zero JavaScript, zero build step, zero external runtime requests, zero cookies, and zero animations:
 
-- `index.html` — Overview: memory safety & structured concurrency pillars, Zig/Rust/C comparisons, `decaf448` benchmarks, and `lib/std` SLOC metrics
+- `index.html` — Overview: memory safety & structured concurrency pillars, Zig/Rust/C comparisons, library line counts, and `lib/std` SLOC metrics
 - `zig-vs-gig.html`, `rust-vs-gig.html`, `c-vs-gig.html` — Six paired examples per language, with entry points and run instructions
 - `install.html` — Compiler build instructions, v0.2 quickstart example, and CLI reference
 - `docs.html` — Documentation hub with subsection directory:
