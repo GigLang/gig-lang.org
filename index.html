@@ -85,14 +85,15 @@
           Memory safety and structured concurrency<br class="desktop-br"> for systems programming.
         </p>
         <p class="hero-desc">
-          Gig builds on Zig. Its compiler catches mistakes like using a buffer after you hand it off. Every task finishes inside the block that started it, even on an early return.
+          Gig builds on Zig, inheriting its C transpiler, ABI, compile-time features - but adds best of Rust (compiler-guaranteed memory safety) and Go (coroutines) without compromises (no runtime is added).
         </p>
         <div class="hero-pills">
-          <span class="pill">Automatic cleanup</span>
-          <span class="pill">Scoped tasks</span>
+          <span class="pill">No runtime</span>
           <span class="pill">No garbage collector</span>
-          <span class="pill">No separate runtime</span>
+          <span class="pill">Coroutines</span>
+          <span class="pill">Non-blocking I/O</span>
         </div>
+        <p class="hero-desc">Write less and have a compiler-guaranteed memory safety and non-blocking I/O.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="install.html">Install Gig &rarr;</a>
           <a class="btn btn-outline" href="docs.html">Read the docs</a>
