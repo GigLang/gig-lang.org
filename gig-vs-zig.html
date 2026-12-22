@@ -119,8 +119,8 @@
   <section class="doc-banner">
     <div class="wrap">
       <h1>Gig Compared to Zig &amp; Compiler Architecture</h1>
-      <p class="doc-meta">Fork base: Zig 0.17.1 &middot; Source extension: <code>.gig</code> (<code>.zig</code> rejected) &middot; No legacy compatibility mode &middot; Source: <code>doc/gig-vs-zig.md</code></p>
-      <p class="doc-lead">Gig is a separate language, not a Zig dialect. Forked from the Zig 0.17.1 compiler, Gig v0.2 preserves Zig&rsquo;s surface clarity&mdash;<code>comptime</code>, error unions, optionals, explicit allocators, checked local <code>var</code>, <code>defer</code>/<code>errdefer</code>, and reflection&mdash;while replacing Zig&rsquo;s permissive pointer model with compile-time verified ownership and structured concurrency.</p>
+      <p class="doc-meta">Self-hosted since v0.2 &middot; Origin: Zig 0.17.1 fork &middot; Source extension: <code>.gig</code> (<code>.zig</code> rejected) &middot; No legacy compatibility mode &middot; Source: <code>doc/gig-vs-zig.md</code></p>
+      <p class="doc-lead">Gig is a separate language, not a Zig dialect. Originally forked from the Zig 0.17.1 compiler and self-hosted in pure Gig since v0.2, Gig preserves Zig&rsquo;s surface clarity&mdash;<code>comptime</code>, error unions, optionals, explicit allocators, checked local <code>var</code>, <code>defer</code>/<code>errdefer</code>, and reflection&mdash;while replacing Zig&rsquo;s permissive pointer model with compile-time verified ownership and structured concurrency.</p>
     </div>
   </section>
 
@@ -224,6 +224,11 @@
                 <td data-label="Zig 0.17.1">On by default in Debug &amp; ReleaseSafe</td>
                 <td data-label="Gig v0.2">On by default in <strong>all four</strong> optimization modes (disabling requires <code>unsafe</code>)</td>
               </tr>
+              <tr>
+                <td><strong>Compiler</strong></td>
+                <td data-label="Zig 0.17.1">Self-hosted in Zig</td>
+                <td data-label="Gig v0.2">Self-hosted in pure Gig since v0.2 (76 <code>.gig</code> modules, ~96k lines, 0 global <code>var</code>s, 6 audited <code>unsafe</code> blocks)</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -265,25 +270,25 @@ l = <span class="hl-fn">push</span>(<span class="hl-kw-gig">move</span> l, <span
             <img src="diagrams/compiler-pipeline.svg" width="960" height="258" alt="Five-stage Gig compiler pipeline: Frontend to GIR, Sema to Annotated AIR, Gig/Check safety verifier, Gig/Lower lowering pass, and native or C11 codegen">
           </picture>
           <figcaption>
-            Stage-0 Gig compiler pipeline. Safety proofs run over typed Annotated AIR in <code>src/Gig/Check.zig</code>; <code>src/Gig/Lower.zig</code> erases markers, expands destructors, <code>.wipe_on_drop</code> zeroing, and inline regions, and lowers self-tail calls into <em>O</em>(1) loops.
+            Self-hosted Gig v0.2 compiler pipeline (76 <code>.gig</code> modules, ~96,000 lines, zero global <code>var</code>s, and six audited <code>unsafe</code> blocks total). Safety proofs run over typed Annotated AIR in <code>src/Gig/Check.gig</code>; <code>src/Gig/Lower.gig</code> erases markers, expands destructors, <code>.wipe_on_drop</code> zeroing, and inline regions, and lowers self-tail calls into <em>O</em>(1) loops.
           </figcaption>
         </figure>
 
         <ol>
           <li>
-            <strong>Frontend (<code>src/frontend/</code>):</strong> Decoupled lexer (<code>tokenizer.zig</code>), parser (<code>Parse.zig</code>), AST (<code>Ast.zig</code>), canonical formatter (<code>Ast/Render.zig</code>), RLS annotator, and <code>AstGen.zig</code> emitting extended <code>GIR</code> instructions (<code>Gir.zig</code>).
+            <strong>Frontend (<code>src/frontend/</code>):</strong> Decoupled lexer (<code>tokenizer.gig</code>), parser (<code>Parse.gig</code>), AST (<code>Ast.gig</code>), canonical formatter (<code>Ast/Render.gig</code>), RLS annotator, and <code>AstGen.gig</code> emitting extended <code>GIR</code> instructions (<code>Gir.gig</code>).
           </li>
           <li>
-            <strong>Types &amp; Sema (<code>src/InternPool.zig</code>, <code>src/Type.zig</code>, <code>src/Sema.zig</code>):</strong> Interns <code>unique T</code>, <code>frozen T</code>, <code>&amp;T</code>, <code>*raw T</code>, <code>unsafe fn</code>, <code>region(...)</code>, and container <code>TypeOptions</code>; lowers <code>F1</code>/<code>F2</code>/<code>F3</code>/<code>F6</code>/<code>F7</code>/<code>F12</code>, resolves local <code>var</code> places, enforces <code>Block.unsafe_ctx</code>, and emits Annotated AIR.
+            <strong>Types &amp; Sema (<code>src/InternPool.gig</code>, <code>src/Type.gig</code>, <code>src/Sema.gig</code>):</strong> Interns <code>unique T</code>, <code>frozen T</code>, <code>&amp;T</code>, <code>*raw T</code>, <code>unsafe fn</code>, <code>region(...)</code>, and container <code>TypeOptions</code>; lowers <code>F1</code>/<code>F2</code>/<code>F3</code>/<code>F6</code>/<code>F7</code>/<code>F12</code>, resolves local <code>var</code> places, enforces <code>Block.unsafe_ctx</code>, and emits Annotated AIR.
           </li>
           <li>
-            <strong>Safety Verifier (<code>src/Gig/Check.zig</code>):</strong> Verifies affine moves, conditional drop flags, local <code>var</code> loan &amp; second-name exclusivity, <code>Stage 2b</code> owned fold state, <code>freeze</code> alias freedom, <code>region</code> &amp; stack escapes, <code>scope</code> task lifetimes, <code>.must_consume</code> obligations, and <code>tail return</code> safety.
+            <strong>Safety Verifier (<code>src/Gig/Check.gig</code>):</strong> Verifies affine moves, conditional drop flags, local <code>var</code> loan &amp; second-name exclusivity, <code>Stage 2b</code> owned fold state, <code>freeze</code> alias freedom, <code>region</code> &amp; stack escapes, <code>scope</code> task lifetimes, <code>.must_consume</code> obligations, and <code>tail return</code> safety (<code>0</code> <code>unsafe</code> blocks).
           </li>
           <li>
-            <strong>Lowering (<code>src/Gig/Lower.zig</code>):</strong> Rewrites verified AIR in place&mdash;erasing markers, expanding <code>gig_drop</code> into <code>deinit</code> calls and <code>.wipe_on_drop</code> volatile zeroing, allocating 2 KiB inline stack chunks for <code>region</code>, and transforming self-tail recursion into <code>Air.loop</code> + <code>Air.repeat</code>.
+            <strong>Lowering (<code>src/Gig/Lower.gig</code>):</strong> Rewrites verified AIR in place&mdash;erasing markers, expanding <code>gig_drop</code> into <code>deinit</code> calls and <code>.wipe_on_drop</code> volatile zeroing, allocating 2 KiB inline stack chunks for <code>region</code>, and transforming self-tail recursion into <code>Air.loop</code> + <code>Air.repeat</code> (<code>0</code> <code>unsafe</code> blocks).
           </li>
           <li>
-            <strong>Code Generation (<code>src/codegen/</code>):</strong> Emits standalone Linux <code>x86_64</code> binaries or portable C11 (<code>-ofmt=c</code> with <code>lib/gig.h</code>); LLVM backend integration is in progress.
+            <strong>Code Generation &amp; Driver (<code>src/codegen/</code>, <code>src/main.gig</code>):</strong> Emits standalone Linux <code>x86_64</code> binaries or portable C11 (<code>-ofmt=c</code> with <code>lib/gig.h</code>) via the self-hosted <code>gigc</code> driver; LLVM backend integration is in progress.
           </li>
         </ol>
       </section>
@@ -339,10 +344,16 @@ l = <span class="hl-fn">push</span>(<span class="hl-kw-gig">move</span> l, <span
                 <td data-label="Current State &amp; Open Work">Self-tail loops, 2 KiB stack regions, <code>FiberBackend</code> &amp; <code>Threaded</code>. Open: FBIP in-place <code>with</code>, linked LLVM, <code>io_uring</code>/<code>kqueue</code></td>
               </tr>
               <tr>
-                <td class="num" data-label="Phase">8&ndash;9</td>
-                <td data-label="Area">Standard Library, Tooling &amp; Self-Hosting</td>
+                <td class="num" data-label="Phase">8</td>
+                <td data-label="Area">Standard Library &amp; Build Tooling</td>
                 <td data-label="Status"><span class="status-tag status-partial">Partial</span></td>
-                <td data-label="Current State &amp; Open Work">69,064 lines across 167 <code>.gig</code> files (<a href="stdlib.html">details</a>). Open: <code>http</code>/<code>net</code>, <code>json</code>, <code>compress</code>, <code>Maker.gig</code>, compiler port to Gig</td>
+                <td data-label="Current State &amp; Open Work">69,064 lines across 167 <code>.gig</code> files (<a href="stdlib.html">details</a>). Open: <code>http</code>/<code>net</code>, <code>json</code>, <code>compress</code>, <code>Maker.gig</code></td>
+              </tr>
+              <tr>
+                <td class="num" data-label="Phase">9</td>
+                <td data-label="Area">Self-Hosted Compiler (v0.2)</td>
+                <td data-label="Status"><span class="status-tag status-done">Done</span></td>
+                <td data-label="Current State &amp; Open Work">76 <code>.gig</code> modules (~96k lines, <code>gigc</code>), 0 global <code>var</code>s, 6 audited <code>unsafe</code> blocks; Stage-0 Zig seed retained for bootstrap</td>
               </tr>
             </tbody>
           </table>

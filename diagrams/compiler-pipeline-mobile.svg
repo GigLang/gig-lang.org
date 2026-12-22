@@ -41,7 +41,7 @@
     <rect class="stage" width="336" height="68"/>
     <rect class="hdr-d" width="336" height="24"/>
     <text x="10" y="16" class="hdr-txt">Types &amp; Sema</text>
-    <text x="326" y="16" text-anchor="end" class="hdr-file">src/Type.zig · Sema.zig</text>
+    <text x="326" y="16" text-anchor="end" class="hdr-file">src/Type.gig · Sema.gig</text>
     <text x="10" y="42" class="item">· Interns unique T, frozen T, &amp;T, *raw T &amp; unsafe fn</text>
     <text x="10" y="58" class="item">· Expands with &amp; scope/spawn/join → Annotated AIR</text>
   </g>
@@ -53,7 +53,7 @@
     <rect class="stage-g" width="336" height="68"/>
     <rect class="hdr-g" width="336" height="24"/>
     <text x="10" y="16" class="hdr-txt">AIR Safety Verifier</text>
-    <text x="326" y="16" text-anchor="end" class="hdr-file">src/Gig/Check.zig</text>
+    <text x="326" y="16" text-anchor="end" class="hdr-file">src/Gig/Check.gig</text>
     <text x="10" y="42" class="item">· Proves affine moves, must_consume, borrows &amp; freeze</text>
     <text x="10" y="58" class="item">· Verifies region escapes, task lifetimes &amp; tail calls</text>
   </g>
@@ -65,7 +65,7 @@
     <rect class="stage-g" width="336" height="68"/>
     <rect class="hdr-g" width="336" height="24"/>
     <text x="10" y="16" class="hdr-txt">AIR Lowering</text>
-    <text x="326" y="16" text-anchor="end" class="hdr-file">src/Gig/Lower.zig</text>
+    <text x="326" y="16" text-anchor="end" class="hdr-file">src/Gig/Lower.gig</text>
     <text x="10" y="42" class="item">· Erases markers; expands LIFO deinit &amp; 1-byte drop flags</text>
     <text x="10" y="58" class="item">· Inlines 2 KiB stack regions &amp; O(1) self-tail loops</text>
   </g>

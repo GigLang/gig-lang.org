@@ -158,7 +158,7 @@
     <main class="doc-main">
       <div class="note-box">
         <p>
-          <strong>What did NOT change in v0.2:</strong> Gig still has <strong>no mutable references (<code>&amp;mut</code> / safe <code>*T</code>)</strong>, <strong>no global or container-level <code>var</code></strong>, <strong>no <code>threadlocal</code></strong>, <strong>no mutable <code>for</code>/<code>if</code>/<code>switch</code> captures</strong>, and <strong>no implicit copying of <code>unique</code> values</strong>. Every mutation of a local <code>var</code> happens by direct assignment to a visible local place, checked for active borrows and second names by <code>src/Gig/Check.zig</code>.
+          <strong>What did NOT change in v0.2:</strong> Gig still has <strong>no mutable references (<code>&amp;mut</code> / safe <code>*T</code>)</strong>, <strong>no global or container-level <code>var</code></strong>, <strong>no <code>threadlocal</code></strong>, <strong>no mutable <code>for</code>/<code>if</code>/<code>switch</code> captures</strong>, and <strong>no implicit copying of <code>unique</code> values</strong>. Every mutation of a local <code>var</code> happens by direct assignment to a visible local place, checked for active borrows and second names by <code>src/Gig/Check.gig</code>.
         </p>
       </div>
 

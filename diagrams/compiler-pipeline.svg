@@ -42,7 +42,7 @@
     <rect class="stage" width="166" height="174"/>
     <rect class="hdr-dark" width="166" height="32"/>
     <text x="10" y="20" class="hdr-txt">Type &amp; Sema</text>
-    <text x="10" y="50" class="file">src/Sema.zig</text>
+    <text x="10" y="50" class="file">src/Sema.gig</text>
     <text x="10" y="72" class="item">· comptime evaluation</text>
     <text x="10" y="92" class="item">· unique T &amp; frozen T</text>
     <text x="10" y="112" class="item">· *raw T vs &amp;T borrows</text>
@@ -55,7 +55,7 @@
     <rect class="stage-green" width="176" height="174"/>
     <rect class="hdr-green" width="176" height="32"/>
     <text x="10" y="20" class="hdr-txt">Safety Verifier</text>
-    <text x="10" y="50" class="file">src/Gig/Check.zig</text>
+    <text x="10" y="50" class="file">src/Gig/Check.gig</text>
     <text x="10" y="72" class="item">· Affine move &amp; CFG join</text>
     <text x="10" y="92" class="item">· Deep freeze borrow ban</text>
     <text x="10" y="112" class="item">· Region escape checks</text>
@@ -68,7 +68,7 @@
     <rect class="stage-green" width="166" height="174"/>
     <rect class="hdr-green" width="166" height="32"/>
     <text x="10" y="20" class="hdr-txt">Gig Lowering</text>
-    <text x="10" y="50" class="file">src/Gig/Lower.zig</text>
+    <text x="10" y="50" class="file">src/Gig/Lower.gig</text>
     <text x="10" y="72" class="item">· Self tail return → loop</text>
     <text x="10" y="92" class="item">· Auto LIFO deinit insert</text>
     <text x="10" y="112" class="item">· region 2 KiB stack buf</text>

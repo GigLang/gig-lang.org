@@ -159,7 +159,7 @@
       <section id="removed">
         <h2>5 Removed Zig Keywords &amp; Retired Syntax</h2>
         <p>
-          These 5 keywords from Zig 0.17.1 are removed from Gig&rsquo;s lexer (<code>src/frontend/tokenizer.zig</code>) and replaced by compile-time safe constructs:
+          These 5 keywords from Zig 0.17.1 are removed from Gig&rsquo;s lexer (<code>src/frontend/tokenizer.gig</code>) and replaced by compile-time safe constructs:
         </p>
         <div class="table-wrap">
           <table>
@@ -303,7 +303,7 @@
               <tr>
                 <td><code>if</code></td>
                 <td data-label="Role">Conditional</td>
-                <td data-label="Gig v0.2 Semantics"><code>Check.zig</code> refines optional/error states per branch, tracks conditional moves via 1-byte drop flags, and scopes <code>if (x) |v|</code> owned payload drops.</td>
+                <td data-label="Gig v0.2 Semantics"><code>Check.gig</code> refines optional/error states per branch, tracks conditional moves via 1-byte drop flags, and scopes <code>if (x) |v|</code> owned payload drops.</td>
               </tr>
               <tr>
                 <td><code>else</code></td>
@@ -370,7 +370,7 @@
               <tr>
                 <td><code>orelse</code></td>
                 <td data-label="Role">Optional unwrap</td>
-                <td data-label="Gig v0.2 Semantics">Unwraps <code>?T</code> or evaluates fallback/diverging RHS; refines null path as <code>.empty</code> in <code>Check.zig</code>.</td>
+                <td data-label="Gig v0.2 Semantics">Unwraps <code>?T</code> or evaluates fallback/diverging RHS; refines null path as <code>.empty</code> in <code>Check.gig</code>.</td>
               </tr>
               <tr>
                 <td><code>defer</code></td>
@@ -449,7 +449,7 @@
               <tr>
                 <td><code>unreachable</code></td>
                 <td data-label="Role">Diverging assertion</td>
-                <td data-label="Gig v0.2 Semantics"><code>noreturn</code> expression; panics across safety-checked modes and marks branches diverging in <code>Check.zig</code>.</td>
+                <td data-label="Gig v0.2 Semantics"><code>noreturn</code> expression; panics across safety-checked modes and marks branches diverging in <code>Check.gig</code>.</td>
               </tr>
             </tbody>
           </table>

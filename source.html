@@ -107,7 +107,7 @@
       <h1>Source Code</h1>
       <p class="doc-meta">MIT License &middot; <a href="https://github.com/GigLang/gig">github.com/GigLang/gig</a></p>
       <p class="doc-lead">
-        Explore the code behind Gig&rsquo;s memory safety and structured concurrency. The compiler, standard library and tests are all open source.
+        Explore the code behind Gig&rsquo;s memory safety and structured concurrency. Since v0.2, the compiler itself is self-hosted in Gig alongside the standard library and tests.
       </p>
     </div>
   </section>
@@ -131,26 +131,26 @@
       <div class="status-bar status-bar-4">
         <div class="status-cell">
           <p class="status-val">v0.2.0</p>
-          <p class="status-key">Compiler release</p>
+          <p class="status-key">Self-hosted since v0.2</p>
+        </div>
+        <div class="status-cell">
+          <p class="status-val">~96,000 lines</p>
+          <p class="status-key">Compiler across 76 .gig files</p>
         </div>
         <div class="status-cell">
           <p class="status-val">69,064 lines</p>
-          <p class="status-key">Library across 167 files</p>
+          <p class="status-key">Library across 167 .gig files</p>
         </div>
         <div class="status-cell">
-          <p class="status-val">700 cases</p>
-          <p class="status-key">Compiler tests</p>
-        </div>
-        <div class="status-cell">
-          <p class="status-val">~1,160 tests</p>
-          <p class="status-key">Standard library tests</p>
+          <p class="status-val">700 + ~1,160</p>
+          <p class="status-key">Compiler &amp; stdlib tests</p>
         </div>
       </div>
     </section>
 
     <section id="tree">
       <h2>Inside the repository</h2>
-      <p>Start with <code>Check.zig</code> to see how Gig catches memory errors before your code runs.</p>
+      <p>Since v0.2, the Gig compiler in <code>src/</code> is self-hosted in pure Gig (76 <code>.gig</code> modules, zero global <code>var</code>s, and six audited <code>unsafe</code> blocks; Stage-0 <code>.zig</code> files remain for bootstrapping). Start with <code>Check.gig</code> to see how Gig catches memory errors before your code runs.</p>
       <div class="table-wrap">
         <table>
           <thead>
@@ -162,19 +162,23 @@
           <tbody>
             <tr>
               <td><code>src/frontend/</code></td>
-              <td data-label="Role">Reads and formats Gig code.</td>
+              <td data-label="Role">Reads, parses and formats Gig code (<code>tokenizer.gig</code>, <code>Parse.gig</code>, <code>AstGen.gig</code>).</td>
             </tr>
             <tr>
-              <td><code>src/Sema.zig</code></td>
+              <td><code>src/Sema.gig</code></td>
               <td data-label="Role">Checks types, local variables and <code>unsafe</code> operations.</td>
             </tr>
             <tr>
-              <td><code>src/Gig/Check.zig</code></td>
+              <td><code>src/Gig/Check.gig</code></td>
               <td data-label="Role">Checks who owns each value and how long tasks can borrow it.</td>
             </tr>
             <tr>
-              <td><code>src/Gig/Lower.zig</code></td>
+              <td><code>src/Gig/Lower.gig</code></td>
               <td data-label="Role">Adds cleanup code and clears sensitive values marked with <code>.wipe_on_drop</code>.</td>
+            </tr>
+            <tr>
+              <td><code>src/codegen/</code> &amp; <code>src/main.gig</code></td>
+              <td data-label="Role">Emits Linux <code>x86_64</code> and portable C11 output and drives the self-hosted <code>gigc</code> CLI.</td>
             </tr>
             <tr>
               <td><code>lib/std/</code> &amp; <code>lib/compiler_rt/</code></td>
@@ -186,7 +190,7 @@
             </tr>
             <tr>
               <td><code>doc/</code></td>
-              <td data-label="Role">Explains the language rules and how to migrate existing code.</td>
+              <td data-label="Role">Explains the language rules, self-hosted compiler architecture and migration steps.</td>
             </tr>
           </tbody>
         </table>

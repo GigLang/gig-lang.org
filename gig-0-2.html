@@ -198,6 +198,7 @@
           <h2>What changed in the library</h2>
           <p>We applied these ideas to the library itself. Local variables replaced chains of numbered temporary values. Array expressions replaced helpers that built one element at a time. Some small functions disappeared entirely once the loop could live beside its caller.</p>
           <p>Across <code>lib/</code>, the change took us from <strong>71,918 to 69,064 lines</strong>. That’s 2,854 fewer lines across the library, including comments and blank lines. The number covers the whole migration. The more useful result for the next person reading a function like <code>countEmpty</code> is that the complete algorithm fits in one place.</p>
+          <p>With v0.2, the Gig compiler itself is now self-hosted in Gig as well: 76 <code>.gig</code> modules (~96,000 lines) with zero global variables and six audited <code>unsafe</code> blocks across the entire compiler.</p>
           <p>If you’re upgrading, start with a small helper whose inputs and result you can check. Keep the old version around long enough to compare them. These checks cover the empty case and an uneven split.</p>
           <pre><code class="language-gig"><span class="hl-kw">const</span> std = <span class="hl-bi">@import</span>(<span class="hl-str">"std"</span>);
 

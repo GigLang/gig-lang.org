@@ -105,7 +105,7 @@
   <section class="doc-banner">
     <div class="wrap">
       <h1>Install Gig</h1>
-      <p class="doc-meta">Gig v0.2 &middot; Linux x86_64 or portable C11</p>
+      <p class="doc-meta">Gig v0.2 (self-hosted) &middot; Linux x86_64 or portable C11</p>
       <p class="doc-lead">
         Build Gig from source. Try memory safety and structured concurrency in one small program.
       </p>
@@ -116,7 +116,7 @@
     <section id="requirements">
       <h2>1. What you need</h2>
       <ul>
-        <li><strong>Zig 0.17.1</strong> to build Gig.</li>
+        <li><strong>Zig 0.17.1</strong> to bootstrap the self-hosted Gig compiler from source.</li>
         <li><strong>Git</strong> to download the source.</li>
         <li>A <strong>C11 compiler</strong> only if you want to compile the C code Gig generates.</li>
       </ul>
@@ -124,11 +124,13 @@
 
     <section id="build">
       <h2>2. Build and test Gig</h2>
+      <p>Since v0.2, the Gig compiler is self-hosted in Gig. Build the bootstrap seed, compile the pure-Gig compiler (<code>gigc</code>), and run the test suite:</p>
       <pre><code class="language-sh"><span class="hl-fn">git</span> clone https://github.com/GigLang/gig.git
 <span class="hl-fn">cd</span> gig
 <span class="hl-fn">zig</span> build <span class="hl-bi">-Dno-lib</span> <span class="hl-bi">-j64</span>
+<span class="hl-fn">zig</span> build gigc
 <span class="hl-fn">zig</span> build test-gig <span class="hl-bi">-Dno-lib</span> <span class="hl-bi">-j64</span></code></pre>
-      <p>Stay in the <code>gig</code> folder for the next step. The compiler is at <code>./zig-out/bin/gig</code>.</p>
+      <p>Stay in the <code>gig</code> folder for the next step. The compilers are in <code>./zig-out/bin/</code> (<code>gigc</code> and <code>gig</code>).</p>
     </section>
 
     <section id="quickstart">

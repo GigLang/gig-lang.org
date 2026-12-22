@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Language Status — Gig Programming Language</title>
-  <meta name="description" content="Current implementation status of Gig v0.2: completed compiler, safety checker, Proposals 1 &amp; 2, concurrency runtime, and standard library work versus pending items toward self-hosting.">
+  <meta name="description" content="Current implementation status of Gig v0.2: self-hosted compiler in Gig, safety checker, Proposals 1 &amp; 2, concurrency runtime, and standard library work versus pending items.">
   <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
   <meta name="theme-color" content="#16a34a">
   <link rel="canonical" href="https://gig-lang.org/status.html">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Gig Programming Language">
   <meta property="og:title" content="Language Status: What Is Done &amp; What Is Pending — Gig">
-  <meta property="og:description" content="Readiness chart and roadmap covering Gig v0.2, C11 and Linux x86_64 backends, 69k-line pure-Gig stdlib, LLVM &amp; FBIP, async OS I/O, and self-hosting.">
+  <meta property="og:description" content="Readiness chart and roadmap covering Gig v0.2's self-hosted compiler, C11 and Linux x86_64 backends, 69k-line pure-Gig stdlib, LLVM &amp; FBIP, and async OS I/O.">
   <meta property="og:url" content="https://gig-lang.org/status.html">
   <meta property="og:image" content="https://gig-lang.org/og/status.png">
   <meta property="og:image:secure_url" content="https://gig-lang.org/og/status.png">
@@ -22,9 +22,9 @@
   <meta property="og:image:alt" content="Gig Language Status preview showing subsystem readiness bars and the four-stage roadmap.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Language Status: What Is Done &amp; What Is Pending — Gig">
-  <meta name="twitter:description" content="Readiness chart and roadmap covering Gig v0.2, C11 and Linux x86_64 backends, pure-Gig stdlib, and self-hosting.">
+  <meta name="twitter:description" content="Readiness chart and roadmap covering Gig v0.2's self-hosted compiler, C11 and Linux x86_64 backends, pure-Gig stdlib, and upcoming targets.">
   <meta name="twitter:image" content="https://gig-lang.org/og/status.png">
-  <meta name="twitter:image:alt" content="Gig readiness chart and self-hosting roadmap preview.">
+  <meta name="twitter:image:alt" content="Gig readiness chart and compiler roadmap preview.">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -119,9 +119,9 @@
   <section class="doc-banner">
     <div class="wrap">
       <h1>Language Status</h1>
-      <p class="doc-meta">Gig v0.2.0 (host Zig 0.17.1) &middot; C11 &amp; Linux x86_64 backends working &middot; 700 E2E + ~1,160 stdlib tests</p>
+      <p class="doc-meta">Gig v0.2.0 &middot; Self-hosted in Gig (since v0.2) &middot; C11 &amp; Linux x86_64 backends working &middot; 700 E2E + ~1,160 stdlib tests</p>
       <p class="doc-lead">
-        Gig is in active early development. The core v0.2 language, compile-time safety checker, structured concurrency, C11 and Linux x86_64 backends, and 69,064-line pure-Gig standard library work today; LLVM linking, FBIP in-place reuse, evented OS I/O, tooling, and compiler self-hosting are next.
+        Gig is in active early development. Since v0.2, the compiler is self-hosted in pure Gig (~96,000 lines across 76 <code>.gig</code> modules) alongside the core v0.2 language, compile-time safety checker, structured concurrency, C11 and Linux x86_64 backends, and 69,064-line pure-Gig standard library; LLVM linking, FBIP in-place reuse, evented OS I/O, and build tooling are next.
       </p>
     </div>
   </section>
@@ -156,15 +156,15 @@
       <section id="overview">
         <h2>Readiness &amp; Roadmap</h2>
         <p>
-          The Stage-0 <code>gig</code> compiler is hosted on Zig 0.17.1 and targets Linux x86_64 and C11 (<code>-ofmt=c</code>). The chart below summarizes what works today and the milestones toward a self-hosted compiler written in Gig.
+          Since Gig v0.2, the compiler is self-hosted in pure Gig (<code>src/*.gig</code>, built as <code>gigc</code> from the Stage-0 Zig 0.17.1 bootstrap seed) and targets Linux x86_64 and C11 (<code>-ofmt=c</code>). The chart below summarizes what works today and the upcoming milestones.
         </p>
 
         <figure class="diagram-frame">
           <picture>
             <source media="(max-width: 680px)" srcset="diagrams/roadmap-mobile.svg" width="360" height="680">
-            <img src="diagrams/roadmap.svg" width="820" height="492" alt="Chart of Gig component readiness (core language, concurrency, C11, and Linux x86_64 ready; stdlib and LLVM/FBIP in progress; async OS I/O, tooling, and compiler in Gig planned) and four-stage roadmap">
+            <img src="diagrams/roadmap.svg" width="820" height="492" alt="Chart of Gig component readiness (core language, concurrency, C11, Linux x86_64, and self-hosted v0.2 compiler ready; stdlib and LLVM/FBIP in progress; async OS I/O, targets, and build tooling planned) and four-stage roadmap">
           </picture>
-          <figcaption>Current readiness across compiler subsystems and high-level roadmap from Stage 0 to self-hosting.</figcaption>
+          <figcaption>Current readiness across compiler subsystems (self-hosted in Gig since v0.2) and high-level roadmap.</figcaption>
         </figure>
       </section>
 
@@ -189,6 +189,11 @@
                 <td><strong>v0.2 Simplification &amp; Local <code>var</code></strong></td>
                 <td data-label="Status"><span class="status-tag status-done">Ready</span></td>
                 <td data-label="Current State &amp; Next Steps">Proposals 1 &amp; 2 complete: checked local <code>var</code>, 17 <code>op=</code>, <code>while : (step)</code>, <code>F1</code> array <code>for</code>, <code>F2</code> spreads/<code>**</code>, <code>F3</code> folds (incl. <code>unique</code> state), <code>F6</code> aggregate <code>join</code>, <code>F7</code> update-first <code>with</code>, <code>F8</code> <code>unsafe(expr)</code>, <code>F9</code> tuples, and <code>F14</code> container header options.</td>
+              </tr>
+              <tr>
+                <td><strong>Self-hosted compiler (v0.2)</strong></td>
+                <td data-label="Status"><span class="status-tag status-done">Ready</span></td>
+                <td data-label="Current State &amp; Next Steps">Self-hosted in pure Gig since v0.2: 76 <code>.gig</code> modules (~96,000 lines, <code>src/main.gig</code> &rarr; <code>gigc</code>) with zero global mutable <code>var</code>s and only 6 audited <code>unsafe</code> blocks across the entire compiler (zero <code>unsafe</code> in <code>AstGen</code>, <code>Sema</code>, <code>Gig/Check</code>, <code>Gig/Lower</code>, and C11 codegen). Stage-0 Zig sources remain as the bootstrap seed.</td>
               </tr>
               <tr>
                 <td><strong>Structured concurrency &amp; fibers</strong></td>
@@ -221,9 +226,9 @@
                 <td data-label="Current State &amp; Next Steps">Evented <code>std.Io</code> backends (<code>io_uring</code>, <code>kqueue</code>, <code>Dispatch</code>), work-stealing thread pool, automatic fiber suspension on blocking syscalls, Linux aarch64 executables, and macOS/BSD/Windows support.</td>
               </tr>
               <tr>
-                <td><strong>Tooling &amp; compiler in Gig</strong></td>
-                <td data-label="Status"><span class="status-tag status-partial">In progress</span></td>
-                <td data-label="Current State &amp; Next Steps">Pure-Gig build runner (<code>Maker.gig</code> for <code>gig build</code>), Gig Language Reference HTML, and porting <code>src/</code> subsystems to Gig for Stage 0 &rarr; 3 self-hosting (<code>gig2 == gig3</code>).</td>
+                <td><strong>Build runner &amp; language tooling</strong></td>
+                <td data-label="Status"><span class="status-tag status-pending">Planned</span></td>
+                <td data-label="Current State &amp; Next Steps">Pure-Gig build runner (<code>Maker.gig</code> for <code>gig build</code>, <code>init</code>, and <code>fetch</code>), package manager, and generated Gig Language Reference HTML.</td>
               </tr>
             </tbody>
           </table>
@@ -244,11 +249,13 @@
       <section id="verify">
         <h2>Verify Locally</h2>
         <p>
-          Everything marked <strong>Ready</strong> is verified by <strong>700</strong> parallel end-to-end compiler cases and <strong>~1,160</strong> leak-checked standard-library tests under <code>-Werror</code>:
+          Everything marked <strong>Ready</strong> is verified by the self-hosted compiler build, <strong>700</strong> parallel end-to-end compiler cases, and <strong>~1,160</strong> leak-checked standard-library tests under <code>-Werror</code>:
         </p>
         <pre><code class="language-sh"><span class="hl-fn">git</span> clone https://github.com/GigLang/gig.git
 <span class="hl-fn">cd</span> gig
 <span class="hl-fn">zig</span> build <span class="hl-bi">-Dno-lib</span> <span class="hl-bi">-j64</span>
+<span class="hl-fn">zig</span> build gigc
+<span class="hl-fn">zig</span> build test-compiler-gig
 <span class="hl-fn">zig</span> build test-gig <span class="hl-bi">-Dno-lib</span> <span class="hl-bi">-j64</span>
 <span class="hl-fn">./zig-out/bin/gig</span> test <span class="hl-bi">-Werror</span> <span class="hl-bi">--zig-lib-dir</span> ./lib lib/std/std.gig</code></pre>
       </section>

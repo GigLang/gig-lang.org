@@ -279,7 +279,7 @@
             <strong>Syntax:</strong> Prefix unary operator <code>move &lt;PrefixExpr&gt;</code> (and spread <code>..move arr</code> / <code>for (move arr) |elem|</code>). Bare affine identifiers in <code>return</code>, <code>break</code>, <code>spawn</code>, <code>join</code>, and affine call arguments receive implicit <code>move</code> sugar.
           </p>
           <p>
-            <strong>Semantics:</strong> Transitions a place in <code>Gig/Check.zig</code> from <code>initialized</code> to <code>moved</code>. Using, borrowing, or moving an already-moved place is a compile error, as is moving while any overlapping shared borrow is live. On a local <code>var v: unique T</code>, <code>move v</code> leaves <code>v</code> moved until reinitialized by whole-variable assignment <code>v = next;</code>. When a destructor-bearing value is moved on only one branch of an <code>if</code>/<code>switch</code>, Gig synthesizes a 1-byte stack drop flag.
+            <strong>Semantics:</strong> Transitions a place in <code>Gig/Check.gig</code> from <code>initialized</code> to <code>moved</code>. Using, borrowing, or moving an already-moved place is a compile error, as is moving while any overlapping shared borrow is live. On a local <code>var v: unique T</code>, <code>move v</code> leaves <code>v</code> moved until reinitialized by whole-variable assignment <code>v = next;</code>. When a destructor-bearing value is moved on only one branch of an <code>if</code>/<code>switch</code>, Gig synthesizes a 1-byte stack drop flag.
           </p>
           <div class="code-compare">
             <div class="code-pane code-pane-gig">
