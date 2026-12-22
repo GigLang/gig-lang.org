@@ -3,28 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Source Code — Gig Programming Language</title>
-  <meta name="description" content="Open-source repositories, directory layout, verification suites, and MIT licensing for the Gig compiler and standard library.">
+  <title>Source Code — Gig</title>
+  <meta name="description" content="Explore Gig’s open-source compiler, standard library and tests. See how Gig checks memory safety and manages concurrent tasks.">
   <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
   <meta name="theme-color" content="#16a34a">
   <link rel="canonical" href="https://gig-lang.org/source.html">
   <meta property="og:locale" content="en_US">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Gig Programming Language">
-  <meta property="og:title" content="Source Code — Gig Programming Language">
-  <meta property="og:description" content="Explore the open-source Gig compiler, AIR memory-safety verifier, structured concurrency runtime, and pure-Gig standard library.">
+  <meta property="og:title" content="Source Code — Gig">
+  <meta property="og:description" content="Explore Gig’s open-source compiler, standard library and tests. See how Gig checks memory safety and manages concurrent tasks.">
   <meta property="og:url" content="https://gig-lang.org/source.html">
-  <meta property="og:image" content="https://gig-lang.org/og/gig-vs-zig.png">
-  <meta property="og:image:secure_url" content="https://gig-lang.org/og/gig-vs-zig.png">
+  <meta property="og:image" content="https://gig-lang.org/og/source.png">
+  <meta property="og:image:secure_url" content="https://gig-lang.org/og/source.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Gig compiler source repository and pipeline overview.">
+  <meta property="og:image:alt" content="Gig source code on GitHub, with the repository URL and test counts.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Source Code — Gig Programming Language">
-  <meta name="twitter:description" content="Explore the open-source Gig compiler, AIR memory-safety verifier, structured concurrency runtime, and pure-Gig standard library.">
-  <meta name="twitter:image" content="https://gig-lang.org/og/gig-vs-zig.png">
-  <meta name="twitter:image:alt" content="Gig source repository.">
+  <meta name="twitter:title" content="Source Code — Gig">
+  <meta name="twitter:description" content="Explore Gig’s open-source compiler, standard library and tests. See how Gig checks memory safety and manages concurrent tasks.">
+  <meta name="twitter:image" content="https://gig-lang.org/og/source.png">
+  <meta name="twitter:image:alt" content="Gig source code on GitHub, with the repository URL and test counts.">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -77,23 +77,23 @@
   <section class="doc-banner">
     <div class="wrap">
       <h1>Source Code</h1>
-      <p class="doc-meta">MIT License &middot; Hosted at <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a></p>
+      <p class="doc-meta">MIT License &middot; <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a></p>
       <p class="doc-lead">
-        Gig&rsquo;s compiler, memory-safety verifier, structured-concurrency runtime, and standard library are developed openly under the MIT License.
+        Explore the code behind Gig&rsquo;s memory safety and structured concurrency. The compiler, standard library and tests are all open source.
       </p>
     </div>
   </section>
 
   <main class="wrap page-main">
     <section id="repository">
-      <h2>Primary Repository</h2>
+      <h2>Get the source</h2>
       <article class="support-box">
         <p>
-          Clone the Gig compiler and pure-Gig standard library directly from GitHub:
+          Clone the repository, then <a href="install.html#build">build and test Gig</a>.
         </p>
         <div class="endpoint-bar">
           <div class="endpoint-main">
-            <span class="endpoint-label">Git clone URL</span>
+            <span class="endpoint-label">Repository URL</span>
             <code class="endpoint-value">https://github.com/UBIDECO/gig.git</code>
           </div>
           <a class="btn btn-primary" href="https://github.com/UBIDECO/gig" rel="noopener noreferrer">Open on GitHub &#8599;</a>
@@ -103,26 +103,26 @@
       <div class="status-bar status-bar-4">
         <div class="status-cell">
           <p class="status-val">v0.2.0</p>
-          <p class="status-key">Current compiler version</p>
+          <p class="status-key">Compiler release</p>
         </div>
         <div class="status-cell">
           <p class="status-val">69,064 lines</p>
-          <p class="status-key">Pure-Gig <code>lib/</code> (167 files)</p>
+          <p class="status-key">Library across 167 files</p>
         </div>
         <div class="status-cell">
           <p class="status-val">700 cases</p>
-          <p class="status-key">Parallel E2E compiler tests</p>
+          <p class="status-key">Compiler tests</p>
         </div>
         <div class="status-cell">
           <p class="status-val">~1,160 tests</p>
-          <p class="status-key">Leak-checked <code>std</code> suite</p>
+          <p class="status-key">Standard library tests</p>
         </div>
       </div>
     </section>
 
     <section id="tree">
-      <h2>Compiler &amp; Library Layout</h2>
-      <p>Where memory safety and structured concurrency live in the source tree:</p>
+      <h2>Inside the repository</h2>
+      <p>Start with <code>Check.zig</code> to see how Gig catches memory errors before your code runs.</p>
       <div class="table-wrap">
         <table>
           <thead>
@@ -134,31 +134,31 @@
           <tbody>
             <tr>
               <td><code>src/frontend/</code></td>
-              <td data-label="Role">Decoupled <code>.gig</code> lexer, parser, AST, <code>gig fmt</code> formatter, and <code>GIR</code> generator.</td>
+              <td data-label="Role">Reads and formats Gig code.</td>
             </tr>
             <tr>
               <td><code>src/Sema.zig</code></td>
-              <td data-label="Role">Types (<code>unique</code>, <code>frozen</code>, <code>&amp;T</code>, <code>*raw T</code>), local <code>var</code> places, comprehensions/folds, and <code>unsafe</code> checks.</td>
+              <td data-label="Role">Checks types, local variables and <code>unsafe</code> operations.</td>
             </tr>
             <tr>
               <td><code>src/Gig/Check.zig</code></td>
-              <td data-label="Role">Compile-time safety verifier: affine moves, borrow exclusivity, <code>region</code> escapes, and <code>scope</code> task lifetimes.</td>
+              <td data-label="Role">Checks who owns each value and how long tasks can borrow it.</td>
             </tr>
             <tr>
               <td><code>src/Gig/Lower.zig</code></td>
-              <td data-label="Role">Erases markers, inserts <code>deinit</code> drops and <code>.wipe_on_drop</code> stack wiping, and lowers 2 KiB regions &amp; <em>O</em>(1) tail loops.</td>
+              <td data-label="Role">Adds cleanup code and clears sensitive values marked with <code>.wipe_on_drop</code>.</td>
             </tr>
             <tr>
               <td><code>lib/std/</code> &amp; <code>lib/compiler_rt/</code></td>
-              <td data-label="Role">Pure-Gig standard library, stackful fibers, OS-thread <code>Scope</code>, <code>Region</code>, containers, crypto, math, and runtime intrinsics.</td>
+              <td data-label="Role">Provides the standard library, including tasks, threads and containers.</td>
             </tr>
             <tr>
               <td><code>test/gig/</code></td>
-              <td data-label="Role">Multi-core test harness covering memory safety, concurrency, compile errors, formatting, and stdlib modules.</td>
+              <td data-label="Role">Tests memory safety, concurrency, error messages and formatting.</td>
             </tr>
             <tr>
               <td><code>doc/</code></td>
-              <td data-label="Role">Language specifications, keyword catalogs, migration guides, and memory-safety audit reports.</td>
+              <td data-label="Role">Explains the language rules and how to migrate existing code.</td>
             </tr>
           </tbody>
         </table>
@@ -166,18 +166,18 @@
     </section>
 
     <section id="ecosystem">
-      <h2>Related Repositories</h2>
+      <h2>Related projects</h2>
       <div class="card-grid-2">
         <article class="info-card info-card-brand">
-          <h3>Decaf448 (<code>gig/</code>)</h3>
+          <h3>Decaf448</h3>
           <p>
-            Constant-time RFC 9496 elliptic-curve implementation showcasing <code>unique</code> secret keys with <code>.wipe_on_drop</code>, lock-free <code>frozen</code> sharing, stackful <code>scope(io)</code> batch verification, and 6-way benchmarks against Zig, C, and Rust.
+            This library uses Gig to clear secret keys after use and run several checks at once. <a href="index.html#benchmarks">See the benchmarks</a>.
           </p>
         </article>
         <article class="info-card">
           <h3>gig-lang.org</h3>
           <p>
-            Source for this website and online documentation &mdash; static HTML5, CSS3, and standalone SVGs with zero JavaScript, cookies, or external requests (<a href="https://github.com/UBIDECO/gig-lang.org">github.com/UBIDECO/gig-lang.org</a>).
+            <a href="https://github.com/UBIDECO/gig-lang.org">Browse the website and docs on GitHub</a>. The site uses only HTML, CSS and images.
           </p>
         </article>
       </div>
@@ -195,12 +195,12 @@
           Memory-safe systems programming with structured concurrency. MIT License.
         </p>
         <p>
-          Pure HTML5 &amp; CSS3 &mdash; no JavaScript, animations, cookies, or trackers.
+          No JavaScript, animations, cookies or trackers.
         </p>
       </div>
 
       <div>
-        <p class="footer-heading">Sections &amp; Docs</p>
+        <p class="footer-heading">Explore Gig</p>
         <ul class="footer-links">
           <li><a href="install.html">Install</a></li>
           <li><a href="docs.html">Documentation</a> &middot; <a href="gig-migration.html">v0.1 &rarr; v0.2</a></li>
@@ -211,13 +211,13 @@
       </div>
 
       <div>
-        <p class="footer-heading">Creator &amp; Affiliation</p>
+        <p class="footer-heading">About Gig</p>
         <p>
           Created by <strong>Dr Maxim Orlovsky</strong>.<br>
           &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
         </p>
         <p>
-          Repository: <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
+          <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
         </p>
       </div>
     </div>

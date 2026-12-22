@@ -1,7 +1,7 @@
 {
   "name": "Gig Programming Language",
   "short_name": "Gig",
-  "description": "Memory-safe, coroutine-based, runtime-less systems programming language derived from Zig.",
+  "description": "A systems language based on Zig with memory safety and structured concurrency.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

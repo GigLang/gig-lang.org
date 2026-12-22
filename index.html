@@ -3,28 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gig — Memory Safety &amp; Structured Concurrency Without a Runtime</title>
-  <meta name="description" content="Gig is a runtime-less systems programming language focused on compile-time memory safety without lifetimes and structured concurrency with stackful coroutines.">
+  <title>Gig — Memory Safety &amp; Structured Concurrency</title>
+  <meta name="description" content="Gig is a systems language based on Zig. Catch memory bugs at compile time and run related tasks together without a garbage collector.">
   <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
   <meta name="theme-color" content="#16a34a">
   <link rel="canonical" href="https://gig-lang.org/">
   <meta property="og:locale" content="en_US">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Gig Programming Language">
-  <meta property="og:title" content="Gig — Memory Safety &amp; Structured Concurrency Without a Runtime">
-  <meta property="og:description" content="Compile-time memory safety without lifetimes or &amp;mut, and stackful structured concurrency without async/await or garbage collection.">
+  <meta property="og:title" content="Gig — Memory Safety &amp; Structured Concurrency">
+  <meta property="og:description" content="Gig is a systems language based on Zig. Catch memory bugs at compile time and run related tasks together without a garbage collector.">
   <meta property="og:url" content="https://gig-lang.org/">
   <meta property="og:image" content="https://gig-lang.org/og/index.png">
   <meta property="og:image:secure_url" content="https://gig-lang.org/og/index.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Gig programming language preview card showing the green F-clef emblem and a Gig v0.2 structured concurrency code example.">
+  <meta property="og:image:alt" content="Gig pairs memory safety with structured concurrency. Two tasks share a read-only request.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Gig — Memory Safety &amp; Structured Concurrency Without a Runtime">
-  <meta name="twitter:description" content="Compile-time memory safety without lifetimes or &amp;mut, and stackful structured concurrency without async/await or garbage collection.">
+  <meta name="twitter:title" content="Gig — Memory Safety &amp; Structured Concurrency">
+  <meta name="twitter:description" content="Gig is a systems language based on Zig. Catch memory bugs at compile time and run related tasks together without a garbage collector.">
   <meta name="twitter:image" content="https://gig-lang.org/og/index.png">
-  <meta name="twitter:image:alt" content="Gig programming language preview card.">
+  <meta name="twitter:image:alt" content="Gig pairs memory safety with structured concurrency. Two tasks share a read-only request.">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -82,47 +82,47 @@
           <h1>Gig</h1>
         </div>
         <p class="hero-tagline">
-          Memory safety and structured concurrency.<br class="desktop-br"> Zero garbage collector, zero runtime.
+          Memory safety and structured concurrency<br class="desktop-br"> for systems programming.
         </p>
         <p class="hero-desc">
-          Gig is a bare-metal systems language forked from Zig. The compiler proves memory safety without <code>'a</code> lifetime annotations or <code>&amp;mut</code> references, and runs concurrent tasks on stackful coroutines or OS threads without <code>async/await</code>.
+          Gig builds on Zig. Its compiler catches mistakes like using a buffer after you hand it off. Every task finishes inside the block that started it, even on an early return.
         </p>
         <div class="hero-pills">
-          <span class="pill">Memory Safety</span>
-          <span class="pill">Structured Concurrency</span>
-          <span class="pill">No Lifetimes</span>
-          <span class="pill">Zero Runtime</span>
+          <span class="pill">Automatic cleanup</span>
+          <span class="pill">Scoped tasks</span>
+          <span class="pill">No garbage collector</span>
+          <span class="pill">No separate runtime</span>
         </div>
         <div class="hero-actions">
           <a class="btn btn-primary" href="install.html">Install Gig &rarr;</a>
-          <a class="btn btn-outline" href="docs.html">Documentation</a>
-          <a href="#comparisons">Zig / Rust / C Comparison</a>
+          <a class="btn btn-outline" href="docs.html">Read the docs</a>
+          <a href="#comparisons">Compare Zig, Rust &amp; C</a>
         </div>
       </div>
 
-      <div class="code-window" aria-label="Gig v0.2 example">
+      <div class="code-window" aria-label="Two tasks sharing a read-only request in Gig">
         <div class="code-window-bar">
-          <span class="code-window-file">handle.gig</span>
-          <span class="code-window-meta">memory safety &middot; structured concurrency &middot; v0.2</span>
+          <span class="code-window-file">profile.gig</span>
+          <span class="code-window-meta">One request, two tasks</span>
         </div>
         <pre><code class="language-gig"><span class="hl-kw">const</span> std = <span class="hl-bi">@import</span>(<span class="hl-str">"std"</span>);
 
-<span class="hl-kw">fn</span> <span class="hl-fn">handle</span>(io: std.<span class="hl-type">Io</span>, init_conn: <span class="hl-kw-gig">unique</span> <span class="hl-type">Connection</span>) !<span class="hl-type">void</span> {
-    <span class="hl-kw">var</span> conn = <span class="hl-kw-gig">move</span> init_conn;
-    <span class="hl-kw">errdefer</span> conn.<span class="hl-fn">close</span>(io);
+<span class="hl-kw">fn</span> <span class="hl-fn">handle</span>(
+    io: std.<span class="hl-type">Io</span>,
+    request: <span class="hl-kw-gig">unique</span> <span class="hl-type">Request</span>,
+) !<span class="hl-type">Response</span> {
+    <span class="hl-cmt">// Share a read-only request.</span>
+    <span class="hl-kw">const</span> req = <span class="hl-kw-gig">freeze</span>(<span class="hl-kw-gig">move</span> request);
 
-    conn, <span class="hl-kw">const</span> raw_req = <span class="hl-kw">try</span> <span class="hl-fn">readRequest</span>(io, <span class="hl-kw-gig">move</span> conn);
-    <span class="hl-kw">const</span> req = <span class="hl-kw-gig">freeze</span>(<span class="hl-kw-gig">move</span> raw_req); <span class="hl-cmt">// deeply immutable; safe to share</span>
-
-    <span class="hl-kw">const</span> user, <span class="hl-kw">const</span> rules = <span class="hl-kw">try</span> <span class="hl-kw-gig">scope</span>(io) <span class="hl-lbl">lookup:</span> {
-        <span class="hl-kw">break</span> <span class="hl-lbl">:lookup</span> <span class="hl-kw-gig">join</span> .{
+    <span class="hl-cmt">// Run both lookups together.</span>
+    <span class="hl-kw">const</span> info = <span class="hl-kw">try</span> <span class="hl-kw-gig">scope</span>(io) <span class="hl-lbl">load:</span> {
+        <span class="hl-kw">break</span> <span class="hl-lbl">:load</span> <span class="hl-kw-gig">join</span> .{
             <span class="hl-kw-gig">spawn</span> <span class="hl-fn">loadProfile</span>(io, req),
-            <span class="hl-kw-gig">spawn</span> <span class="hl-fn">loadPolicy</span>(io, req),
+            <span class="hl-kw-gig">spawn</span> <span class="hl-fn">loadRoles</span>(io, req),
         };
     };
 
-    conn = <span class="hl-kw">try</span> <span class="hl-fn">respond</span>(io, <span class="hl-kw-gig">move</span> conn, user, rules);
-    conn.<span class="hl-fn">close</span>(io); <span class="hl-cmt">// .must_consume: forgetting close fails build</span>
+    <span class="hl-kw">return</span> <span class="hl-fn">respond</span>(info);
 }</code></pre>
       </div>
     </div>
@@ -132,44 +132,31 @@
     <section id="pillars" class="home-section">
       <div class="wrap">
         <div class="section-head">
-          <h2>Two Core Guarantees</h2>
-          <p class="section-head-note">
-            Compile-time safety rules that erase completely before machine code generation.
-          </p>
+          <h2>Why Gig?</h2>
+          <p class="section-head-note">Control who can change data and how long tasks can run.</p>
         </div>
 
         <div class="pillar-grid">
           <article class="pillar-card">
-            <p class="pillar-kicker">PILLAR 1 &middot; MEMORY SAFETY</p>
-            <h3>Memory Safe Without Lifetimes or <code>&amp;mut</code></h3>
+            <p class="pillar-kicker">MEMORY SAFETY</p>
+            <h3>Catch memory bugs before you ship</h3>
             <ul>
-              <li><strong>Single owner (<code>unique T</code>):</strong> Use-after-move and double-free fail at compile time.</li>
-              <li><strong>Read-only borrows (<code>&amp;T</code>, <code>[]T</code>):</strong> No mutable references exist. Local <code>var</code> variables mutate in place only while unborrowed.</li>
-              <li><strong>Lexical <code>region</code> arenas:</strong> Fast 2 KiB stack-first scratch memory; escaping references fail to compile, with zero <code>'a</code> struct sigils.</li>
-              <li><strong>Automatic &amp; secret cleanup:</strong> <code>deinit</code> runs on scope exit, <code>.must_consume</code> prevents leaked handles, and <code>.wipe_on_drop</code> zeros secret stack slots.</li>
+              <li>Once you hand off ownership, Gig stops you from using the old value.</li>
+              <li>Borrow data to read it. Gig blocks changes until the last read.</li>
+              <li>Use a block for temporary data. Gig prevents references from outliving it.</li>
             </ul>
-            <pre><code class="language-gig"><span class="hl-kw">const</span> <span class="hl-type">SecretKey</span> = <span class="hl-kw">struct</span>(<span class="hl-lit">.wipe_on_drop</span>) { bytes: [<span class="hl-lit">32</span>]<span class="hl-type">u8</span> };
-
-<span class="hl-kw">const</span> digest = <span class="hl-kw-gig">region</span> scratch <span class="hl-lbl">blk:</span> {
-    <span class="hl-kw">const</span> tmp = <span class="hl-kw">try</span> scratch.<span class="hl-fn">dupe</span>(<span class="hl-type">u8</span>, input);
-    <span class="hl-kw">break</span> <span class="hl-lbl">:blk</span> <span class="hl-fn">hash</span>(tmp); <span class="hl-cmt">// `tmp` cannot escape `scratch`</span>
-};</code></pre>
+            <a href="gig-keywords.html#ownership">See how ownership works &rarr;</a>
           </article>
 
           <article class="pillar-card">
-            <p class="pillar-kicker">PILLAR 2 &middot; STRUCTURED CONCURRENCY</p>
-            <h3>Coroutines &amp; Threads Without <code>async/await</code></h3>
+            <p class="pillar-kicker">STRUCTURED CONCURRENCY</p>
+            <h3>Keep related tasks together</h3>
             <ul>
-              <li><strong>Scoped lifetimes (<code>scope</code>):</strong> Every <code>spawn</code> belongs to a lexical <code>scope</code>. No task outlives its scope or the memory it borrows.</li>
-              <li><strong>Stackful fibers or OS threads:</strong> Tasks run as guard-paged fibers by default, or on OS threads via <code>scope(io)</code> with zero code changes.</li>
-              <li><strong>No function coloring:</strong> Any normal function can yield; there are no <code>async</code> signatures or <code>Pin</code> wrappers.</li>
-              <li><strong>Race-free by construction:</strong> Tasks cannot borrow local <code>var</code>s. Shared state is deeply immutable (<code>frozen T</code>) or locked inside <code>Mutex(T)</code>.</li>
+              <li>Start tasks with ordinary functions. No <code>async</code> or <code>await</code> needed.</li>
+              <li>Freeze data once so every task can read it without a lock.</li>
+              <li>On early return, Gig cancels unfinished tasks and waits for them to stop.</li>
             </ul>
-            <pre><code class="language-gig"><span class="hl-kw">const</span> shared = <span class="hl-kw-gig">freeze</span>(<span class="hl-kw-gig">move</span> config); <span class="hl-cmt">// lock-free across tasks</span>
-
-<span class="hl-kw">const</span> a, <span class="hl-kw">const</span> b = <span class="hl-kw">try</span> <span class="hl-kw-gig">scope</span>(io) <span class="hl-lbl">par:</span> {
-    <span class="hl-kw">break</span> <span class="hl-lbl">:par</span> <span class="hl-kw-gig">join</span> .{ <span class="hl-kw-gig">spawn</span> <span class="hl-fn">runA</span>(io, shared), <span class="hl-kw-gig">spawn</span> <span class="hl-fn">runB</span>(io, shared) };
-};</code></pre>
+            <a href="gig-keywords.html#concurrency">See how tasks work &rarr;</a>
           </article>
         </div>
       </div>
@@ -180,207 +167,124 @@
         <div class="section-head">
           <h2>How Gig Compares</h2>
           <p class="section-head-note">
-            Memory safety and structured concurrency compared side-by-side against Zig, Rust, and C.
+            <a href="#zig-vs-gig">Zig vs. Gig</a> &middot;
+            <a href="#rust-vs-gig">Rust vs. Gig</a> &middot;
+            <a href="#c-vs-gig">C vs. Gig</a>
           </p>
         </div>
 
         <div class="vs-stack">
-          <!-- 1. ZIG VS GIG -->
           <article id="zig-vs-gig" class="vs-block">
             <div class="vs-head">
               <h3>Zig vs. Gig</h3>
-              <p>Same <code>comptime</code>, explicit allocators, and <code>!T</code> errors &mdash; with compile-time safety.</p>
+              <p>Choose how to allocate memory. Let Gig check who owns it.</p>
             </div>
             <div class="vs-cols">
               <div class="vs-col">
                 <h4>Memory Safety</h4>
-                <p><strong>Zig:</strong> Pointers (<code>*T</code>, <code>[]T</code>) can alias and dangle after <code>free</code> or resize; forgetting <code>defer deinit</code> leaks.</p>
-                <p><strong>Gig:</strong> <code>unique</code> containers run <code>deinit</code> automatically and reject moves while a borrow (<code>items()</code>) is live.</p>
+                <p>In <strong>Zig</strong>, resizing a list can leave an old view pointing to freed memory.</p>
+                <p><strong>Gig</strong> rejects a resize if you still need a borrowed view of the list.</p>
               </div>
               <div class="vs-col">
                 <h4>Structured Concurrency</h4>
-                <p><strong>Zig:</strong> Detached <code>Thread.spawn</code> threads can outlive stack frames and race on shared <code>*T</code> pointers.</p>
-                <p><strong>Gig:</strong> <code>scope</code> binds every fiber or thread to a block, cancels on error, and shares <code>frozen</code> data without races.</p>
+                <p>With <strong>Zig</strong> threads, you decide when to wait for each worker.</p>
+                <p><strong>Gig</strong> waits for every task in a block and cancels unfinished work if you return early.</p>
               </div>
             </div>
-            <div class="vs-examples">
-              <p class="vs-examples-title">Memory Safety: Stale Slice Alias vs. Checked Ownership</p>
+            <details class="vs-examples">
+              <summary class="vs-examples-title">Read a list before resizing it</summary>
               <div class="code-compare">
                 <div class="code-pane">
-                  <div class="code-pane-label">Zig (Compiles, Use-After-Free)</div>
-                  <pre><code class="language-zig"><span class="hl-kw">var</span> list = std.<span class="hl-type">ArrayList</span>(<span class="hl-type">u8</span>).<span class="hl-fn">init</span>(gpa);
-<span class="hl-kw">try</span> list.<span class="hl-fn">append</span>(<span class="hl-lit">42</span>);
-<span class="hl-kw">const</span> view = list.items;       <span class="hl-cmt">// raw slice alias</span>
-list.<span class="hl-fn">deinit</span>();                 <span class="hl-cmt">// frees backing memory</span>
-<span class="hl-kw">const</span> bad = view[<span class="hl-lit">0</span>];           <span class="hl-cmt">// UAF: dangling read!</span></code></pre>
+                  <div class="code-pane-label">Zig</div>
+                  <pre><code class="language-zig"><span class="hl-kw">const</span> view = list.items;
+<span class="hl-kw">const</span> t = <span class="hl-kw">try</span> std.<span class="hl-type">Thread</span>.<span class="hl-fn">spawn</span>(.{}, preview, .{view});
+t.<span class="hl-fn">join</span>();
+<span class="hl-kw">try</span> list.<span class="hl-fn">append</span>(allocator, <span class="hl-lit">42</span>);</code></pre>
                 </div>
                 <div class="code-pane code-pane-gig">
-                  <div class="code-pane-label">Gig v0.2 (Compile Error on Stale Borrow)</div>
-                  <pre><code class="language-gig"><span class="hl-kw">var</span> list = std.<span class="hl-type">ArrayList</span>(<span class="hl-type">u8</span>).<span class="hl-fn">init</span>(gpa);
-list = <span class="hl-kw">try</span> list.<span class="hl-fn">append</span>(<span class="hl-lit">42</span>);
-<span class="hl-kw">const</span> view = list.<span class="hl-fn">items</span>();     <span class="hl-cmt">// borrows `list`</span>
-<span class="hl-cmt">// list = try list.append(99); // ERROR: `view` borrow is live</span>
-<span class="hl-kw">const</span> ok = view[<span class="hl-lit">0</span>];            <span class="hl-cmt">// `list.deinit()` runs at exit</span></code></pre>
+                  <div class="code-pane-label">Gig</div>
+                  <pre><code class="language-gig"><span class="hl-kw-gig">scope</span>(io) {
+    _ = <span class="hl-kw-gig">spawn</span> <span class="hl-fn">preview</span>(list.<span class="hl-fn">items</span>());
+}
+<span class="hl-kw">const</span> larger = <span class="hl-kw">try</span> list.<span class="hl-fn">append</span>(<span class="hl-lit">42</span>);</code></pre>
                 </div>
               </div>
-
-              <p class="vs-examples-title">Structured Concurrency: Detached Threads vs. Scoped Tasks</p>
-              <div class="code-compare">
-                <div class="code-pane">
-                  <div class="code-pane-label">Zig (Data Race &amp; Escape Risk)</div>
-                  <pre><code class="language-zig"><span class="hl-kw">var</span> cfg = <span class="hl-type">Config</span>{ .port = <span class="hl-lit">8080</span> };
-<span class="hl-kw">const</span> t = <span class="hl-kw">try</span> std.<span class="hl-type">Thread</span>.<span class="hl-fn">spawn</span>(.{}, serve, .{&amp;cfg});
-cfg.port = <span class="hl-lit">9000</span>;               <span class="hl-cmt">// DATA RACE with `serve`!</span>
-<span class="hl-cmt">// Early `return err` leaks thread `t` &amp; dangles `&amp;cfg`</span>
-t.<span class="hl-fn">join</span>();</code></pre>
-                </div>
-                <div class="code-pane code-pane-gig">
-                  <div class="code-pane-label">Gig v0.2 (Race-Free &amp; Scoped)</div>
-                  <pre><code class="language-gig"><span class="hl-kw">const</span> raw_cfg: <span class="hl-kw-gig">unique</span> <span class="hl-type">Config</span> = .{ .port = <span class="hl-lit">8080</span> };
-<span class="hl-kw">const</span> cfg = <span class="hl-kw-gig">freeze</span>(<span class="hl-kw-gig">move</span> raw_cfg); <span class="hl-cmt">// deeply read-only</span>
-<span class="hl-kw">const</span> a, <span class="hl-kw">const</span> b = <span class="hl-kw">try</span> <span class="hl-kw-gig">scope</span>(io) <span class="hl-lbl">par:</span> {
-    <span class="hl-kw">break</span> <span class="hl-lbl">:par</span> <span class="hl-kw-gig">join</span> .{ <span class="hl-kw-gig">spawn</span> <span class="hl-fn">serve</span>(cfg), <span class="hl-kw-gig">spawn</span> <span class="hl-fn">audit</span>(cfg) };
-}; <span class="hl-cmt">// cancels &amp; drains children on any error</span></code></pre>
-                </div>
-              </div>
-            </div>
+            </details>
           </article>
 
-          <!-- 2. RUST VS GIG -->
           <article id="rust-vs-gig" class="vs-block">
             <div class="vs-head">
               <h3>Rust vs. Gig</h3>
-              <p>Compile-time ownership and race freedom &mdash; minus <code>'a</code> lifetimes, <code>&amp;mut</code>, and <code>async</code> coloring.</p>
+              <p>Both check ownership at compile time.</p>
             </div>
             <div class="vs-cols">
               <div class="vs-col">
                 <h4>Memory Safety</h4>
-                <p><strong>Rust:</strong> Structs holding slices require viral <code>&lt;'a&gt;</code> lifetime parameters and strict <code>&amp;mut</code> borrow choreography.</p>
-                <p><strong>Gig:</strong> Zero <code>'a</code> struct sigils and zero <code>&amp;mut</code>. Scoped <code>region</code> arenas prevent escapes lexically.</p>
+                <p><strong>Rust</strong> lets you borrow data to read or change it. Some types need lifetime annotations.</p>
+                <p><strong>Gig</strong> keeps borrows read-only. The compiler tracks how long each borrow lasts, without lifetime annotations on references.</p>
               </div>
               <div class="vs-col">
                 <h4>Structured Concurrency</h4>
-                <p><strong>Rust:</strong> <code>async fn</code> colors callers, requires <code>tokio</code> + <code>Pin</code>, and forces <code>'static</code> + <code>Arc</code> on spawned tasks.</p>
-                <p><strong>Gig:</strong> Uncolored stackful coroutines need no runtime and borrow <code>const</code> or <code>frozen</code> stack data directly.</p>
+                <p><strong>Rust</strong> offers scoped threads in its standard library and separate syntax for async functions.</p>
+                <p><strong>Gig</strong> uses the same syntax for coroutines and threads. Both run ordinary functions.</p>
               </div>
             </div>
-            <div class="vs-examples">
-              <p class="vs-examples-title">Memory Safety: Viral <code>'a</code> Lifetimes vs. Lexical <code>region</code></p>
+            <details class="vs-examples">
+              <summary class="vs-examples-title">Share one input across two tasks</summary>
               <div class="code-compare">
                 <div class="code-pane">
-                  <div class="code-pane-label">Rust (<code>'a</code> &amp; <code>&amp;mut</code> Boilerplate)</div>
-                  <pre><code class="language-c"><span class="hl-kw">struct</span> <span class="hl-type">Frame</span>&lt;<span class="hl-lit">'a</span>&gt; { payload: &amp;<span class="hl-lit">'a</span> [<span class="hl-type">u8</span>] }
-
-<span class="hl-kw">fn</span> <span class="hl-fn">checksum</span>&lt;<span class="hl-lit">'a</span>&gt;(buf: &amp;<span class="hl-lit">'a</span> <span class="hl-kw">mut</span> <span class="hl-type">Vec</span>&lt;<span class="hl-type">u8</span>&gt;, src: &amp;[<span class="hl-type">u8</span>]) -&gt; <span class="hl-type">u32</span> {
-    buf.<span class="hl-fn">clear</span>();
-    buf.<span class="hl-fn">extend_from_slice</span>(src);
-    <span class="hl-kw">let</span> f = <span class="hl-type">Frame</span> { payload: buf };
-    <span class="hl-fn">crc32</span>(f.payload)
-}</code></pre>
+                  <div class="code-pane-label">Rust</div>
+                  <pre><code class="language-rust">std::thread::<span class="hl-fn">scope</span>(|s| {
+    s.<span class="hl-fn">spawn</span>(|| <span class="hl-fn">render</span>(input));
+    s.<span class="hl-fn">spawn</span>(|| <span class="hl-fn">save</span>(input));
+});</code></pre>
                 </div>
                 <div class="code-pane code-pane-gig">
-                  <div class="code-pane-label">Gig v0.2 (Zero <code>'a</code>, 2 KiB Stack Region)</div>
-                  <pre><code class="language-gig"><span class="hl-kw">const</span> <span class="hl-type">Frame</span> = <span class="hl-kw">struct</span> { payload: []<span class="hl-type">u8</span> };
-
-<span class="hl-kw">fn</span> <span class="hl-fn">checksum</span>(src: []<span class="hl-type">u8</span>) !<span class="hl-type">u32</span> {
-    <span class="hl-kw">return</span> <span class="hl-kw-gig">region</span> scratch <span class="hl-lbl">blk:</span> {
-        <span class="hl-kw">const</span> f: <span class="hl-type">Frame</span> = .{ .payload = <span class="hl-kw">try</span> scratch.<span class="hl-fn">dupe</span>(<span class="hl-type">u8</span>, src) };
-        <span class="hl-kw">break</span> <span class="hl-lbl">:blk</span> <span class="hl-fn">crc32</span>(f.payload);
-    };
+                  <div class="code-pane-label">Gig</div>
+                  <pre><code class="language-gig"><span class="hl-kw-gig">scope</span>(io) {
+    _ = <span class="hl-kw-gig">spawn</span> <span class="hl-fn">render</span>(input);
+    _ = <span class="hl-kw-gig">spawn</span> <span class="hl-fn">save</span>(input);
 }</code></pre>
                 </div>
               </div>
-
-              <p class="vs-examples-title">Structured Concurrency: <code>async</code> + <code>Arc</code> vs. Uncolored <code>scope</code></p>
-              <div class="code-compare">
-                <div class="code-pane">
-                  <div class="code-pane-label">Rust (<code>tokio</code> + <code>Arc</code> + <code>async/await</code>)</div>
-                  <pre><code class="language-c"><span class="hl-kw">async</span> <span class="hl-kw">fn</span> <span class="hl-fn">fetch_both</span>(req: <span class="hl-type">Arc</span>&lt;<span class="hl-type">Request</span>&gt;) -&gt; <span class="hl-type">Result</span>&lt;(<span class="hl-type">U</span>, <span class="hl-type">P</span>), <span class="hl-type">E</span>&gt; {
-    <span class="hl-kw">let</span> r1 = <span class="hl-type">Arc</span>::<span class="hl-fn">clone</span>(&amp;req);
-    <span class="hl-kw">let</span> a = tokio::<span class="hl-fn">spawn</span>(<span class="hl-kw">async</span> <span class="hl-kw">move</span> { <span class="hl-fn">user</span>(&amp;r1).<span class="hl-kw">await</span> });
-    <span class="hl-kw">let</span> b = tokio::<span class="hl-fn">spawn</span>(<span class="hl-kw">async</span> <span class="hl-kw">move</span> { <span class="hl-fn">plan</span>(&amp;req).<span class="hl-kw">await</span> });
-    <span class="hl-type">Ok</span>((a.<span class="hl-kw">await</span>??, b.<span class="hl-kw">await</span>??))
-}</code></pre>
-                </div>
-                <div class="code-pane code-pane-gig">
-                  <div class="code-pane-label">Gig v0.2 (No <code>async</code>, No <code>Arc</code>, No Runtime)</div>
-                  <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">fetchBoth</span>(io: std.<span class="hl-type">Io</span>, req: <span class="hl-kw-gig">frozen</span> <span class="hl-type">Request</span>) !(<span class="hl-type">U</span>, <span class="hl-type">P</span>) {
-    <span class="hl-kw">return</span> <span class="hl-kw">try</span> <span class="hl-kw-gig">scope</span>(io) <span class="hl-lbl">par:</span> {
-        <span class="hl-kw">break</span> <span class="hl-lbl">:par</span> <span class="hl-kw-gig">join</span> .{ <span class="hl-kw-gig">spawn</span> <span class="hl-fn">user</span>(io, req), <span class="hl-kw-gig">spawn</span> <span class="hl-fn">plan</span>(io, req) };
-    };
-}</code></pre>
-                </div>
-              </div>
-            </div>
+            </details>
           </article>
 
-          <!-- 3. C VS GIG -->
           <article id="c-vs-gig" class="vs-block">
             <div class="vs-head">
               <h3>C vs. Gig</h3>
-              <p>Bare-metal C speed and ABI compatibility (plus <code>-ofmt=c</code>) &mdash; without undefined memory bugs.</p>
+              <p>Use Gig alongside C libraries and compile Gig code to C11.</p>
             </div>
             <div class="vs-cols">
               <div class="vs-col">
                 <h4>Memory Safety</h4>
-                <p><strong>C:</strong> Unchecked array bounds, leaked file descriptors on early return, and dead-store-eliminated <code>memset</code> on secrets.</p>
-                <p><strong>Gig:</strong> Bounds checks in all modes, linear <code>.must_consume</code> handles, and <code>.wipe_on_drop</code> volatile secret zeroing.</p>
+                <p>In <strong>C</strong>, you decide when to free a buffer and make sure nobody reads it afterward.</p>
+                <p><strong>Gig</strong> cleans up owned buffers automatically and rejects references that outlive them.</p>
               </div>
               <div class="vs-col">
                 <h4>Structured Concurrency</h4>
-                <p><strong>C:</strong> Unprotected global variables, mutexes detached from the data they guard, and manual <code>pthread_join</code>.</p>
-                <p><strong>Gig:</strong> Zero global <code>var</code>, data-owning <code>Mutex(T)</code> that makes unlocked access impossible, and lexical <code>scope</code>.</p>
+                <p>If threads in <strong>C</strong> use a local buffer, you must wait for them before the function returns.</p>
+                <p><strong>Gig</strong> checks that the data outlives the tasks that read it.</p>
               </div>
             </div>
-            <div class="vs-examples">
-              <p class="vs-examples-title">Memory Safety: Secret Keys &amp; Resource Handles</p>
+            <details class="vs-examples">
+              <summary class="vs-examples-title">Let a worker borrow local data</summary>
               <div class="code-compare">
                 <div class="code-pane">
-                  <div class="code-pane-label">C (Leaked <code>fd</code> &amp; Eliminated <code>memset</code>)</div>
-                  <pre><code class="language-c"><span class="hl-type">int</span> <span class="hl-fn">sign_file</span>(<span class="hl-kw">const</span> <span class="hl-type">char</span> *path) {
-    <span class="hl-type">uint8_t</span> sk[<span class="hl-lit">32</span>];
-    <span class="hl-type">int</span> fd = <span class="hl-fn">open</span>(path, O_RDONLY);
-    <span class="hl-kw">if</span> (<span class="hl-fn">load_key</span>(sk) &lt; <span class="hl-lit">0</span>) <span class="hl-kw">return</span> -<span class="hl-lit">1</span>; <span class="hl-cmt">/* leaks `fd` &amp; `sk`! */</span>
-    <span class="hl-fn">memset</span>(sk, <span class="hl-lit">0</span>, <span class="hl-lit">32</span>);               <span class="hl-cmt">/* optimized away by -O2! */</span>
-    <span class="hl-fn">close</span>(fd);
-    <span class="hl-kw">return</span> <span class="hl-lit">0</span>;
-}</code></pre>
+                  <div class="code-pane-label">C</div>
+                  <pre><code class="language-c"><span class="hl-type">pthread_t</span> t;
+<span class="hl-type">int</span> err = <span class="hl-fn">pthread_create</span>(&amp;t, <span class="hl-lit">NULL</span>, work, &amp;data);
+<span class="hl-kw">if</span> (err != <span class="hl-lit">0</span>) <span class="hl-kw">return</span> err;
+<span class="hl-fn">pthread_join</span>(t, <span class="hl-lit">NULL</span>);</code></pre>
                 </div>
                 <div class="code-pane code-pane-gig">
-                  <div class="code-pane-label">Gig v0.2 (Linear <code>File</code> + <code>.wipe_on_drop</code>)</div>
-                  <pre><code class="language-gig"><span class="hl-kw">const</span> <span class="hl-type">SecretKey</span> = <span class="hl-kw">struct</span>(<span class="hl-lit">.wipe_on_drop</span>) { bytes: [<span class="hl-lit">32</span>]<span class="hl-type">u8</span> };
-
-<span class="hl-kw">fn</span> <span class="hl-fn">signFile</span>(path: []<span class="hl-type">u8</span>) !<span class="hl-type">void</span> {
-    <span class="hl-kw">const</span> file = <span class="hl-kw">try</span> std.fs.<span class="hl-fn">cwd</span>().<span class="hl-fn">openFile</span>(path, .{});
-    <span class="hl-kw">defer</span> file.<span class="hl-fn">close</span>(); <span class="hl-cmt">// forgetting `close` is a compile error</span>
-    <span class="hl-kw">const</span> sk: <span class="hl-type">SecretKey</span> = <span class="hl-kw">try</span> <span class="hl-fn">loadKey</span>();
-    _ = sk; <span class="hl-cmt">// volatile-wiped on normal or `try` error exit</span>
-}</code></pre>
+                  <div class="code-pane-label">Gig</div>
+                  <pre><code class="language-gig"><span class="hl-kw-gig">scope</span>(io) {
+    _ = <span class="hl-kw-gig">spawn</span> <span class="hl-fn">work</span>(&amp;data);
+} <span class="hl-cmt">// The worker has finished.</span></code></pre>
                 </div>
               </div>
-
-              <p class="vs-examples-title">Structured Concurrency: Detached Lock vs. Data-Owning <code>Mutex(T)</code></p>
-              <div class="code-compare">
-                <div class="code-pane">
-                  <div class="code-pane-label">C (Global State &amp; Unchecked Lock)</div>
-                  <pre><code class="language-c"><span class="hl-kw">static</span> <span class="hl-type">uint64_t</span> total = <span class="hl-lit">0</span>;
-<span class="hl-kw">static</span> <span class="hl-type">pthread_mutex_t</span> lock = PTHREAD_MUTEX_INITIALIZER;
-
-<span class="hl-type">void</span> *<span class="hl-fn">worker</span>(<span class="hl-type">void</span> *arg) {
-    total += <span class="hl-lit">1</span>; <span class="hl-cmt">/* Compiles fine without locking `lock`! */</span>
-    <span class="hl-kw">return</span> NULL;
-}</code></pre>
-                </div>
-                <div class="code-pane code-pane-gig">
-                  <div class="code-pane-label">Gig v0.2 (No Globals; Value Owned by <code>Mutex</code>)</div>
-                  <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">worker</span>(mtx: &amp;std.sync.<span class="hl-type">Mutex</span>(<span class="hl-type">u64</span>)) <span class="hl-type">void</span> {
-    <span class="hl-kw">const</span> tok, <span class="hl-kw">const</span> total = mtx.<span class="hl-fn">acquire</span>();
-    mtx.<span class="hl-fn">release</span>(<span class="hl-kw-gig">move</span> tok, total + <span class="hl-lit">1</span>); <span class="hl-cmt">// `tok` is `.must_consume`</span>
-}
-<span class="hl-cmt">// Spawned safely inside `scope(io)` with `&amp;mtx`</span></code></pre>
-                </div>
-              </div>
-            </div>
+            </details>
           </article>
         </div>
       </div>
@@ -389,226 +293,226 @@ t.<span class="hl-fn">join</span>();</code></pre>
     <section id="benchmarks" class="home-section">
       <div class="wrap">
         <div class="section-head">
-          <h2>Benchmarks &amp; Code Size (SLOC)</h2>
-          <p class="section-head-note">
-            Real cryptographic performance (<code>decaf448</code>) and standard-library porting metrics (<code>lib/std</code>).
-          </p>
+          <h2>Speed &amp; Code Size</h2>
+          <p class="section-head-note">Results from the Decaf448 library and 15 standard library modules.</p>
         </div>
 
-        <h3>1. Decaf448 Benchmark: Gig vs. Zig, C, and Rust</h3>
+        <h3>How fast is Gig?</h3>
         <p class="section-intro">
-          RFC 9496 Decaf448 elliptic-curve group timed on Apple M3 Max (<code>aarch64-macos</code>, median of 7 trials). Both Gig and Zig use portable 32-bit limbs (<code>u32 * u32 -&gt; u64</code>) with zero assembly and zero <code>u128</code>, while C <code>libdecaf</code> and Rust <code>ed448-goldilocks</code> use 64-bit <code>__uint128_t</code> limbs.
+          Gig led the two scalar arithmetic tests. C was fastest in the other five, including key generation.
+          These results compare specific implementations on an Apple M3 Max.
         </p>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Operation (56B Wire API)</th>
-                <th class="num">Gig</th>
-                <th class="num">Zig 0.17.1</th>
-                <th class="num">C (<code>libdecaf</code>)</th>
-                <th class="num">Rust (<code>ed448-goldilocks</code>)</th>
-                <th class="num">Rust (<code>cx448</code>)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>scalar_mul</code> (56B)</td>
-                <td class="num" data-label="Gig"><strong>163.0 ns</strong></td>
-                <td class="num" data-label="Zig 0.17.1">188.7 ns</td>
-                <td class="num" data-label="C (libdecaf)">975.2 ns</td>
-                <td class="num" data-label="Rust (ed448-goldilocks)">324.8 ns</td>
-                <td class="num" data-label="Rust (cx448)">6.88 &micro;s</td>
-              </tr>
-              <tr>
-                <td><code>scalar_reduce_wide</code> (112B)</td>
-                <td class="num" data-label="Gig"><strong>96.1 ns</strong></td>
-                <td class="num" data-label="Zig 0.17.1">115.9 ns</td>
-                <td class="num" data-label="C (libdecaf)">521.1 ns</td>
-                <td class="num" data-label="Rust (ed448-goldilocks)">435.0 ns</td>
-                <td class="num" data-label="Rust (cx448)">13.73 &micro;s</td>
-              </tr>
-              <tr>
-                <td><code>element_decode</code> (56B)</td>
-                <td class="num" data-label="Gig">15.59 &micro;s</td>
-                <td class="num" data-label="Zig 0.17.1">8.12 &micro;s</td>
-                <td class="num" data-label="C (libdecaf)"><strong>6.62 &micro;s</strong></td>
-                <td class="num" data-label="Rust (ed448-goldilocks)">8.42 &micro;s</td>
-                <td class="num" data-label="Rust (cx448)">24.72 &micro;s</td>
-              </tr>
-              <tr>
-                <td><code>element_add</code> (dec+add+enc)</td>
-                <td class="num" data-label="Gig">47.68 &micro;s</td>
-                <td class="num" data-label="Zig 0.17.1">24.89 &micro;s</td>
-                <td class="num" data-label="C (libdecaf)"><strong>19.55 &micro;s</strong></td>
-                <td class="num" data-label="Rust (ed448-goldilocks)">25.67 &micro;s</td>
-                <td class="num" data-label="Rust (cx448)">74.00 &micro;s</td>
-              </tr>
-              <tr>
-                <td><code>scalarmul_base</code> (keygen)</td>
-                <td class="num" data-label="Gig">85.34 &micro;s</td>
-                <td class="num" data-label="Zig 0.17.1">35.03 &micro;s</td>
-                <td class="num" data-label="C (libdecaf)"><strong>23.71 &micro;s</strong></td>
-                <td class="num" data-label="Rust (ed448-goldilocks)">238.66 &micro;s</td>
-                <td class="num" data-label="Rust (cx448)">526.61 &micro;s</td>
-              </tr>
-              <tr>
-                <td><code>scalarmul_var</code> (ECDH)</td>
-                <td class="num" data-label="Gig">233.43 &micro;s</td>
-                <td class="num" data-label="Zig 0.17.1">98.22 &micro;s</td>
-                <td class="num" data-label="C (libdecaf)"><strong>80.20 &micro;s</strong></td>
-                <td class="num" data-label="Rust (ed448-goldilocks)">244.75 &micro;s</td>
-                <td class="num" data-label="Rust (cx448)">547.30 &micro;s</td>
-              </tr>
-              <tr>
-                <td><code>pubkey_tweak_add</code></td>
-                <td class="num" data-label="Gig">102.16 &micro;s</td>
-                <td class="num" data-label="Zig 0.17.1">44.24 &micro;s</td>
-                <td class="num" data-label="C (libdecaf)"><strong>30.28 &micro;s</strong></td>
-                <td class="num" data-label="Rust (ed448-goldilocks)">246.65 &micro;s</td>
-                <td class="num" data-label="Rust (cx448)">549.97 &micro;s</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <details>
+          <summary>See all seven Decaf448 benchmarks</summary>
+          <p>Each time is the median of seven runs. Lower is faster. Gig and Zig store numbers in 32-bit chunks here. <code>libdecaf</code> and <code>ed448-goldilocks</code> use 64-bit chunks.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Operation</th>
+                  <th class="num">Gig</th>
+                  <th class="num">Zig 0.17.1</th>
+                  <th class="num">C (<code>libdecaf</code>)</th>
+                  <th class="num">Rust (<code>ed448-goldilocks</code>)</th>
+                  <th class="num">Rust (<code>cx448</code>)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>scalar_mul</code> (56B)</td>
+                  <td class="num" data-label="Gig"><strong>163.0 ns</strong></td>
+                  <td class="num" data-label="Zig 0.17.1">188.7 ns</td>
+                  <td class="num" data-label="C (libdecaf)">975.2 ns</td>
+                  <td class="num" data-label="Rust (ed448-goldilocks)">324.8 ns</td>
+                  <td class="num" data-label="Rust (cx448)">6.88 &micro;s</td>
+                </tr>
+                <tr>
+                  <td><code>scalar_reduce_wide</code> (112B)</td>
+                  <td class="num" data-label="Gig"><strong>96.1 ns</strong></td>
+                  <td class="num" data-label="Zig 0.17.1">115.9 ns</td>
+                  <td class="num" data-label="C (libdecaf)">521.1 ns</td>
+                  <td class="num" data-label="Rust (ed448-goldilocks)">435.0 ns</td>
+                  <td class="num" data-label="Rust (cx448)">13.73 &micro;s</td>
+                </tr>
+                <tr>
+                  <td><code>element_decode</code> (56B)</td>
+                  <td class="num" data-label="Gig">15.59 &micro;s</td>
+                  <td class="num" data-label="Zig 0.17.1">8.12 &micro;s</td>
+                  <td class="num" data-label="C (libdecaf)"><strong>6.62 &micro;s</strong></td>
+                  <td class="num" data-label="Rust (ed448-goldilocks)">8.42 &micro;s</td>
+                  <td class="num" data-label="Rust (cx448)">24.72 &micro;s</td>
+                </tr>
+                <tr>
+                  <td><code>element_add</code> (dec+add+enc)</td>
+                  <td class="num" data-label="Gig">47.68 &micro;s</td>
+                  <td class="num" data-label="Zig 0.17.1">24.89 &micro;s</td>
+                  <td class="num" data-label="C (libdecaf)"><strong>19.55 &micro;s</strong></td>
+                  <td class="num" data-label="Rust (ed448-goldilocks)">25.67 &micro;s</td>
+                  <td class="num" data-label="Rust (cx448)">74.00 &micro;s</td>
+                </tr>
+                <tr>
+                  <td><code>scalarmul_base</code> (keygen)</td>
+                  <td class="num" data-label="Gig">85.34 &micro;s</td>
+                  <td class="num" data-label="Zig 0.17.1">35.03 &micro;s</td>
+                  <td class="num" data-label="C (libdecaf)"><strong>23.71 &micro;s</strong></td>
+                  <td class="num" data-label="Rust (ed448-goldilocks)">238.66 &micro;s</td>
+                  <td class="num" data-label="Rust (cx448)">526.61 &micro;s</td>
+                </tr>
+                <tr>
+                  <td><code>scalarmul_var</code> (ECDH)</td>
+                  <td class="num" data-label="Gig">233.43 &micro;s</td>
+                  <td class="num" data-label="Zig 0.17.1">98.22 &micro;s</td>
+                  <td class="num" data-label="C (libdecaf)"><strong>80.20 &micro;s</strong></td>
+                  <td class="num" data-label="Rust (ed448-goldilocks)">244.75 &micro;s</td>
+                  <td class="num" data-label="Rust (cx448)">547.30 &micro;s</td>
+                </tr>
+                <tr>
+                  <td><code>pubkey_tweak_add</code></td>
+                  <td class="num" data-label="Gig">102.16 &micro;s</td>
+                  <td class="num" data-label="Zig 0.17.1">44.24 &micro;s</td>
+                  <td class="num" data-label="C (libdecaf)"><strong>30.28 &micro;s</strong></td>
+                  <td class="num" data-label="Rust (ed448-goldilocks)">246.65 &micro;s</td>
+                  <td class="num" data-label="Rust (cx448)">549.97 &micro;s</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
 
-        <ul>
-          <li><strong>Fastest scalar arithmetic:</strong> Gig leads all 6 implementations on scalar operations (<strong>1.16&times;&ndash;1.21&times; faster than Zig</strong>, <strong>5.4&times;&ndash;6.0&times; faster than C</strong>, and <strong>2&times;&ndash;143&times; faster than Rust</strong>).</li>
-          <li><strong>2.8&times;&ndash;7.0&times; faster keygen than Rust:</strong> Gig outperforms all three Rust crates (<code>ed448-goldilocks</code>, <code>ed448-goldilocks-plus</code> at 593.97 &micro;s, and <code>cx448</code>) on keygen, ECDH, and public-key tweaking.</li>
-          <li><strong>Why Zig leads Gig on field ops on macOS today:</strong> On <code>aarch64-macos</code>, Gig compiles through its C11 backend (<code>-ofmt=c</code>), which lowers <code>@Vector</code> pairs to scalar C loops, whereas Zig emits ARM NEON 2-lane vector widens (<code>umlal</code>).</li>
-        </ul>
-
-        <h3>2. Source Lines of Code (SLOC): Zig &rarr; Gig Migration</h3>
+        <h3>How much code does it take?</h3>
         <p class="section-intro">
-          Porting Zig&rsquo;s standard library and <code>decaf448</code> to Gig showed that safety qualifiers (<code>unique</code>, <code>frozen</code>, <code>region</code>) add zero line bloat &mdash; and Gig 0.2&rsquo;s local <code>var</code>, array <code>for</code>, and fold expressions removed thousands of lines of helper boilerplate.
+          Across 15 matching standard library modules, we wrote <strong>19% fewer lines of code</strong> in Gig than in Zig.
+          <a href="stdlib.html#sloc">See the module breakdown</a>.
         </p>
 
         <div class="status-bar status-bar-4">
           <div class="status-cell">
             <p class="status-val">69,064 lines</p>
-            <p class="status-key">Pure-Gig <code>lib/</code> (53,550 SLOC, 167 files)</p>
+            <p class="status-key">Gig library across 167 files</p>
           </div>
           <div class="status-cell">
             <p class="status-val">&minus;2,854 lines</p>
-            <p class="status-key">Saved in <code>lib/</code> migrating v0.1 &rarr; v0.2</p>
+            <p class="status-key">Change from Gig v0.1 to v0.2</p>
           </div>
           <div class="status-cell">
             <p class="status-val">7,470 vs 9,203</p>
-            <p class="status-key">SLOC across 15 1-to-1 <code>std</code> modules (Gig vs Zig)</p>
+            <p class="status-key">Lines of code in 15 modules, Gig vs. Zig</p>
           </div>
           <div class="status-cell">
             <p class="status-val">1,840 vs 1,978</p>
-            <p class="status-key"><code>decaf448</code> prod SLOC (Gig 0.2 vs Zig)</p>
+            <p class="status-key">Lines of Decaf448 code, Gig vs. Zig</p>
           </div>
         </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Codebase / Ported Scope</th>
-                <th class="num">Zig 0.17.1</th>
-                <th class="num">Gig v0.1</th>
-                <th class="num">Gig v0.2</th>
-                <th>Key Takeaway</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Gig <code>lib/</code> (<code>std</code> + <code>compiler_rt</code>)</strong></td>
-                <td class="num" data-label="Zig 0.17.1">~485k lines (all OSes)</td>
-                <td class="num" data-label="Gig v0.1">71,918 lines (55,480 SLOC)</td>
-                <td class="num" data-label="Gig v0.2"><strong>69,064 lines</strong> (53,550 SLOC)</td>
-                <td data-label="Key Takeaway">167 <code>.gig</code> files; v0.2 cut 2,854 lines and removed <code>Scratch</code> raw-pointer workarounds</td>
-              </tr>
-              <tr>
-                <td><strong>15 Complete 1-to-1 <code>std</code> Modules</strong></td>
-                <td class="num" data-label="Zig 0.17.1">11,630 lines (9,203 SLOC)</td>
-                <td class="num" data-label="Gig v0.1">9,819 lines (7,535 SLOC)</td>
-                <td class="num" data-label="Gig v0.2"><strong>9,577 lines</strong> (7,470 SLOC)</td>
-                <td data-label="Key Takeaway"><code>ascii</code>, <code>base64</code>, <code>Uri</code>, <code>unicode</code>, <code>Deque</code>, <code>PriorityQueue</code>, hashes &amp; portable ciphers</td>
-              </tr>
-              <tr>
-                <td><strong><code>decaf448</code> Core (6 Modules)</strong></td>
-                <td class="num" data-label="Zig 0.17.1">1,978 prod SLOC</td>
-                <td class="num" data-label="Gig v0.1">2,379 prod SLOC</td>
-                <td class="num" data-label="Gig v0.2"><strong>1,840 prod SLOC</strong></td>
-                <td data-label="Key Takeaway">7% smaller than Zig while adding <code>unique</code> keys, <code>.wipe_on_drop</code>, and <code>frozen</code> sharing</td>
-              </tr>
-              <tr>
-                <td><strong><code>decaf448/gig</code> Full Suite (+ Concurrency)</strong></td>
-                <td class="num" data-label="Zig 0.17.1">&mdash;</td>
-                <td class="num" data-label="Gig v0.1">5,223 lines (3,879 SLOC)</td>
-                <td class="num" data-label="Gig v0.2"><strong>4,455 lines</strong> (3,237 SLOC)</td>
-                <td data-label="Key Takeaway">&minus;14.7% lines in v0.2 using array <code>for</code>, folds, spreads, and aggregate <code>join</code></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <details>
+          <summary>Compare line counts across versions</summary>
+          <p>Source lines of code (SLOC) exclude blank lines and comments.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Codebase</th>
+                  <th class="num">Zig 0.17.1</th>
+                  <th class="num">Gig v0.1</th>
+                  <th class="num">Gig v0.2</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Gig <code>lib/</code> (<code>std</code> + <code>compiler_rt</code>)</strong></td>
+                  <td class="num" data-label="Zig 0.17.1">~485k lines (all OSes)</td>
+                  <td class="num" data-label="Gig v0.1">71,918 lines (55,480 SLOC)</td>
+                  <td class="num" data-label="Gig v0.2"><strong>69,064 lines</strong> (53,550 SLOC)</td>
+                  <td data-label="Notes">Gig v0.2 cut 2,854 lines. Zig covers more platforms.</td>
+                </tr>
+                <tr>
+                  <td><strong>15 matching modules</strong></td>
+                  <td class="num" data-label="Zig 0.17.1">11,630 lines (9,203 SLOC)</td>
+                  <td class="num" data-label="Gig v0.1">9,819 lines (7,535 SLOC)</td>
+                  <td class="num" data-label="Gig v0.2"><strong>9,577 lines</strong> (7,470 SLOC)</td>
+                  <td data-label="Notes">Includes text, queues, hashing and encryption.</td>
+                </tr>
+                <tr>
+                  <td><strong><code>decaf448</code> Core (6 Modules)</strong></td>
+                  <td class="num" data-label="Zig 0.17.1">1,978 SLOC</td>
+                  <td class="num" data-label="Gig v0.1">2,379 SLOC</td>
+                  <td class="num" data-label="Gig v0.2"><strong>1,840 SLOC</strong></td>
+                  <td data-label="Notes">7% fewer lines than Zig, including automatic key cleanup.</td>
+                </tr>
+                <tr>
+                  <td><strong><code>decaf448/gig</code> Full Suite (+ Concurrency)</strong></td>
+                  <td class="num" data-label="Zig 0.17.1">&mdash;</td>
+                  <td class="num" data-label="Gig v0.1">5,223 lines (3,879 SLOC)</td>
+                  <td class="num" data-label="Gig v0.2"><strong>4,455 lines</strong> (3,237 SLOC)</td>
+                  <td data-label="Notes">14.7% fewer lines in v0.2.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
       </div>
     </section>
 
     <section id="features" class="home-section home-section-tint">
       <div class="wrap">
         <div class="section-head">
-          <h2>Gig v0.2 at a Glance</h2>
-          <p class="section-head-note">
-            12 new keywords + 41 retained Zig keywords &middot; 700 E2E tests &middot; ~1,160 leak-checked <code>std</code> tests
-          </p>
+          <h2>Gig in Practice</h2>
+          <p class="section-head-note"><a href="install.html#quickstart">Run your first program &rarr;</a></p>
         </div>
 
         <div class="feature-matrix">
           <article class="feature-tile">
-            <h3><a href="gig-keywords.html#ownership">Affine Ownership &amp; <code>with</code></a></h3>
+            <h3><a href="gig-keywords.html#ownership">Update an owned value</a></h3>
             <p class="feature-chips"><code>unique</code> &middot; <code>move</code> &middot; <code>with</code></p>
             <p>
-              Owned handles move explicitly and clean up automatically. Update expressions in <code>with</code> read fields before consuming the source.
+              Use the current value to build its replacement. Gig prevents you from reusing the original.
             </p>
             <div class="feature-snippet"><code class="language-gig"><span class="hl-kw">return</span> <span class="hl-kw-gig">with</span>(<span class="hl-kw-gig">move</span> s, .{ .n = s.n + <span class="hl-lit">1</span> });</code></div>
           </article>
 
           <article class="feature-tile">
-            <h3><a href="gig-migration.html#loops">Checked Local <code>var</code> &amp; Folds</a></h3>
+            <h3><a href="gig-migration.html#loops">Sum a list</a></h3>
             <p class="feature-chips"><code>var</code> &middot; <code>for</code> &middot; <code>tail</code></p>
             <p>
-              Use function-local <code>var</code>, <code>+=</code>, array comprehensions, stateful <code>for</code> folds, or guaranteed <em>O</em>(1)-stack <code>tail return</code>.
+              Add up a list in one loop. Gig keeps the running total local to the loop.
             </p>
             <div class="feature-snippet"><code class="language-gig"><span class="hl-kw">const</span> sum = <span class="hl-kw">for</span> (a: <span class="hl-type">u64</span> = <span class="hl-lit">0</span>; xs) |x| a + x;</code></div>
           </article>
 
           <article class="feature-tile">
-            <h3><a href="gig-keywords.html#immutability">Deep <code>freeze</code> Sharing</a></h3>
+            <h3><a href="gig-keywords.html#immutability">Share read-only data</a></h3>
             <p class="feature-chips"><code>freeze</code> &middot; <code>frozen</code></p>
             <p>
-              <code>freeze(move x)</code> turns a <code>unique T</code> into deeply read-only <code>frozen T</code> &mdash; copyable across tasks and auto-borrowed on method calls.
+              Freeze a configuration once. Tasks can share it without locking or copying the underlying data.
             </p>
             <div class="feature-snippet"><code class="language-gig"><span class="hl-kw">const</span> cfg = <span class="hl-kw-gig">freeze</span>(<span class="hl-kw-gig">move</span> raw_cfg); cfg.<span class="hl-fn">port</span>();</code></div>
           </article>
 
           <article class="feature-tile">
-            <h3><a href="gig-keywords.html#regions">Stack-First <code>region</code> Arenas</a></h3>
+            <h3><a href="gig-keywords.html#regions">Free temporary memory</a></h3>
             <p class="feature-chips"><code>region</code></p>
             <p>
-              Scoped arenas start with 2 KiB on the stack and prevent escaping references at compile time &mdash; without <code>'a</code> struct parameters.
+              Group temporary data in a region. Gig frees it all when the block ends.
             </p>
             <div class="feature-snippet"><code class="language-gig"><span class="hl-kw-gig">region</span> tmp { <span class="hl-kw">const</span> s = <span class="hl-kw">try</span> tmp.<span class="hl-fn">dupe</span>(<span class="hl-type">u8</span>, b); }</code></div>
           </article>
 
           <article class="feature-tile">
-            <h3><a href="gig-keywords.html#concurrency">Aggregate <code>scope</code> &amp; <code>join</code></a></h3>
+            <h3><a href="gig-keywords.html#concurrency">Run tasks together</a></h3>
             <p class="feature-chips"><code>scope</code> &middot; <code>spawn</code> &middot; <code>join</code></p>
             <p>
-              Spawn fibers or OS threads together and await tuples or arrays in order, with automatic cancellation and drain on early error exit.
+              Start both tasks before waiting. Get the results in the order you listed them.
             </p>
             <div class="feature-snippet"><code class="language-gig"><span class="hl-kw">const</span> x, <span class="hl-kw">const</span> y = <span class="hl-kw">try</span> <span class="hl-kw-gig">join</span> .{ <span class="hl-kw-gig">spawn</span> <span class="hl-fn">a</span>(), <span class="hl-kw-gig">spawn</span> <span class="hl-fn">b</span>() };</code></div>
           </article>
 
           <article class="feature-tile">
-            <h3><a href="gig-keywords.html#unsafe">Delimited <code>unsafe</code> &amp; FFI</a></h3>
+            <h3><a href="gig-keywords.html#unsafe">Call C code</a></h3>
             <p class="feature-chips"><code>unsafe</code> &middot; <code>raw</code></p>
             <p>
-              Raw pointers (<code>*raw T</code>), inline <code>asm</code>, and C calls stay gated behind <code>unsafe(expr)</code> or <code>unsafe { ... }</code>.
+              Mark calls to C with <code>unsafe</code> so reviewers can spot the code that needs extra care.
             </p>
             <div class="feature-snippet"><code class="language-gig"><span class="hl-kw">const</span> rc = <span class="hl-kw-unsafe">unsafe</span>(<span class="hl-fn">c_read</span>(fd, <span class="hl-bi">@ptrCast</span>(&amp;buf)));</code></div>
           </article>
@@ -619,26 +523,26 @@ t.<span class="hl-fn">join</span>();</code></pre>
     <section id="support" class="home-section">
       <div class="wrap">
         <div class="section-head">
-          <h2>Support, Sponsors &amp; Donors</h2>
+          <h2>Support Gig</h2>
           <p class="section-head-note">
-            Independent open-source development under the MIT License.
+            Open source under the MIT License.
           </p>
         </div>
 
         <div class="card-grid-2">
           <article class="info-card info-card-brand">
-            <h3>Founding Sponsor &amp; Stewardship</h3>
+            <h3>Who builds Gig?</h3>
             <p>
-              Backed by founding sponsor <strong><a href="https://pandoraprime.ch" rel="noopener noreferrer">Pandora Prime Inc.</a></strong> (Neuch&acirc;tel, Switzerland) and developed at <strong><a href="https://ubideco.org" rel="noopener noreferrer">UBIDECO Labs</a></strong> under Dr Maxim Orlovsky.
+              Dr Maxim Orlovsky leads Gig development at <a href="https://ubideco.org" rel="noopener noreferrer">UBIDECO Labs</a>. <a href="https://pandoraprime.ch" rel="noopener noreferrer">Pandora Prime Inc.</a> is the founding sponsor.
             </p>
-            <p><a href="support.html">View all sponsors &amp; donors &rarr;</a></p>
+            <p><a href="support.html">Meet our supporters &rarr;</a></p>
           </article>
           <article class="info-card">
-            <h3>Become a Sponsor or Donor</h3>
+            <h3>Help fund development</h3>
             <p>
-              Fund compiler backends, formal verification, and standard library modules via institutional sponsorship (<code>enquiries@ubideco.org</code>) or direct Bitcoin donations.
+              Your support helps us improve memory safety checks and bring structured concurrency to more platforms.
             </p>
-            <p><a href="support.html#donate">Sponsor or donate &rarr;</a></p>
+            <p><a href="support.html#become-a-sponsor">Sponsor or donate &rarr;</a></p>
           </article>
         </div>
       </div>
@@ -656,12 +560,12 @@ t.<span class="hl-fn">join</span>();</code></pre>
           Memory-safe systems programming with structured concurrency. MIT License.
         </p>
         <p>
-          Pure HTML5 &amp; CSS3 &mdash; no JavaScript, animations, cookies, or trackers.
+          No JavaScript, animations, cookies or trackers.
         </p>
       </div>
 
       <div>
-        <p class="footer-heading">Sections &amp; Docs</p>
+        <p class="footer-heading">Explore Gig</p>
         <ul class="footer-links">
           <li><a href="install.html">Install</a></li>
           <li><a href="docs.html">Documentation</a> &middot; <a href="gig-migration.html">v0.1 &rarr; v0.2</a></li>
@@ -672,13 +576,13 @@ t.<span class="hl-fn">join</span>();</code></pre>
       </div>
 
       <div>
-        <p class="footer-heading">Creator &amp; Affiliation</p>
+        <p class="footer-heading">About Gig</p>
         <p>
           Created by <strong>Dr Maxim Orlovsky</strong>.<br>
           &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
         </p>
         <p>
-          Repository: <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
+          <a href="https://github.com/UBIDECO/gig">github.com/UBIDECO/gig</a>
         </p>
       </div>
     </div>
