@@ -327,8 +327,45 @@ t.<span class="hl-fn">join</span>();
       <div class="wrap">
         <div class="section-head">
           <h2>Code Size</h2>
-          <p class="section-head-note">Zig and Gig v0.2</p>
         </div>
+        <h3>The Gig compiler port</h3>
+        <p class="section-intro">
+          The port from Zig to Gig cut <strong>78,719 source lines outside tests</strong>.
+          Most of the savings came from simplifying or narrowing the scope of 11 files.
+          The comparison covers 68 Zig files and all 76 Gig files, including eight new support and build files.
+        </p>
+
+        <figure class="line-chart">
+          <div class="line-group">
+            <div>Without tests <strong>50.9% fewer</strong></div>
+            <span>Zig <i style="width: 100%"></i> 154,522</span>
+            <span>Gig <i style="width: 49.1%"></i> 75,803</span>
+          </div>
+          <div class="line-group">
+            <div>With tests <strong>45.2% fewer</strong></div>
+            <span>Zig <i style="width: 100%"></i> 156,372</span>
+            <span>Gig <i style="width: 54.8%"></i> 85,671</span>
+          </div>
+          <figcaption>Source lines at commit <code>2458ad01</code> exclude blank and comment-only lines.
+            Each pair uses Zig as its baseline. The counts exclude 130 unported Zig files.</figcaption>
+        </figure>
+
+        <details>
+          <summary>How the compiler port changed code and tests</summary>
+          <p>Across the 68 directly matched files, 33 shrank, 33 grew and two stayed the same
+            when counted without tests. Together they went from 154,522 to 73,950 lines
+            (52.1% fewer), or from 156,372 to 83,483 with tests (46.6% fewer).</p>
+          <ul>
+            <li>Eleven files, including <code>Sema</code> and <code>AstGen</code>, dropped from
+              96,747 to 15,043 lines outside tests (84.5% fewer).</li>
+            <li>The other 57 pairs grew from 57,775 to 58,907 lines outside tests (2.0% more).</li>
+            <li>The eight additional Gig files contributed 1,853 lines of implementation and 335 lines of tests.</li>
+          </ul>
+          <p>Across the full port, test code grew from 1,850 to 9,868 lines and the number of test blocks
+            rose from 76 to 204.</p>
+        </details>
+
+        <h3>Libraries in Gig v0.2</h3>
         <p class="section-intro">
           Across three libraries, the Gig implementations use <strong>45.7% fewer lines</strong>
           than their Zig counterparts. That’s 7,001 fewer lines across the three <code>src/</code> directories.
