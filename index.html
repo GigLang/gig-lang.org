@@ -433,7 +433,7 @@ t.<span class="hl-fn">join</span>();
             <p>
               Freeze a configuration once. Tasks can share it without locking or copying the underlying data.
             </p>
-            <div class="feature-snippet"><code class="language-gig"><span class="hl-kw">const</span> cfg = <span class="hl-kw-gig">freeze</span>(<span class="hl-kw-gig">move</span> raw_cfg); cfg.<span class="hl-fn">port</span>();</code></div>
+            <div class="feature-snippet"><code class="language-gig"><span class="hl-kw">const</span> cfg = <span class="hl-kw-gig">freeze</span>(<span class="hl-kw-gig">move</span> raw_cfg); <span class="hl-kw">return</span> cfg.<span class="hl-fn">port</span>();</code></div>
           </article>
 
           <article class="feature-tile">
@@ -442,7 +442,7 @@ t.<span class="hl-fn">join</span>();
             <p>
               Group temporary data in a region. Gig frees it all when the block ends.
             </p>
-            <div class="feature-snippet"><code class="language-gig"><span class="hl-kw-gig">region</span> tmp { <span class="hl-kw">const</span> s = <span class="hl-kw">try</span> tmp.<span class="hl-fn">dupe</span>(<span class="hl-type">u8</span>, b); }</code></div>
+            <div class="feature-snippet"><code class="language-gig"><span class="hl-kw-gig">region</span> tmp { <span class="hl-fn">check</span>(<span class="hl-kw">try</span> tmp.<span class="hl-fn">dupe</span>(<span class="hl-type">u8</span>, b)); }</code></div>
           </article>
 
           <article class="feature-tile">

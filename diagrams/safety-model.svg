@@ -29,7 +29,7 @@
     <text x="12" y="26" class="title">Affine Owner</text>
     <text x="12" y="45" class="mono">s0: unique State</text>
     <text x="12" y="68" class="txt">· Alias count = 1, zero borrows</text>
-    <text x="12" y="86" class="txt">· Functional update: with(move s0)</text>
+    <text x="12" y="86" class="txt">· Update: with(move s0, .{ ... })</text>
     <text x="12" y="104" class="txt">· Use-after-move = compile error</text>
     <text x="12" y="120" class="muted">· Auto LIFO deinit / must_consume</text>
   </g>
@@ -72,7 +72,7 @@
   <g transform="translate(16, 166)">
     <rect class="box-dash" width="512" height="86"/>
     <text x="14" y="24" class="title">Lexical Regions (No 'a Lifetime Annotations)</text>
-    <text x="14" y="44" class="mono">region scratch { const alloc = scratch.allocator(); ... }</text>
+    <text x="14" y="44" class="mono">region scratch { const buf = try scratch.dupe(u8, src); ... }</text>
     <text x="14" y="64" class="txt">First 2 KiB live directly in the caller stack frame; escape past region exit is rejected at compile time.</text>
     <text x="14" y="79" class="muted">Optional region(a, b.*) clause disambiguates borrowed return provenance.</text>
   </g>

@@ -212,12 +212,12 @@
               <tr>
                 <td><strong>Concurrency</strong></td>
                 <td data-label="Zig 0.17.1"><code>std.Io</code> / detached threads</td>
-                <td data-label="Gig v0.2"><code class="code-wrap">scope { join .{ spawn a(), spawn b() } }</code>: no task outlives its scope or borrows a local <code>var</code></td>
+                <td data-label="Gig v0.2"><code class="code-wrap">scope par: { break :par join .{ spawn a(), spawn b() }; }</code>: no task outlives its scope or borrows a local <code>var</code></td>
               </tr>
               <tr>
                 <td><strong>Loops &amp; arrays</strong></td>
                 <td data-label="Zig 0.17.1"><code>var</code> and <code>while</code> / <code>for</code></td>
-                <td data-label="Gig v0.2">Local <code>var</code> + <code>while : (step)</code>, fold <code>for (acc = 0; xs) |x|</code>, array <code>for (xs) |x|</code>, spread <code>..x</code> / <code>..@splat(v)</code> / <code>**</code>, and <em>O</em>(1) <code>tail return</code></td>
+                <td data-label="Gig v0.2">Local <code>var</code> + <code>while : (step)</code>, fold <code>for (acc: u64 = 0; xs) |x|</code>, array <code>for (xs) |x|</code>, spread <code>..x</code> / <code>..@splat(v)</code> / <code>**</code>, and <em>O</em>(1) <code>tail return</code></td>
               </tr>
               <tr>
                 <td><strong>Runtime safety</strong></td>

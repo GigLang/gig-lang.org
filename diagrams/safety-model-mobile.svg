@@ -65,7 +65,7 @@
   <g transform="translate(12, 336)">
     <rect class="box-dash" width="336" height="76"/>
     <text x="10" y="21" class="title">Lexical Regions (No 'a Lifetimes)</text>
-    <text x="10" y="39" class="mono">region scratch { const a = scratch.allocator(); }</text>
+    <text x="10" y="39" class="mono">region scratch { use(try scratch.dupe(u8, s)); }</text>
     <text x="10" y="59" class="txt">· First 2 KiB on caller stack; escaping refs fail compilation</text>
   </g>
 

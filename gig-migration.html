@@ -291,8 +291,8 @@
 }
 
 <span class="hl-cmt">// Owned (`unique`) state in F3 fold:</span>
-<span class="hl-kw">const</span> final_buf = <span class="hl-kw">for</span> (b = <span class="hl-kw-gig">move</span> init_buf; chunks) |chunk|
-    <span class="hl-kw">try</span> b.<span class="hl-fn">appendSlice</span>(chunk);</code></pre>
+<span class="hl-kw">const</span> hasher = <span class="hl-kw">for</span> (h = <span class="hl-kw-gig">move</span> init_hasher; chunks) |chunk|
+    h.<span class="hl-fn">update</span>(chunk);</code></pre>
           </div>
         </div>
 

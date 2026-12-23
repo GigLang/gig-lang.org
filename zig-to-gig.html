@@ -190,7 +190,7 @@
               <tr>
                 <td data-label="Zig Pattern"><code class="code-wrap">while (i &lt; n) : (i += 1) { ... }</code></td>
                 <td data-label="Gig v0.2 Rule">Works directly alongside expression folds and tail calls</td>
-                <td data-label="Idiomatic Gig v0.2"><code>while (c) : (step)</code>, fold <code class="code-wrap">for (acc = 0; xs) |x| ...</code>, or <code>tail return</code> (<a href="#loops">&sect;2</a>)</td>
+                <td data-label="Idiomatic Gig v0.2"><code>while (c) : (step)</code>, fold <code class="code-wrap">for (acc: u64 = 0; xs) |x| ...</code>, or <code>tail return</code> (<a href="#loops">&sect;2</a>)</td>
               </tr>
               <tr>
                 <td data-label="Zig Pattern"><code class="code-wrap">comptime var lut: [256]u32 = undefined;</code></td>
@@ -455,7 +455,8 @@ t2.<span class="hl-fn">join</span>();</code></pre>
 <span class="hl-kw">var</span> rng = std.<span class="hl-type">Random</span>.<span class="hl-type">DefaultPrng</span>.<span class="hl-fn">init</span>(<span class="hl-lit">42</span>);
 rng, <span class="hl-kw">const</span> die = std.<span class="hl-type">Random</span>.<span class="hl-fn">intRangeAtMost</span>(<span class="hl-kw-gig">move</span> rng, <span class="hl-type">u8</span>, <span class="hl-lit">1</span>, <span class="hl-lit">6</span>);
 
-<span class="hl-kw">const</span> digest = std.hash.<span class="hl-type">Wyhash</span>.<span class="hl-fn">init</span>(<span class="hl-lit">0</span>).<span class="hl-fn">update</span>(<span class="hl-str">"hello gig"</span>).<span class="hl-fn">final</span>();
+<span class="hl-kw">const</span> hasher = std.hash.<span class="hl-type">Wyhash</span>.<span class="hl-fn">init</span>(<span class="hl-lit">0</span>).<span class="hl-fn">update</span>(<span class="hl-str">"hello gig"</span>);
+<span class="hl-kw">const</span> digest = hasher.<span class="hl-fn">final</span>();
 
 <span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-fn">main</span>(init: std.process.<span class="hl-type">Init</span>) !<span class="hl-type">void</span> {
     <span class="hl-kw">const</span> name = init.args.<span class="hl-fn">get</span>(<span class="hl-lit">0</span>) <span class="hl-kw">orelse</span> <span class="hl-str">"gig-app"</span>;
