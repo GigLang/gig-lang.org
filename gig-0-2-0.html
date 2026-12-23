@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gig v0.2.0 Released — Gig</title>
+  <meta name="description" content="First tagged release of Gig: checked local var bindings, Proposal 1 ergonomics, pure-Gig self-hosted compiler (gigc), multi-round safety audits, benchmarks, and cross-platform packages.">
+  <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
+  <meta name="theme-color" content="#16a34a">
+  <link rel="canonical" href="https://gig-lang.org/gig-0-2-0.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-23">
+  <meta property="og:site_name" content="Gig Programming Language">
+  <meta property="og:title" content="Gig v0.2.0 Released — Gig">
+  <meta property="og:description" content="First tagged release of Gig: checked local var bindings, Proposal 1 ergonomics, pure-Gig self-hosted compiler (gigc), multi-round safety audits, benchmarks, and cross-platform packages.">
+  <meta property="og:url" content="https://gig-lang.org/gig-0-2-0.html">
+  <meta property="og:image" content="https://gig-lang.org/og/blog.png">
+  <meta property="og:image:secure_url" content="https://gig-lang.org/og/blog.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Release posts for Gig v0.2 and v0.1 from UBIDECO Labs.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Gig v0.2.0 Released — Gig">
+  <meta name="twitter:description" content="First tagged release of Gig: checked local var bindings, Proposal 1 ergonomics, pure-Gig self-hosted compiler (gigc), multi-round safety audits, benchmarks, and cross-platform packages.">
+  <meta name="twitter:image" content="https://gig-lang.org/og/blog.png">
+  <meta name="twitter:image:alt" content="Release posts for Gig v0.2 and v0.1 from UBIDECO Labs.">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-brand" href="index.html">
+        <img class="topbar-logo" src="logo.svg" width="34" height="34" alt="">
+        <span class="topbar-title">Gig</span>
+        <span class="topbar-badge">v0.2</span>
+      </a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="source.html">Source</a>
+        <a href="install.html">Install</a>
+        <div class="nav-dropdown">
+          <a href="index.html#comparisons" class="nav-dropdown-trigger">Compare &#9662;</a>
+          <div class="nav-dropdown-menu" aria-label="Language comparisons">
+            <a href="zig-vs-gig.html">Zig vs Gig</a>
+            <a href="rust-vs-gig.html">Rust vs Gig</a>
+            <a href="c-vs-gig.html">C vs Gig</a>
+          </div>
+        </div>
+        <a href="support.html">Sponsor</a>
+        <div class="nav-dropdown">
+          <a href="docs.html" class="nav-dropdown-trigger">Docs &#9662;</a>
+          <div class="nav-dropdown-menu" aria-label="Documentation subsections">
+            <a href="docs.html">Docs Overview</a>
+            <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+            <a href="gig-migration.html">v0.1 &rarr; v0.2 Migration</a>
+            <a href="gig-keywords.html">Gig Keywords</a>
+            <a href="zig-keywords.html">Zig Keywords</a>
+            <a href="gig-vs-zig.html">Architecture</a>
+            <a href="stdlib.html">Stdlib</a>
+            <a href="status.html">Status</a>
+          </div>
+        </div>
+        <a href="blog.html" aria-current="page">Blog</a>
+      </nav>
+      <details class="topbar-menu">
+        <summary class="topbar-menu-btn">Menu</summary>
+        <nav class="topbar-menu-panel" aria-label="Mobile navigation">
+          <a href="index.html">Overview</a>
+          <a href="source.html">Source</a>
+          <a href="install.html">Install</a>
+          <details class="topbar-submenu">
+            <summary>Compare</summary>
+            <div class="topbar-submenu-links">
+              <a href="zig-vs-gig.html">Zig vs Gig</a>
+              <a href="rust-vs-gig.html">Rust vs Gig</a>
+              <a href="c-vs-gig.html">C vs Gig</a>
+            </div>
+          </details>
+          <a href="support.html">Sponsor</a>
+          <details class="topbar-submenu">
+            <summary>Docs</summary>
+            <div class="topbar-submenu-links">
+              <a href="docs.html">Docs Overview</a>
+              <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+              <a href="gig-migration.html">v0.1 &rarr; v0.2 Migration</a>
+              <a href="gig-keywords.html">Gig Keywords</a>
+              <a href="zig-keywords.html">Zig Keywords</a>
+              <a href="gig-vs-zig.html">Architecture</a>
+              <a href="stdlib.html">Stdlib</a>
+              <a href="status.html">Status</a>
+            </div>
+          </details>
+          <a href="blog.html" aria-current="page">Blog</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <section class="doc-banner">
+    <div class="wrap">
+      <h1>Gig v0.2.0</h1>
+      <p class="doc-meta"><a href="blog.html">Blog</a> &middot; <time datetime="2026-12-23">2026-12-23</time> &middot; Dr Maxim Orlovsky &middot; UBIDECO Labs</p>
+      <p class="doc-lead">First tagged release of Gig: checked local <code>var</code> bindings, Proposal 1 ergonomics, a pure-Gig self-hosted compiler (<code>gigc</code>), multi-round safety audits, and cross-platform packages.</p>
+    </div>
+  </section>
+
+  <div class="wrap doc-shell">
+    <aside class="doc-sidebar" aria-label="Blog navigation">
+      <div class="sidebar-group">
+        <p class="sidebar-title">In this post</p>
+        <ul class="sidebar-list">
+          <li><a href="#highlights">Highlights</a></li>
+          <li><a href="#language">Language &amp; ergonomics</a></li>
+          <li><a href="#compiler">Compiler &amp; tooling</a></li>
+          <li><a href="#audits">Safety &amp; concurrency audits</a></li>
+          <li><a href="#stdlib">Standard library &amp; runtime</a></li>
+          <li><a href="#benchmarks">Benchmarks</a></li>
+          <li><a href="#downloads">Downloads &amp; installation</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <p class="sidebar-title">Releases</p>
+        <ul class="sidebar-list">
+          <li><a href="gig-0-2-0.html" aria-current="page">Gig v0.2.0 release</a></li>
+          <li><a href="gig-0-2.html">Local vars in v0.2</a></li>
+          <li><a href="gig-0-1.html">Gig v0.1</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="doc-main">
+      <article class="blog-post">
+        <section id="overview">
+          <p>
+            Gig is a native, memory-safe systems programming language with <strong>no garbage collector, no virtual machine, no mandatory scheduler, no global mutable state, and no mutable references (<code>&amp;mut</code>)</strong>. Forked from Zig <code>0.17.1</code>, it keeps Zig&rsquo;s explicit style, <code>comptime</code> metaprogramming, and C interop (behind <code>unsafe</code>), while adding compile-time checked affine/linear ownership, deep immutability, lexical regions, and structured stackful concurrency.
+          </p>
+          <aside class="support-box" aria-label="Release notice">
+            <p>
+              <strong>Important:</strong> <code>v0.2.0</code> is a pre-1.0, early release and the first tagged release of Gig. Source files use <code>.gig</code>; traditional <code>.zig</code> source files are rejected with no compatibility mode.
+            </p>
+          </aside>
+        </section>
+
+        <section id="highlights">
+          <h2>Highlights</h2>
+          <div class="status-bar status-bar-4">
+            <div class="status-cell">
+              <p class="status-val">95,968 lines</p>
+              <p class="status-key">76 pure-Gig compiler modules</p>
+            </div>
+            <div class="status-cell">
+              <p class="status-val">0 / 6</p>
+              <p class="status-key">Global <code>var</code>s / audited <code>unsafe</code> blocks</p>
+            </div>
+            <div class="status-cell">
+              <p class="status-val">69,064 lines</p>
+              <p class="status-key">167 <code>.gig</code> stdlib &amp; runtime files</p>
+            </div>
+            <div class="status-cell">
+              <p class="status-val">700 + ~1,160</p>
+              <p class="status-key">E2E cases &amp; <code>std</code> unit tests</p>
+            </div>
+          </div>
+          <ul>
+            <li><strong>Checked Local <code>var</code> Bindings (Proposal 2):</strong> Function-local <code>var</code> and <code>comptime var</code> with mandatory initializers, <code>=</code>, all 17 compound assignment operators (<code>+=</code>, <code>^=</code>, <code>&lt;&lt;=</code>, &hellip;), mixed destructuring (<code>rng, const a = ...</code>), and <code>while (cond) : (step)</code>. Unused mutability is a compile error, assigning while an overlapping borrow or second name is live is rejected, and global/container <code>var</code>, <code>threadlocal</code>, and <code>&amp;mut</code> remain forbidden.</li>
+            <li><strong>Language Simplification &amp; Ergonomics (Proposal 1):</strong> Array-producing <code>for</code> comprehensions, array spreads and <code>**</code> repetition, stateful <code>for</code> folds (including <code>unique</code> state), aggregate <code>join</code> on tuples and arrays of tasks, update-first <code>with</code>, <code>unsafe(expr)</code>, <code>(A, B)</code> tuple type sugar, <code>frozen</code> receiver auto-borrow, <code>.wipe_on_drop</code>, single-source <code>region(...)</code> function-pointer coercion, <code>std.Io.reduceWaves</code>, and validated container header options (<code>F1</code>&ndash;<code>F3</code>, <code>F6</code>&ndash;<code>F14</code>).</li>
+            <li><strong>Pure-Gig Self-Hosted Compiler (<code>gigc</code>):</strong> Complete compiler port across <strong>76 <code>.gig</code> modules (95,968 lines)</strong> with <strong>0 global mutable <code>var</code>s</strong> and only <strong>6 audited <code>unsafe</code> blocks</strong> (<code>1</code> in <code>src/Air/Liveness.gig</code>, <code>5</code> in <code>src/link/MappedFile.gig</code>). Shipped alongside the stage-0 Zig bootstrap compiler <code>gig</code> on <code>x86_64-linux</code> (archive and <code>amd64</code> <code>.deb</code>).</li>
+            <li><strong>Standard Library &amp; Runtime (<code>lib/std</code>, <code>lib/compiler_rt</code>):</strong> <strong>69,064 lines across 167 <code>.gig</code> files</strong> (2,854 net lines redeemed by Proposal 1 &amp; 2 modernization), verified by <strong>700</strong> parallel end-to-end test cases and <strong>~1,160</strong> <code>std</code> unit test blocks under <code>-Werror</code> and leak-checking <code>std.testing.allocator</code>.</li>
+            <li><strong>Multi-Round Safety &amp; Concurrency Audits:</strong> Hardened ownership, drop, borrow, region, concurrency, and <code>unsafe</code> boundary checks across multiple review rounds, closing 32 audit gaps/false positives plus follow-up Proposal 1 &amp; 2 fixes.</li>
+            <li><strong>Cross-Platform Packaging &amp; Release Automation:</strong> 6 binary release archives, 8 package formats/manifests, and SHA-256 checksums built automatically via <code>.github/workflows/release.yml</code>.</li>
+          </ul>
+        </section>
+
+        <section id="language">
+          <h2>What&rsquo;s New: Language &amp; Ergonomics (Proposals 1 &amp; 2)</h2>
+          <p>
+            For a focused walkthrough of checked local variables and grouped joins with runnable examples, read the companion post <a href="gig-0-2.html">Why Gig v0.2 lets local variables change</a>. For upgrading existing code, see the <a href="gig-migration.html">v0.1 &rarr; v0.2 migration guide</a>.
+          </p>
+
+          <h3>Local <code>var</code> &amp; <code>U1</code> raw-pointer door (Proposal 2)</h3>
+          <ul>
+            <li>Function-local <code>var</code> / <code>comptime var</code> eliminate numbered <code>s0</code>/<code>s1</code>/<code>s2</code> chains and <code>Scratch</code> buffer structs for pure encoders/builders (which now also run at <code>comptime</code>).</li>
+            <li>Inside <code>unsafe</code>, <code>@ptrCast(&amp;var_place)</code> yields <code>*raw U</code>, <code>[*]raw U</code>, <code>[]raw U</code>, or <code>?*raw U</code> directly without <code>@constCast</code>, while preventing constant folding and tracking active loans.</li>
+            <li>Owned <code>var</code> overwrites run destructors automatically; moving out leaves the binding moved until reassigned.</li>
+            <li>Spawned tasks cannot borrow mutable local <code>var</code>s (<code>C1</code>).</li>
+          </ul>
+
+          <h3>Comprehensions, spreads &amp; folds (<code>F1</code>, <code>F2</code>, <code>F3</code>)</h3>
+          <ul>
+            <li>Array-producing <code>for (a, b) |x, y| x + y</code> and <code>for (0..256) |i| entry(i)</code>.</li>
+            <li>Spreads <code>.{ lo, hi, ..@splat(0) }</code>, <code>.{ ..head, tail }</code>, and <code>"ab" ** 4</code>.</li>
+            <li>Stateful folds <code>for (acc: u64 = 0; xs) |x| acc + x</code>, including <code>unique</code> accumulator state with explicit <code>move</code>, <code>break val</code>, and <code>else</code>.</li>
+          </ul>
+
+          <h3>Structured concurrency (<code>F6</code>, <code>F13</code>)</h3>
+          <ul>
+            <li>Aggregate <code>join .{ spawn a(), spawn b() }</code> and <code>join</code> over <code>[N]Task(R)</code> arrays (up to 256 handles), evaluating/spawning all tasks before awaiting index <code>0</code>.</li>
+            <li>Value-producing <code>scope(io) blk: { break :blk ...; }</code> drains normally when breaking to its own label; leaving past the scope (<code>try</code> error, <code>return</code>, outer <code>break</code>/<code>continue</code>) cancels unfinished children first and then drains.</li>
+            <li>Added <code>std.Io.reduceWaves</code> for bounded-width parallel map/reduce (<code>1 &lt;= wave_width &lt;= 16</code>).</li>
+          </ul>
+
+          <h3>Updates, <code>unsafe</code>, tuples &amp; <code>frozen</code> (<code>F7</code>, <code>F8</code>, <code>F9</code>, <code>F10</code>)</h3>
+          <ul>
+            <li><code>with(move s, .{ .f = s.f + 1 })</code> evaluates update expressions left-to-right <em>before</em> moving <code>s</code>.</li>
+            <li>Delimited <code>unsafe(expr)</code> replaces verbose single-expression <code>unsafe blk: { break :blk expr; }</code>.</li>
+            <li>Tuple type syntax: <code>()</code>, <code>(A,)</code>, <code>(A, B)</code>.</li>
+            <li><code>frozen T</code> and <code>&amp;frozen T</code> auto-borrow directly to <code>self: &amp;T</code> on method calls.</li>
+          </ul>
+
+          <h3>Type header options, <code>.wipe_on_drop</code> &amp; <code>region(...)</code> coercion (<code>F11</code>, <code>F12</code>, <code>F14</code>)</h3>
+          <ul>
+            <li>Container header options replace ad-hoc body declarations: <code>struct(.must_consume, .wipe_on_drop, .unsafe_init, .unsafe_send, .unsafe_sync, .interior_mutable, ...)</code>, also supported on <code>packed struct</code>, <code>enum</code>, <code>union</code>, and file-root <code>struct(...);</code>. Legacy body declarations emit warnings and fail under <code>-Werror</code>.</li>
+            <li>Reflection moved to <code>@typeInfo(T).*.options</code>.</li>
+            <li><code>.wipe_on_drop</code> volatile-zeros local <code>const</code> and <code>var</code> stack slots on drop and before <code>var</code> overwrite.</li>
+            <li>Unannotated single-source functions coerce automatically to <code>region(...)</code>-annotated function pointers.</li>
+          </ul>
+        </section>
+
+        <section id="compiler">
+          <h2>Compiler &amp; Tooling</h2>
+          <ul>
+            <li><strong>Pure-Gig compiler (<code>gigc</code>):</strong> Ported <code>support</code>, <code>target</code>, <code>frontend</code> (<code>tokenizer</code>, <code>Ast</code>, <code>Parse</code>, <code>Ast/Render</code>, <code>AstRlAnnotate</code>, <code>Zoir</code>, <code>ZonGen</code>, <code>Gir</code>, <code>AstGen</code>), <code>InternPool</code>, <code>Type</code>, <code>Value</code>, <code>Air</code> (incl. <code>Verify</code>, <code>Liveness</code>, <code>Legalize</code>), <code>Module</code>, <code>Zcu</code>, <code>Sema</code>, <code>Gig/Check</code>, <code>Gig/Lower</code>, <code>codegen/c</code>, <code>codegen/x86_64</code> (encoder/disassembler/MIR), <code>register_manager</code>, <code>link</code>, <code>Compilation</code>, and CLI (<code>build-exe</code>, <code>build-obj</code>, <code>build-lib</code>, <code>run</code>, <code>test</code>, <code>fmt</code>, <code>ast-check</code>, <code>targets</code>, <code>env</code>, <code>version</code>).</li>
+            <li><strong>IR rename:</strong> Renamed internal <code>ZIR</code> to <code>GIR</code> throughout the frontend, printer, linker, and docs.</li>
+            <li><strong>Strict diagnostics:</strong> Added <code>-Werror</code> support across CLI checks and test suites.</li>
+            <li><strong>CI fix:</strong> Fixed C-backend test linking on modern Linux.</li>
+          </ul>
+        </section>
+
+        <section id="audits">
+          <h2>Memory Safety &amp; Concurrency Audits</h2>
+          <ul>
+            <li>Closed 32 memory-safety audit gaps and false positives plus follow-up multi-round audits across Proposals 1 &amp; 2.</li>
+            <li>Enforced <code>unsafe</code> gating on <code>@memcpy</code>, <code>@memmove</code>, <code>@memset</code>, <code>@cVaArg</code>, <code>@cVaCopy</code>, <code>@cVaEnd</code>, bare <code>@constCast</code> on safe references, pointer casts, <code>@ptrFromInt</code>/<code>@intFromPtr</code>, non-POD <code>@bitCast</code>, <code>undefined</code>, untagged unions, inline <code>asm</code>, and <code>@export</code>/<code>@extern</code>.</li>
+            <li>Rejected borrowing unbound owned temporaries (<code>makeOwned().inspect()</code>), writing sentinel elements on <code>[N:0]T</code> (compile-time and runtime trap in all modes), and <code>.interior_mutable</code> types shared across <code>spawn</code> or globals without <code>.unsafe_sync</code>.</li>
+            <li>Enforced <code>@TypeOf</code> to respect the caller&rsquo;s <code>unsafe_ctx</code>, required borrow-carrier fields for <code>region(...)</code> return types holding encapsulated raw pointers, and updated <code>@errorReturnTrace()</code> to return <code>?*raw std.lang.StackTrace</code>.</li>
+            <li>Rejected <code>unique</code> on scalar and vector types.</li>
+            <li>Fixed loop drop/ownership convergence and reset drop flags on <code>var</code> reinitialization.</li>
+          </ul>
+        </section>
+
+        <section id="stdlib">
+          <h2>Standard Library &amp; Runtime (<code>lib/std</code>, <code>lib/compiler_rt</code>)</h2>
+          <p>Updated all ported modules to Gig 0.2 idioms (Proposals 1 &amp; 2). Browse the <a href="stdlib.html">standard library overview</a> for module status and SLOC comparisons.</p>
+          <ul>
+            <li><strong>Core &amp; memory:</strong> <code>lang</code>, <code>meta</code>, <code>mem</code>, <code>heap</code> (<code>FixedBufferAllocator</code>, <code>ArenaAllocator</code>, <code>MemoryPool</code>, <code>StackFallbackAllocator</code>, <code>DebugAllocator</code>, leak-checking <code>test_allocator</code>), <code>bit_set</code>, <code>enums</code>, <code>sort</code>, <code>simd</code>.</li>
+            <li><strong>Containers:</strong> <code>ArrayList</code>, <code>HashMap</code>/<code>AutoHashMap</code>/<code>StringHashMap</code>, <code>ArrayHashMap</code> family, <code>MultiArrayList</code>, <code>Deque</code>, <code>PriorityQueue</code>/<code>PriorityDequeue</code>, <code>BufMap</code>/<code>BufSet</code>, <code>BitStack</code>, <code>static_string_map</code>, plus owned-node version-checked-cursor <code>SinglyLinkedList</code>, <code>DoublyLinkedList</code>, and <code>Treap</code>.</li>
+            <li><strong>Text &amp; formats:</strong> <code>fmt</code> (comptime format strings, <code>parseInt</code>/<code>parseFloat</code>, shortest float printing), <code>unicode</code> (UTF-8, UTF-16LE, WTF-8), <code>ascii</code>, <code>Uri</code>, <code>base64</code>, <code>leb128</code>, <code>log</code>.</li>
+            <li><strong>Math, hashing &amp; crypto:</strong> <code>math</code> + <code>libm</code> (<code>f16</code>/<code>f32</code>/<code>f64</code>/<code>f128</code>), <code>compiler_rt</code> (<code>x86_64</code>, 33 exported symbols), <code>hash</code> (<code>fnv1a</code>, <code>adler32</code>, CRC catalogue, <code>murmur</code>, <code>wyhash</code>, <code>xxhash</code>, <code>cityhash</code>, <code>siphash</code>, <code>autoHash</code>), <code>Random</code>, and <code>crypto</code> (SHA-2/3, MD5, SHA-1, BLAKE2/3, HMAC/HKDF/PBKDF2, ChaCha20/XChaCha20-Poly1305, AES block, <code>getrandom</code>, <code>timing_safe</code>).</li>
+            <li><strong>OS &amp; I/O:</strong> <code>os.linux</code> (<code>x86_64</code> + <code>aarch64</code> syscall layers), <code>posix</code>, <code>fs</code> (<code>File</code>, <code>Dir</code>, <code>fs.path</code>), <code>process</code> (<code>Child</code>, args/env), <code>time</code>, <code>Io</code> (<code>Writer</code>, <code>Reader</code>, guard-page <code>fiber</code>, <code>Threaded</code>, one-shot affine <code>Continuation</code>, <code>reduceWaves</code>), <code>sync</code>, and <code>testing</code>.</li>
+          </ul>
+        </section>
+
+        <section id="benchmarks">
+          <h2>Benchmarks (Gig v0.2 vs. Zig 0.17.1)</h2>
+          <p>
+            Benchmark infographics (<a href="https://github.com/GigLang/gig/blob/v0.2.0/doc/gig-vs-zig-benchmarks.svg" rel="noopener noreferrer"><code>doc/gig-vs-zig-benchmarks.svg</code></a> and <a href="https://github.com/GigLang/gig/blob/v0.2.0/doc/gig-vs-zig-sloc.svg" rel="noopener noreferrer"><code>doc/gig-vs-zig-sloc.svg</code></a>) compare <code>decaf448</code>, <code>x448decaf</code>, and <code>schnorr448</code> (Gig v0.2 <code>-ofmt=c</code> &rarr; C11 <code>-O3</code> vs. Zig 0.17.1 <code>ReleaseFast</code>). See the <a href="index.html#code-size">per-repository line-count breakdown</a> on the overview page.
+          </p>
+          <ul>
+            <li><strong>Mod-&#8467; scalar arithmetic:</strong> <code>1.11&times;&ndash;1.19&times;</code> latency (<code>Scalar.mul</code>: 139.4 ns vs. 125.3 ns; <code>Scalar.fromBytesWide</code>: 86.4 ns vs. 72.9 ns)</li>
+            <li><strong>Single-core group &amp; protocol ops:</strong> <code>1.32&times;&ndash;1.90&times;</code> (scalar C11 vs. LLVM SIMD)</li>
+            <li><strong><code>Io.Threaded</code> batch (8):</strong> <code>1.82&times;&ndash;2.70&times;</code> faster than 1-thread Zig (57.1 &mu;s)</li>
+            <li><strong>3-repo codebase size:</strong> <strong>&minus;45.7% LOC</strong> (<code>8,319</code> vs. <code>15,320</code>, with <code>0</code> <code>&amp;mut</code>)</li>
+          </ul>
+        </section>
+
+        <section id="downloads">
+          <h2>Downloads &amp; Installation</h2>
+          <p>
+            See the <a href="install.html#downloads">Install page</a> for complete tables, per-artifact sidecar checksums, and source-build instructions, or open the <a href="https://github.com/GigLang/gig/releases/tag/v0.2.0" rel="noopener noreferrer">v0.2.0 release on GitHub</a>.
+          </p>
+
+          <h3>Binary Archives</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Platform</th>
+                  <th>Artifact</th>
+                  <th>Contents</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Linux (<code>x86_64</code>)</td>
+                  <td data-label="Artifact"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-x86_64-linux-0.2.0.tar.xz" rel="noopener noreferrer"><code>gig-x86_64-linux-0.2.0.tar.xz</code></a></td>
+                  <td data-label="Contents">Static <code>gig</code>, static pure-Gig <code>gigc</code>, <code>lib/</code>, <code>LICENSE</code>, <code>README.md</code></td>
+                </tr>
+                <tr>
+                  <td>Linux (<code>aarch64</code>)</td>
+                  <td data-label="Artifact"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-aarch64-linux-0.2.0.tar.xz" rel="noopener noreferrer"><code>gig-aarch64-linux-0.2.0.tar.xz</code></a></td>
+                  <td data-label="Contents">Static <code>gig</code>, <code>lib/</code>, <code>LICENSE</code>, <code>README.md</code></td>
+                </tr>
+                <tr>
+                  <td>macOS (<code>aarch64</code>)</td>
+                  <td data-label="Artifact"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-aarch64-macos-0.2.0.tar.xz" rel="noopener noreferrer"><code>gig-aarch64-macos-0.2.0.tar.xz</code></a></td>
+                  <td data-label="Contents">Apple Silicon <code>gig</code>, <code>lib/</code>, <code>LICENSE</code>, <code>README.md</code></td>
+                </tr>
+                <tr>
+                  <td>macOS (<code>x86_64</code>)</td>
+                  <td data-label="Artifact"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-x86_64-macos-0.2.0.tar.xz" rel="noopener noreferrer"><code>gig-x86_64-macos-0.2.0.tar.xz</code></a></td>
+                  <td data-label="Contents">Intel macOS <code>gig</code>, <code>lib/</code>, <code>LICENSE</code>, <code>README.md</code></td>
+                </tr>
+                <tr>
+                  <td>Windows (<code>x86_64</code>)</td>
+                  <td data-label="Artifact"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-x86_64-windows-0.2.0.zip" rel="noopener noreferrer"><code>gig-x86_64-windows-0.2.0.zip</code></a></td>
+                  <td data-label="Contents"><code>gig.exe</code>, <code>lib/</code>, <code>LICENSE</code>, <code>README.md</code></td>
+                </tr>
+                <tr>
+                  <td>Windows (<code>aarch64</code>)</td>
+                  <td data-label="Artifact"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-aarch64-windows-0.2.0.zip" rel="noopener noreferrer"><code>gig-aarch64-windows-0.2.0.zip</code></a></td>
+                  <td data-label="Contents"><code>gig.exe</code>, <code>lib/</code>, <code>LICENSE</code>, <code>README.md</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>System Packages &amp; Installers</h3>
+          <ul>
+            <li><strong>Debian / Ubuntu:</strong> <a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig_0.2.0-1_amd64.deb" rel="noopener noreferrer"><code>gig_0.2.0-1_amd64.deb</code></a>, <a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig_0.2.0-1_arm64.deb" rel="noopener noreferrer"><code>gig_0.2.0-1_arm64.deb</code></a></li>
+            <li><strong>Red Hat / Fedora / RHEL:</strong> <a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-1.x86_64.rpm" rel="noopener noreferrer"><code>gig-0.2.0-1.x86_64.rpm</code></a>, <a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-1.aarch64.rpm" rel="noopener noreferrer"><code>gig-0.2.0-1.aarch64.rpm</code></a></li>
+            <li><strong>Snap:</strong> <a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig_0.2.0_amd64.snap" rel="noopener noreferrer"><code>gig_0.2.0_amd64.snap</code></a>, <a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig_0.2.0_arm64.snap" rel="noopener noreferrer"><code>gig_0.2.0_arm64.snap</code></a></li>
+            <li><strong>Flatpak:</strong> <a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-x86_64.flatpak" rel="noopener noreferrer"><code>gig-0.2.0-x86_64.flatpak</code></a>, <a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-aarch64.flatpak" rel="noopener noreferrer"><code>gig-0.2.0-aarch64.flatpak</code></a>, <a href="https://github.com/GigLang/gig/releases/download/v0.2.0/org.giglang.Gig.yml" rel="noopener noreferrer"><code>org.giglang.Gig.yml</code></a></li>
+            <li><strong>macOS Installer:</strong> <a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-aarch64-macos.pkg" rel="noopener noreferrer"><code>gig-0.2.0-aarch64-macos.pkg</code></a>, <a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-x86_64-macos.pkg" rel="noopener noreferrer"><code>gig-0.2.0-x86_64-macos.pkg</code></a></li>
+            <li><strong>Windows MSI:</strong> <a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-x86_64.msi" rel="noopener noreferrer"><code>gig-0.2.0-x86_64.msi</code></a>, <a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-arm64.msi" rel="noopener noreferrer"><code>gig-0.2.0-arm64.msi</code></a></li>
+            <li><strong>Windows WinGet:</strong> <a href="https://github.com/GigLang/gig/releases/download/v0.2.0/GigLang.Gig.yaml" rel="noopener noreferrer"><code>GigLang.Gig.yaml</code></a>, <a href="https://github.com/GigLang/gig/releases/download/v0.2.0/GigLang.Gig.installer.yaml" rel="noopener noreferrer"><code>GigLang.Gig.installer.yaml</code></a>, <a href="https://github.com/GigLang/gig/releases/download/v0.2.0/GigLang.Gig.locale.en-US.yaml" rel="noopener noreferrer"><code>GigLang.Gig.locale.en-US.yaml</code></a></li>
+            <li><strong>Homebrew (macOS &amp; Linux):</strong> <a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig.rb" rel="noopener noreferrer"><code>gig.rb</code></a></li>
+            <li><strong>Checksums:</strong> <a href="https://github.com/GigLang/gig/releases/download/v0.2.0/SHA256SUMS" rel="noopener noreferrer"><code>SHA256SUMS</code></a> (and per-artifact <code>.sha256</code> sidecars)</li>
+          </ul>
+
+          <p>Verify downloads with:</p>
+          <pre><code class="language-sh"><span class="hl-fn">sha256sum</span> <span class="hl-bi">-c</span> SHA256SUMS <span class="hl-bi">--ignore-missing</span></code></pre>
+          <p>On macOS, replace <code>sha256sum</code> with <code>shasum -a 256</code>.</p>
+        </section>
+      </article>
+
+      <nav class="page-pager" aria-label="More release posts">
+        <a href="blog.html">&larr; All posts</a>
+        <a href="gig-0-2.html">Why Gig v0.2 lets local variables change &rarr;</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="logo.svg" width="28" height="28" alt="">
+          <span>Gig Programming Language</span>
+        </div>
+        <p>
+          Memory-safe systems programming with structured concurrency. MIT License.
+        </p>
+        <p>
+          No JavaScript, animations, cookies or trackers.
+        </p>
+      </div>
+
+      <div>
+        <p class="footer-heading">Explore Gig</p>
+        <ul class="footer-links">
+          <li><a href="install.html">Install</a></li>
+          <li><a href="docs.html">Documentation</a> &middot; <a href="gig-migration.html">v0.1 &rarr; v0.2</a></li>
+          <li><a href="source.html">Source</a></li>
+          <li><a href="support.html">Support &amp; Sponsors</a></li>
+          <li><a href="blog.html">Blog</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-heading">About Gig</p>
+        <p>
+          Created by <strong>Dr Maxim Orlovsky</strong>.<br>
+          &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
+        </p>
+        <p>
+          <a href="https://github.com/GigLang/gig">github.com/GigLang/gig</a> &middot;
+          <a href="https://x.com/Gig_Lang">@Gig_Lang on X</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Install Gig</title>
-  <meta name="description" content="Build Gig from source and run your first program. Two tasks share a read-only list and add up the numbers.">
+  <meta name="description" content="Download Gig v0.2.0 prebuilt binaries and installers for Linux, macOS, and Windows, or build from source and run your first program.">
   <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
   <meta name="theme-color" content="#16a34a">
   <link rel="canonical" href="https://gig-lang.org/install.html">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Gig Programming Language">
   <meta property="og:title" content="Install Gig">
-  <meta property="og:description" content="Build Gig from source and run your first program. Two tasks share a read-only list and add up the numbers.">
+  <meta property="og:description" content="Download Gig v0.2.0 prebuilt binaries and installers for Linux, macOS, and Windows, or build from source and run your first program.">
   <meta property="og:url" content="https://gig-lang.org/install.html">
   <meta property="og:image" content="https://gig-lang.org/og/install.png">
   <meta property="og:image:secure_url" content="https://gig-lang.org/og/install.png">
@@ -22,7 +22,7 @@
   <meta property="og:image:alt" content="Install Gig, from build requirements to the commands for building and testing the compiler.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Install Gig">
-  <meta name="twitter:description" content="Build Gig from source and run your first program. Two tasks share a read-only list and add up the numbers.">
+  <meta name="twitter:description" content="Download Gig v0.2.0 prebuilt binaries and installers for Linux, macOS, and Windows, or build from source and run your first program.">
   <meta name="twitter:image" content="https://gig-lang.org/og/install.png">
   <meta name="twitter:image:alt" content="Install Gig, from build requirements to the commands for building and testing the compiler.">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
@@ -105,16 +105,201 @@
   <section class="doc-banner">
     <div class="wrap">
       <h1>Install Gig</h1>
-      <p class="doc-meta">Gig v0.2 (self-hosted) &middot; Linux x86_64 or portable C11</p>
+      <p class="doc-meta">Gig v0.2.0 (self-hosted) &middot; Linux, macOS &amp; Windows &middot; Targets Linux x86_64 or portable C11</p>
       <p class="doc-lead">
-        Build Gig from source. Try memory safety and structured concurrency in one small program.
+        Download Gig v0.2.0 prebuilt binaries, OS installers, and package-manager manifests, or build from source. Try memory safety and structured concurrency in one small program.
       </p>
     </div>
   </section>
 
   <main class="wrap page-main">
+    <section id="downloads">
+      <h2>1. Download Gig v0.2.0</h2>
+      <article class="support-box">
+        <p>
+          Prebuilt v0.2.0 archives, native installers, package-manager manifests, and checksums are published on GitHub Releases. Both <code>gig</code> and <code>gigc</code> locate the bundled standard library automatically relative to the executable.
+        </p>
+        <div class="endpoint-bar">
+          <div class="endpoint-main">
+            <span class="endpoint-label">GitHub Release</span>
+            <code class="endpoint-value">https://github.com/GigLang/gig/releases/tag/v0.2.0</code>
+          </div>
+          <a class="btn btn-primary" href="https://github.com/GigLang/gig/releases/tag/v0.2.0" rel="noopener noreferrer">Open Release &#8599;</a>
+          <a class="btn btn-outline" href="https://github.com/GigLang/gig/releases/download/v0.2.0/SHA256SUMS" rel="noopener noreferrer">SHA256SUMS</a>
+        </div>
+      </article>
+
+      <h3>Binary archives</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>Architecture</th>
+              <th>Contents</th>
+              <th>Archive</th>
+              <th>Checksum</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Linux</td>
+              <td data-label="Architecture"><code>x86_64</code></td>
+              <td data-label="Contents">Static <code>gig</code>, static <code>gigc</code>, <code>lib/</code></td>
+              <td data-label="Archive"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-x86_64-linux-0.2.0.tar.xz" rel="noopener noreferrer"><code>gig-x86_64-linux-0.2.0.tar.xz</code></a></td>
+              <td data-label="Checksum"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-x86_64-linux-0.2.0.tar.xz.sha256" rel="noopener noreferrer"><code>.sha256</code></a></td>
+            </tr>
+            <tr>
+              <td>Linux</td>
+              <td data-label="Architecture"><code>aarch64</code></td>
+              <td data-label="Contents">Static <code>gig</code>, <code>lib/</code></td>
+              <td data-label="Archive"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-aarch64-linux-0.2.0.tar.xz" rel="noopener noreferrer"><code>gig-aarch64-linux-0.2.0.tar.xz</code></a></td>
+              <td data-label="Checksum"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-aarch64-linux-0.2.0.tar.xz.sha256" rel="noopener noreferrer"><code>.sha256</code></a></td>
+            </tr>
+            <tr>
+              <td>macOS</td>
+              <td data-label="Architecture"><code>aarch64</code> (Apple Silicon)</td>
+              <td data-label="Contents"><code>gig</code>, <code>lib/</code></td>
+              <td data-label="Archive"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-aarch64-macos-0.2.0.tar.xz" rel="noopener noreferrer"><code>gig-aarch64-macos-0.2.0.tar.xz</code></a></td>
+              <td data-label="Checksum"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-aarch64-macos-0.2.0.tar.xz.sha256" rel="noopener noreferrer"><code>.sha256</code></a></td>
+            </tr>
+            <tr>
+              <td>macOS</td>
+              <td data-label="Architecture"><code>x86_64</code> (Intel)</td>
+              <td data-label="Contents"><code>gig</code>, <code>lib/</code></td>
+              <td data-label="Archive"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-x86_64-macos-0.2.0.tar.xz" rel="noopener noreferrer"><code>gig-x86_64-macos-0.2.0.tar.xz</code></a></td>
+              <td data-label="Checksum"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-x86_64-macos-0.2.0.tar.xz.sha256" rel="noopener noreferrer"><code>.sha256</code></a></td>
+            </tr>
+            <tr>
+              <td>Windows</td>
+              <td data-label="Architecture"><code>x86_64</code></td>
+              <td data-label="Contents"><code>gig.exe</code>, <code>lib/</code></td>
+              <td data-label="Archive"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-x86_64-windows-0.2.0.zip" rel="noopener noreferrer"><code>gig-x86_64-windows-0.2.0.zip</code></a></td>
+              <td data-label="Checksum"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-x86_64-windows-0.2.0.zip.sha256" rel="noopener noreferrer"><code>.sha256</code></a></td>
+            </tr>
+            <tr>
+              <td>Windows</td>
+              <td data-label="Architecture"><code>aarch64</code></td>
+              <td data-label="Contents"><code>gig.exe</code>, <code>lib/</code></td>
+              <td data-label="Archive"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-aarch64-windows-0.2.0.zip" rel="noopener noreferrer"><code>gig-aarch64-windows-0.2.0.zip</code></a></td>
+              <td data-label="Checksum"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-aarch64-windows-0.2.0.zip.sha256" rel="noopener noreferrer"><code>.sha256</code></a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>OS packages and installers</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Platform / Format</th>
+              <th>x86_64 / amd64</th>
+              <th>aarch64 / arm64</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Debian / Ubuntu (<code>.deb</code>)</td>
+              <td data-label="x86_64 / amd64"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig_0.2.0-1_amd64.deb" rel="noopener noreferrer"><code>gig_0.2.0-1_amd64.deb</code></a> (<a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig_0.2.0-1_amd64.deb.sha256" rel="noopener noreferrer"><code>.sha256</code></a>)</td>
+              <td data-label="aarch64 / arm64"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig_0.2.0-1_arm64.deb" rel="noopener noreferrer"><code>gig_0.2.0-1_arm64.deb</code></a> (<a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig_0.2.0-1_arm64.deb.sha256" rel="noopener noreferrer"><code>.sha256</code></a>)</td>
+              <td data-label="Notes">Installs <code>/usr/bin/gig</code> (plus <code>gigc</code> on <code>amd64</code>) and <code>/usr/lib/gig/</code>.</td>
+            </tr>
+            <tr>
+              <td>Red Hat / Fedora / RHEL (<code>.rpm</code>)</td>
+              <td data-label="x86_64 / amd64"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-1.x86_64.rpm" rel="noopener noreferrer"><code>gig-0.2.0-1.x86_64.rpm</code></a> (<a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-1.x86_64.rpm.sha256" rel="noopener noreferrer"><code>.sha256</code></a>)</td>
+              <td data-label="aarch64 / arm64"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-1.aarch64.rpm" rel="noopener noreferrer"><code>gig-0.2.0-1.aarch64.rpm</code></a> (<a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-1.aarch64.rpm.sha256" rel="noopener noreferrer"><code>.sha256</code></a>)</td>
+              <td data-label="Notes">Installs <code>/usr/bin/gig</code> (plus <code>gigc</code> on <code>x86_64</code>) and <code>/usr/lib/gig/</code>.</td>
+            </tr>
+            <tr>
+              <td>Canonical Snap (<code>.snap</code>)</td>
+              <td data-label="x86_64 / amd64"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig_0.2.0_amd64.snap" rel="noopener noreferrer"><code>gig_0.2.0_amd64.snap</code></a> (<a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig_0.2.0_amd64.snap.sha256" rel="noopener noreferrer"><code>.sha256</code></a>)</td>
+              <td data-label="aarch64 / arm64"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig_0.2.0_arm64.snap" rel="noopener noreferrer"><code>gig_0.2.0_arm64.snap</code></a> (<a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig_0.2.0_arm64.snap.sha256" rel="noopener noreferrer"><code>.sha256</code></a>)</td>
+              <td data-label="Notes">Classic confinement (<code>bare</code> base).</td>
+            </tr>
+            <tr>
+              <td>Flatpak (<code>.flatpak</code>)</td>
+              <td data-label="x86_64 / amd64"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-x86_64.flatpak" rel="noopener noreferrer"><code>gig-0.2.0-x86_64.flatpak</code></a> (<a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-x86_64.flatpak.sha256" rel="noopener noreferrer"><code>.sha256</code></a>)</td>
+              <td data-label="aarch64 / arm64"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-aarch64.flatpak" rel="noopener noreferrer"><code>gig-0.2.0-aarch64.flatpak</code></a> (<a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-aarch64.flatpak.sha256" rel="noopener noreferrer"><code>.sha256</code></a>)</td>
+              <td data-label="Notes">Single-file bundle; uses <code>org.freedesktop.Sdk//24.08</code>.</td>
+            </tr>
+            <tr>
+              <td>macOS Installer (<code>.pkg</code>)</td>
+              <td data-label="x86_64 / amd64"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-x86_64-macos.pkg" rel="noopener noreferrer"><code>gig-0.2.0-x86_64-macos.pkg</code></a> (<a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-x86_64-macos.pkg.sha256" rel="noopener noreferrer"><code>.sha256</code></a>)</td>
+              <td data-label="aarch64 / arm64"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-aarch64-macos.pkg" rel="noopener noreferrer"><code>gig-0.2.0-aarch64-macos.pkg</code></a> (<a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-aarch64-macos.pkg.sha256" rel="noopener noreferrer"><code>.sha256</code></a>)</td>
+              <td data-label="Notes">Installs to <code>/usr/local/bin</code> and <code>/usr/local/lib/gig</code>; adds <code>/etc/paths.d/gig</code>.</td>
+            </tr>
+            <tr>
+              <td>Windows Installer (<code>.msi</code>)</td>
+              <td data-label="x86_64 / amd64"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-x86_64.msi" rel="noopener noreferrer"><code>gig-0.2.0-x86_64.msi</code></a> (<a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-x86_64.msi.sha256" rel="noopener noreferrer"><code>.sha256</code></a>)</td>
+              <td data-label="aarch64 / arm64"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-arm64.msi" rel="noopener noreferrer"><code>gig-0.2.0-arm64.msi</code></a> (<a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig-0.2.0-arm64.msi.sha256" rel="noopener noreferrer"><code>.sha256</code></a>)</td>
+              <td data-label="Notes">Installs to <code>C:\Program Files\Gig\</code> and adds <code>bin</code> to <code>PATH</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Package-manager manifests and checksums</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ecosystem</th>
+              <th>File</th>
+              <th>Checksum</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Homebrew (macOS &amp; Linux)</td>
+              <td data-label="File"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig.rb" rel="noopener noreferrer"><code>gig.rb</code></a></td>
+              <td data-label="Checksum"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/gig.rb.sha256" rel="noopener noreferrer"><code>.sha256</code></a></td>
+              <td data-label="Notes">Formula for Apple Silicon, Intel macOS, Linux <code>aarch64</code>, and Linux <code>x86_64</code>.</td>
+            </tr>
+            <tr>
+              <td>WinGet (Windows)</td>
+              <td data-label="File"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/GigLang.Gig.yaml" rel="noopener noreferrer"><code>GigLang.Gig.yaml</code></a></td>
+              <td data-label="Checksum"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/GigLang.Gig.yaml.sha256" rel="noopener noreferrer"><code>.sha256</code></a></td>
+              <td data-label="Notes">Version manifest (WinGet schema <code>1.9.0</code>).</td>
+            </tr>
+            <tr>
+              <td>WinGet (Windows)</td>
+              <td data-label="File"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/GigLang.Gig.installer.yaml" rel="noopener noreferrer"><code>GigLang.Gig.installer.yaml</code></a></td>
+              <td data-label="Checksum"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/GigLang.Gig.installer.yaml.sha256" rel="noopener noreferrer"><code>.sha256</code></a></td>
+              <td data-label="Notes">Installer URLs, <code>ProductCode</code> GUIDs, and SHA-256 digests.</td>
+            </tr>
+            <tr>
+              <td>WinGet (Windows)</td>
+              <td data-label="File"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/GigLang.Gig.locale.en-US.yaml" rel="noopener noreferrer"><code>GigLang.Gig.locale.en-US.yaml</code></a></td>
+              <td data-label="Checksum"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/GigLang.Gig.locale.en-US.yaml.sha256" rel="noopener noreferrer"><code>.sha256</code></a></td>
+              <td data-label="Notes">English locale metadata for <code>GigLang.Gig</code>.</td>
+            </tr>
+            <tr>
+              <td>Flatpak / Flathub</td>
+              <td data-label="File"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/org.giglang.Gig.yml" rel="noopener noreferrer"><code>org.giglang.Gig.yml</code></a></td>
+              <td data-label="Checksum"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/SHA256SUMS" rel="noopener noreferrer"><code>SHA256SUMS</code></a></td>
+              <td data-label="Notes">Flatpak manifest for <code>x86_64</code> and <code>aarch64</code>.</td>
+            </tr>
+            <tr>
+              <td>All release files</td>
+              <td data-label="File"><a href="https://github.com/GigLang/gig/releases/download/v0.2.0/SHA256SUMS" rel="noopener noreferrer"><code>SHA256SUMS</code></a></td>
+              <td data-label="Checksum">&mdash;</td>
+              <td data-label="Notes">Consolidated SHA-256 digests for verifying downloaded artifacts.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Verify a download against its sidecar checksum file or the consolidated list:</p>
+      <pre><code class="language-sh"><span class="hl-fn">sha256sum</span> <span class="hl-bi">-c</span> gig-x86_64-linux-0.2.0.tar.xz.sha256
+<span class="hl-fn">sha256sum</span> <span class="hl-bi">-c</span> <span class="hl-bi">--ignore-missing</span> SHA256SUMS</code></pre>
+      <p>On macOS, replace <code>sha256sum</code> with <code>shasum -a 256</code>.</p>
+    </section>
+
     <section id="requirements">
-      <h2>1. What you need</h2>
+      <h2>2. Build requirements</h2>
       <ul>
         <li><strong>Zig 0.17.1</strong> to bootstrap the self-hosted Gig compiler from source.</li>
         <li><strong>Git</strong> to download the source.</li>
@@ -123,7 +308,7 @@
     </section>
 
     <section id="build">
-      <h2>2. Build and test Gig</h2>
+      <h2>3. Build and test from source</h2>
       <p>Since v0.2, the Gig compiler is self-hosted in Gig. Build the bootstrap seed, compile the pure-Gig compiler (<code>gigc</code>), and run the test suite:</p>
       <pre><code class="language-sh"><span class="hl-fn">git</span> clone https://github.com/GigLang/gig.git
 <span class="hl-fn">cd</span> gig
@@ -134,7 +319,7 @@
     </section>
 
     <section id="quickstart">
-      <h2>3. Run your first program</h2>
+      <h2>4. Run your first program</h2>
       <p>
         Save this as <code>hello.gig</code>. Each task adds up half the numbers. <code>freeze</code> keeps the list read-only, and <code>join</code> waits for both sums.
       </p>
@@ -173,7 +358,7 @@
     </section>
 
     <section id="cli">
-      <h2>4. Useful commands</h2>
+      <h2>5. Useful commands</h2>
       <p>Add the full path to <code>zig-out/bin</code> to your <code>PATH</code> to run <code>gig</code> from anywhere.</p>
       <div class="table-wrap">
         <table>
