@@ -23,6 +23,7 @@ Pure, static HTML5, CSS3, and standalone SVG diagrams — zero JavaScript, zero 
   - `gig-0-1.html` — Ownership and structured concurrency in a request handler
   - `gig-0-2.html` — Checked local updates and grouped joins
   - `gig-0-2-0.html` — Gig v0.2.0 release announcement, benchmarks, and downloads
+  - `gig-self-hosted.html` — How the Gig compiler became self-hosted in v0.2.0 (`gigc`)
 - `examples/` — Downloadable source files for the comparisons. Each file combines one column of examples and its entry point in page order.
 - `style.css` — Shared emerald-accented technical stylesheet
 - `logo.svg` — Official Gig F-clef vector emblem

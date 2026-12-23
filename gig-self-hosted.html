@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How the Gig compiler became self-hosted in v0.2.0 — Gig</title>
+  <meta name="description" content="Porting 96,016 lines of compiler code from Zig 0.17.1 to pure Gig 0.2: zero global mutable variables, 16 narrow unsafe blocks, single-owner IRs, and what dogfooding caught.">
+  <meta name="author" content="Dr Maxim Orlovsky, UBIDECO Labs, Institute for Distributed and Cognitive Systems, Switzerland">
+  <meta name="theme-color" content="#16a34a">
+  <link rel="canonical" href="https://gig-lang.org/gig-self-hosted.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-23">
+  <meta property="og:site_name" content="Gig Programming Language">
+  <meta property="og:title" content="How the Gig compiler became self-hosted in v0.2.0 — Gig">
+  <meta property="og:description" content="Porting 96,016 lines of compiler code from Zig 0.17.1 to pure Gig 0.2: zero global mutable variables, 16 narrow unsafe blocks, single-owner IRs, and what dogfooding caught.">
+  <meta property="og:url" content="https://gig-lang.org/gig-self-hosted.html">
+  <meta property="og:image" content="https://gig-lang.org/og/blog.png">
+  <meta property="og:image:secure_url" content="https://gig-lang.org/og/blog.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Release posts for Gig v0.2 and v0.1 from UBIDECO Labs.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How the Gig compiler became self-hosted in v0.2.0 — Gig">
+  <meta name="twitter:description" content="Porting 96,016 lines of compiler code from Zig 0.17.1 to pure Gig 0.2: zero global mutable variables, 16 narrow unsafe blocks, single-owner IRs, and what dogfooding caught.">
+  <meta name="twitter:image" content="https://gig-lang.org/og/blog.png">
+  <meta name="twitter:image:alt" content="Release posts for Gig v0.2 and v0.1 from UBIDECO Labs.">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-brand" href="index.html">
+        <img class="topbar-logo" src="logo.svg" width="34" height="34" alt="">
+        <span class="topbar-title">Gig</span>
+        <span class="topbar-badge">v0.2</span>
+      </a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="source.html">Source</a>
+        <a href="install.html">Install</a>
+        <div class="nav-dropdown">
+          <a href="index.html#comparisons" class="nav-dropdown-trigger">Compare &#9662;</a>
+          <div class="nav-dropdown-menu" aria-label="Language comparisons">
+            <a href="zig-vs-gig.html">Zig vs Gig</a>
+            <a href="rust-vs-gig.html">Rust vs Gig</a>
+            <a href="c-vs-gig.html">C vs Gig</a>
+          </div>
+        </div>
+        <a href="support.html">Sponsor</a>
+        <div class="nav-dropdown">
+          <a href="docs.html" class="nav-dropdown-trigger">Docs &#9662;</a>
+          <div class="nav-dropdown-menu" aria-label="Documentation subsections">
+            <a href="docs.html">Docs Overview</a>
+            <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+            <a href="gig-migration.html">v0.1 &rarr; v0.2 Migration</a>
+            <a href="gig-keywords.html">Gig Keywords</a>
+            <a href="zig-keywords.html">Zig Keywords</a>
+            <a href="gig-vs-zig.html">Architecture</a>
+            <a href="stdlib.html">Stdlib</a>
+            <a href="status.html">Status</a>
+          </div>
+        </div>
+        <a href="blog.html" aria-current="page">Blog</a>
+      </nav>
+      <details class="topbar-menu">
+        <summary class="topbar-menu-btn">Menu</summary>
+        <nav class="topbar-menu-panel" aria-label="Mobile navigation">
+          <a href="index.html">Overview</a>
+          <a href="source.html">Source</a>
+          <a href="install.html">Install</a>
+          <details class="topbar-submenu">
+            <summary>Compare</summary>
+            <div class="topbar-submenu-links">
+              <a href="zig-vs-gig.html">Zig vs Gig</a>
+              <a href="rust-vs-gig.html">Rust vs Gig</a>
+              <a href="c-vs-gig.html">C vs Gig</a>
+            </div>
+          </details>
+          <a href="support.html">Sponsor</a>
+          <details class="topbar-submenu">
+            <summary>Docs</summary>
+            <div class="topbar-submenu-links">
+              <a href="docs.html">Docs Overview</a>
+              <a href="zig-to-gig.html">Zig &rarr; Gig</a>
+              <a href="gig-migration.html">v0.1 &rarr; v0.2 Migration</a>
+              <a href="gig-keywords.html">Gig Keywords</a>
+              <a href="zig-keywords.html">Zig Keywords</a>
+              <a href="gig-vs-zig.html">Architecture</a>
+              <a href="stdlib.html">Stdlib</a>
+              <a href="status.html">Status</a>
+            </div>
+          </details>
+          <a href="blog.html" aria-current="page">Blog</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <section class="doc-banner">
+    <div class="wrap">
+      <h1>How the Gig compiler became self-hosted in v0.2.0</h1>
+      <p class="doc-meta"><a href="blog.html">Blog</a> &middot; <time datetime="2026-12-23">2026-12-23</time> &middot; Dr Maxim Orlovsky &middot; UBIDECO Labs</p>
+      <p class="doc-lead">Can a systems language with no global mutable variables, no <code>&amp;mut</code>, and compile-time affine ownership implement its own compiler? In v0.2.0, we ported <code>gigc</code> to pure Gig and found out.</p>
+    </div>
+  </section>
+
+  <div class="wrap doc-shell">
+    <aside class="doc-sidebar" aria-label="Blog navigation">
+      <div class="sidebar-group">
+        <p class="sidebar-title">In this post</p>
+        <ul class="sidebar-list">
+          <li><a href="#why">The real test</a></li>
+          <li><a href="#architecture">Inside the 76 modules</a></li>
+          <li><a href="#redesign">What changed from Zig</a></li>
+          <li><a href="#unsafe">Where <code>unsafe</code> actually lives</a></li>
+          <li><a href="#dogfooding">What dogfooding caught</a></li>
+          <li><a href="#bootstrap">Bootstrap &amp; current scope</a></li>
+          <li><a href="#try">Build and run <code>gigc</code></a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <p class="sidebar-title">Posts</p>
+        <ul class="sidebar-list">
+          <li><a href="gig-self-hosted.html" aria-current="page">Self-hosted compiler in v0.2</a></li>
+          <li><a href="gig-0-2-0.html">Gig v0.2.0 release</a></li>
+          <li><a href="gig-0-2.html">Local vars in v0.2</a></li>
+          <li><a href="gig-0-1.html">Gig v0.1</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="doc-main">
+      <article class="blog-post">
+        <section id="why">
+          <h2>The real test</h2>
+          <p>
+            Our <a href="gig-0-1.html">v0.1 post</a> ended with a plain caveat: &ldquo;The compiler is still written in Zig.&rdquo; That was honest, but it also left the biggest question about Gig unanswered. Small request handlers and counters can make any ownership model look neat. A compiler is different. It juggles recursive parsers, interned type graphs, source buffers referenced by AST tokens, multi-pass dataflow tables, error recovery, code emission, and binary layout.
+          </p>
+          <p>
+            In <a href="gig-0-2-0.html">Gig v0.2.0</a>, the compiler itself is now written in pure Gig under <code>src/**/*.gig</code> and builds as a standalone binary, <strong><code>gigc</code></strong>. Once <a href="gig-0-2.html">checked local <code>var</code> bindings</a> and Proposal 1 ergonomics landed, porting the compiler stopped being an exercise in plumbing <code>s0</code>/<code>s1</code>/<code>s2</code> temporaries and became a genuine test of Gig&rsquo;s ownership, region, and <code>unsafe</code> rules at scale.
+          </p>
+
+          <div class="status-bar status-bar-4">
+            <div class="status-cell">
+              <p class="status-val">96,016 lines</p>
+              <p class="status-key">76 <code>.gig</code> modules at <code>v0.2.0</code></p>
+            </div>
+            <div class="status-cell">
+              <p class="status-val">0</p>
+              <p class="status-key">Global mutable <code>var</code>s &amp; <code>unsafe fn</code>s</p>
+            </div>
+            <div class="status-cell">
+              <p class="status-val">16</p>
+              <p class="status-key">Narrow <code>unsafe</code> blocks (6 files)</p>
+            </div>
+            <div class="status-cell">
+              <p class="status-val">~10 MB</p>
+              <p class="status-key"><code>gigc</code> vs. ~22 MB stage-0 <code>gig</code></p>
+            </div>
+          </div>
+        </section>
+
+        <section id="architecture">
+          <h2>Inside the 76 modules</h2>
+          <p>
+            <code>gigc</code> implements the full five-stage compilation pipeline end to end: source loading, lexing and parsing, <code>AST &rarr; GIR</code> lowering, semantic analysis to annotated <code>AIR</code>, Gig&rsquo;s compile-time safety verification and ownership lowering, and C11 / native Linux <code>x86_64</code> output via the system C compiler.
+          </p>
+
+          <figure class="diagram-frame">
+            <picture>
+              <source media="(max-width: 680px)" srcset="diagrams/compiler-pipeline-mobile.svg" width="360" height="492">
+              <img src="diagrams/compiler-pipeline.svg" width="960" height="258" alt="Five-stage Gig compiler pipeline: Frontend to GIR, Sema to Annotated AIR, Gig/Check safety verifier, Gig/Lower lowering pass, and native or C11 codegen">
+            </picture>
+            <figcaption>
+              The pure-Gig <code>gigc</code> pipeline at <code>v0.2.0</code>: 76 <code>.gig</code> modules (96,016 lines), zero global mutable <code>var</code>s, zero <code>unsafe fn</code>s, and 16 narrow <code>unsafe</code> expressions confined to six data-representation files.
+            </figcaption>
+          </figure>
+
+          <p>Measured directly at tag <code>v0.2.0</code>, the 76 compiler modules break down across eight layers:</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Layer</th>
+                  <th>Files</th>
+                  <th>Lines</th>
+                  <th>Key modules</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Support</strong></td>
+                  <td class="num" data-label="Files">6</td>
+                  <td class="num" data-label="Lines">2,484</td>
+                  <td data-label="Key modules"><code>support/{source,StringTable,ErrorBundle,big_int,Cache}.gig</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Target, builtin &amp; config</strong></td>
+                  <td class="num" data-label="Files">9</td>
+                  <td class="num" data-label="Lines">5,884</td>
+                  <td data-label="Key modules"><code>target.gig</code>, <code>Builtin.gig</code>, <code>Compilation/Config.gig</code>, <code>print_{targets,env}.gig</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Frontend &amp; formatter</strong></td>
+                  <td class="num" data-label="Files">17</td>
+                  <td class="num" data-label="Lines">37,976</td>
+                  <td data-label="Key modules"><code>tokenizer.gig</code>, <code>Ast.gig</code>, <code>Parse.gig</code>, <code>Ast/Render.gig</code>, <code>Zoir.gig</code>, <code>Gir.gig</code>, <code>AstGen.gig</code>, <code>fmt.gig</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Canonical IR &amp; AIR passes</strong></td>
+                  <td class="num" data-label="Files">10</td>
+                  <td class="num" data-label="Lines">12,527</td>
+                  <td data-label="Key modules"><code>InternPool.gig</code>, <code>Type.gig</code>, <code>Value.gig</code>, <code>Air.gig</code>, <code>Air/{Verify,Liveness,Legalize,print}.gig</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Zcu &amp; Sema</strong></td>
+                  <td class="num" data-label="Files">11</td>
+                  <td class="num" data-label="Lines">8,364</td>
+                  <td data-label="Key modules"><code>Module.gig</code>, <code>Zcu.gig</code>, <code>RangeSet.gig</code>, <code>mutable_value.gig</code>, <code>Sema.gig</code>, <code>Sema/*.gig</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Gig safety &amp; lowering</strong></td>
+                  <td class="num" data-label="Files">2</td>
+                  <td class="num" data-label="Lines">6,706</td>
+                  <td data-label="Key modules"><code>Gig/Check.gig</code> (4,890 lines), <code>Gig/Lower.gig</code> (1,816 lines)</td>
+                </tr>
+                <tr>
+                  <td><strong>Backends, regalloc &amp; link</strong></td>
+                  <td class="num" data-label="Files">18</td>
+                  <td class="num" data-label="Lines">21,115</td>
+                  <td data-label="Key modules"><code>codegen/c*.gig</code>, <code>codegen/x86_64/*.gig</code>, <code>register_manager.gig</code>, <code>link/{C,MappedFile,...}.gig</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Pipeline &amp; CLI</strong></td>
+                  <td class="num" data-label="Files">3</td>
+                  <td class="num" data-label="Lines">960</td>
+                  <td data-label="Key modules"><code>Compilation.gig</code> (478 lines), <code>main.gig</code> (427 lines), <code>compiler.gig</code> (57 lines)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            The top-level driver in <code>src/Compilation.gig</code> is 478 lines long and makes ownership transitions explicit right at the pass boundaries. Instead of letting every pass mutate a shared <code>*Zcu</code> pointer, it splits out the parts it needs, moves each function&rsquo;s <code>Air</code> into <code>GigCheck.checkFunction</code> and then into <code>GigLower.lower</code>, and reassembles <code>Zcu</code> when the loop finishes:
+          </p>
+
+          <pre><code class="language-gig"><span class="hl-cmt">// Run `Gig/Check` (Passes A, B, C, D) and `Gig/Lower` on every analyzed `Air` function!</span>
+<span class="hl-kw">const</span> sh, <span class="hl-kw">const</span> ip, <span class="hl-kw">var</span> raw_fairs = zcu.<span class="hl-fn">takeFuncAirs</span>();
+...
+<span class="hl-kw">const</span> chk = <span class="hl-kw">try</span> GigCheck.<span class="hl-fn">checkFunction</span>(gpa, <span class="hl-kw-gig">move</span> fa.air, &amp;ip, fn_ty);
+...
+<span class="hl-kw">const</span> low_air = <span class="hl-kw">try</span> GigLower.<span class="hl-fn">lower</span>(gpa, <span class="hl-kw-gig">move</span> chk.air, &amp;ip, chk.num_cond_drop_flags);
+<span class="hl-kw">if</span> (opts.verify_air) {
+    AirVerify.<span class="hl-fn">verify</span>(gpa, &amp;low_air, &amp;ip, &amp;tgt) <span class="hl-kw">catch</span> <span class="hl-kw">return</span> error.<span class="hl-type">AirVerificationFailed</span>;
+}
+lowered_fairs = <span class="hl-kw">try</span> lowered_fairs.<span class="hl-fn">append</span>(.{
+    .nav = fa.nav,
+    .file_idx = fa.file_idx,
+    .air = <span class="hl-kw-gig">move</span> low_air,
+});
+...
+zcu = Zcu.<span class="hl-fn">putFuncAirs</span>(<span class="hl-kw-gig">move</span> sh, <span class="hl-kw-gig">move</span> ip, <span class="hl-kw-gig">move</span> lowered_fairs);</code></pre>
+
+          <p>
+            No pass holds a mutable reference to another pass&rsquo;s tables. Notice that <code>&amp;ip</code> stays read-only across the entire verification and lowering loop; neither <code>Gig/Check</code> nor <code>Gig/Lower</code> can mutate the intern pool behind <code>Zcu</code>&rsquo;s back.
+          </p>
+        </section>
+
+        <section id="redesign">
+          <h2>What changed in the port from Zig</h2>
+          <p>
+            Porting a Zig compiler to Gig was not a line-by-line syntax rewrite. Several central data structures in Zig <code>0.17.1</code> depend on patterns Gig forbids: bare unchecked unions, interior pointers, lock-free mutable globals, and linked lists of stack-frame pointers. Removing those assumptions made the pure-Gig design smaller and much easier to verify:
+          </p>
+          <ul>
+            <li><strong>Tagged unions for all three IRs:</strong> Stage-0 Zig stores <code>Ast.Node.Data</code>, <code>Gir.Inst.Data</code>, and <code>Air.Inst.Data</code> as bare unions whose active field is implicit. The Gig ports use explicit tagged unions, turning mismatched payload reads into caught bugs instead of silent memory corruption.</li>
+            <li><strong>Single-owner <code>InternPool</code> with 32-byte <code>PackedKey</code>:</strong> Stage-0&rsquo;s <code>InternPool.zig</code> is a sharded, lock-free arena using atomics. <code>src/InternPool.gig</code> replaces it with a deterministic <code>unique InternPool</code> backed by flat scalar 32-byte <code>PackedKey</code> records (2,065 lines, zero <code>unsafe</code>).</li>
+            <li><strong>No self-referential <code>Zcu.File</code>:</strong> In Zig, <code>Zcu.File</code> stores both the owned source buffer and an <code>Ast</code> holding a slice into that buffer &mdash; an interior pointer hazard when the file list grows. In <code>src/Zcu.gig</code>, parsing and <code>AstGen</code> run inside a tight scope so the borrow ends before <code>SourceBuffer</code> moves into <code>Zcu.files</code>.</li>
+            <li><strong>Index tables instead of stack pointers in <code>AstGen</code>:</strong> Stage-0 threads linked lists of mutable stack-frame <code>*Scope</code> and <code>*GenGir</code> pointers through recursive lowering. <code>src/frontend/AstGen.gig</code> uses flat <code>ArrayList</code> tables indexed by <code>ScopeIndex</code>, <code>BlockIndex</code>, and <code>NamespaceIndex</code> with zero <code>unsafe</code> blocks.</li>
+            <li><strong>Decoupled, deterministic safety passes:</strong> Stage-0&rsquo;s <code>Check.zig</code> and <code>Lower.zig</code> mutated <code>Zcu</code> error queues, interned synthetic pointer types directly into <code>InternPool</code>, and kept 20+ per-branch <code>AutoHashMap</code>s. The Gig versions operate purely on <code>unique Air</code> and immutable <code>&amp;InternPool</code>, storing dataflow state in dense arrays indexed by <code>0..air.instCount()</code> so branch joins and diagnostic ordering are completely deterministic.</li>
+            <li><strong>Value-threaded <code>AirBuilder</code>:</strong> <code>src/Sema.gig</code> replaces a mutable <code>*Sema</code> and arena-pointer block graph with an owned <code>AirBuilder</code> threaded alongside <code>unique Zcu</code>.</li>
+            <li><strong>Buffer-backed <code>MappedFile</code> without <code>mmap</code>:</strong> Upstream <code>src/link/MappedFile.zig</code> relies on <code>mmap</code>, <code>mremap</code>, and <code>fallocate</code> raw pointers. <code>src/link/MappedFile.gig</code> models the same hierarchical node tree over a <code>unique ArrayList(u8)</code> buffer with zero <code>unsafe</code> blocks.</li>
+            <li><strong>Bonus upstream fixes in <code>Disassembler.gig</code>:</strong> While porting the pure-Gig <code>x86_64</code> encoder, encodings table (2,700+ entries indexed at <code>comptime</code>), MIR, and disassembler, we fixed three upstream bugs in <code>Disassembler.zig</code>: <code>REX.R</code> vs. <code>REX.X</code> handling in direct ModR/M, <code>.mri</code>/<code>.mrc</code> third-operand parsing in direct mode, and SSE/SSE2 mandatory prefixes plus vector and system register decoding.</li>
+          </ul>
+          <p>
+            Even the <code>ZIR &rarr; GIR</code> rename landed cleanly across the frontend, printer, linker, and documentation as part of the v0.2 cycle.
+          </p>
+        </section>
+
+        <section id="unsafe">
+          <h2>Where <code>unsafe</code> actually lives</h2>
+          <p>
+            Across all 76 <code>src/**/*.gig</code> files at tag <code>v0.2.0</code>, there are <strong>zero global mutable <code>var</code>s</strong> and <strong>zero <code>unsafe fn</code> declarations</strong>. Entire subsystems &mdash; <code>AstGen</code>, <code>Parse</code>, <code>InternPool</code>, <code>Sema</code>, <code>Zcu</code>, <code>Gig/Check</code>, <code>Gig/Lower</code>, <code>Air/Verify</code>, <code>Air/Legalize</code>, <code>codegen/c</code>, <code>codegen/x86_64</code>, <code>link/C</code>, <code>link/MappedFile</code>, <code>Compilation</code>, and <code>main</code> &mdash; contain zero <code>unsafe</code> blocks.
+          </p>
+          <p>
+            An automated scan of the <code>v0.2.0</code> tag finds exactly <strong>16 narrow <code>unsafe</code> expressions</strong> across 6 files:
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>File</th>
+                  <th>Count</th>
+                  <th>Reason</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>src/frontend/Ast.gig</code></td>
+                  <td class="num" data-label="Count">6</td>
+                  <td data-label="Reason">Borrowing <code>[]T</code> views from <code>u32</code> <code>extra_data</code> words (size/alignment asserted at <code>comptime</code>) and 0&ndash;2 element <code>[]Node.Index</code> views directly from <code>node_data</code></td>
+                </tr>
+                <tr>
+                  <td><code>src/frontend/Gir.gig</code></td>
+                  <td class="num" data-label="Count">3</td>
+                  <td data-label="Reason"><code>u32</code>-word slice reinterpretation for <code>Inst.Ref</code>/<code>Inst.Index</code> and slicing NUL-terminated <code>[:0]u8</code> strings out of <code>string_bytes</code></td>
+                </tr>
+                <tr>
+                  <td><code>src/frontend/Zoir.gig</code></td>
+                  <td class="num" data-label="Count">2</td>
+                  <td data-label="Reason">Reinterpreting struct-literal field-name indices and NUL-terminated strings in <code>string_bytes</code></td>
+                </tr>
+                <tr>
+                  <td><code>src/Air.gig</code></td>
+                  <td class="num" data-label="Count">2</td>
+                  <td data-label="Reason"><code>sliceCastU32</code> over <code>extra</code> words and <code>[][2]Inst.Ref</code> switch-range views</td>
+                </tr>
+                <tr>
+                  <td><code>src/Air/Liveness.gig</code></td>
+                  <td class="num" data-label="Count">1</td>
+                  <td data-label="Reason"><code>sliceCastInstIndex</code> over <code>[]u32</code> death-span words inside <code>extra</code></td>
+                </tr>
+                <tr>
+                  <td><code>src/support/source.gig</code></td>
+                  <td class="num" data-label="Count">2</td>
+                  <td data-label="Reason">Constructing the <code>.unsafe_init</code> <code>SourceBuffer</code> wrapper and returning a NUL-terminated <code>[:0]u8</code> view from <code>sliceZ()</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            This is what a typical one looks like, from <code>src/Air/Liveness.gig</code>:
+          </p>
+          <pre><code class="language-gig"><span class="hl-kw">fn</span> <span class="hl-fn">sliceCastInstIndex</span>(words: []<span class="hl-type">u32</span>) []Air.Inst.Index {
+    <span class="hl-kw">comptime</span> <span class="hl-fn">assert</span>(@<span class="hl-fn">sizeOf</span>(Air.Inst.Index) == @<span class="hl-fn">sizeOf</span>(<span class="hl-type">u32</span>) and @<span class="hl-fn">alignOf</span>(Air.Inst.Index) == @<span class="hl-fn">alignOf</span>(<span class="hl-type">u32</span>));
+    <span class="hl-kw">if</span> (words.len == <span class="hl-lit">0</span>) <span class="hl-kw">return</span> &amp;.{};
+    <span class="hl-kw">return</span> <span class="hl-kw-gig">unsafe</span> blk: {
+        <span class="hl-kw">const</span> p: [*]<span class="hl-kw-gig">raw</span> <span class="hl-kw">const</span> Air.Inst.Index = <span class="hl-bi">@ptrCast</span>(words.ptr);
+        <span class="hl-kw">break</span> :blk p[<span class="hl-lit">0</span>..words.len];
+    };
+}</code></pre>
+          <p>
+            Every single one of the 16 blocks is a few lines long, enforces identical size and alignment at compile time where casting words, and keeps raw pointers completely out of the compiler&rsquo;s control flow and semantic logic.
+          </p>
+        </section>
+
+        <section id="dogfooding">
+          <h2>What dogfooding caught</h2>
+          <p>
+            The best reason to write a compiler in its own language is that real code immediately exposes awkward rules and subtle bugs that synthetic tests miss. Porting <code>gigc</code> caught several:
+          </p>
+          <ul>
+            <li>
+              <strong>A real Stage-0 premature-drop bug on <code>(&amp;s).opt_unique_field.?</code>:</strong> When reading <code>zcu.getFile(idx).gir.?</code> where <code>gir</code> has type <code>?unique Gir</code>, the Stage-0 Zig compiler copied the inner <code>unique Gir</code> onto a temporary and ran <code>Gir.deinit()</code> at the end of the statement &mdash; freeing heap buffers that <code>Zcu</code> still owned. Adding a tiny borrow accessor in <code>src/Zcu.gig</code> fixed it cleanly without touching ownership:
+              <pre><code class="language-gig"><span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-fn">girRef</span>(f: &amp;File) ?&amp;Gir {
+    <span class="hl-kw">if</span> (f.gir) |*g| <span class="hl-kw">return</span> g;
+    <span class="hl-kw">return</span> <span class="hl-kw">null</span>;
+}</code></pre>
+            </li>
+            <li><strong>Region inference on the checker itself:</strong> Compiling <code>Gig/Check.gig</code> forced us to live with the exact lifetime-intersection rules that <code>Check.gig</code> implements. Because <code>ArrayList.clone()</code> carries <code>region(self)</code>, cloning tables from a borrowed <code>&amp;PathState</code> tied the new state to the borrowed input until we added explicit <code>region(gpa)</code> helpers and annotated state-threading functions with <code>region(c_in, state_in)</code>.</li>
+            <li><strong>Module encapsulation for <code>with</code>:</strong> Writing <code>with(move zcu, .{ .ip = move ip })</code> from inside <code>Sema.gig</code> was rejected because <code>Zcu</code> is declared in another module and contains raw-pointer-backed lists. Rather than reaching for <code>unsafe</code>, <code>Zcu.gig</code> exposes <code>takeIp()</code> and <code>ZcuShell.putIp()</code> &mdash; keeping module boundaries honest.</li>
+            <li><strong><code>std.meta.needsDrop</code> comptime branch quota:</strong> Checking <code>needsDrop</code> on a deeply nested 33-variant <code>InternPool.Key</code> union blew past the default 1,000 backwards-branch comptime limit. Packing keys into a flat scalar <code>PackedKey</code> struct shrank that check to 7 scalar fields and simplified storage at the same time.</li>
+            <li><strong>Whole-value <code>deinit</code> vs. composite drops:</strong> Defining a custom <code>pub fn deinit</code> on a struct prevents moving individual <code>unique</code> fields out of it. Omitting <code>deinit</code> on composite structs such as <code>InternPool</code>, <code>ErrorBundle.Wip</code>, and <code>CheckResult</code> let the compiler synthesize recursive field drops while preserving field-level moves like <code>GigLower.lower(gpa, move chk.air, ...)</code>.</li>
+            <li><strong>Keyword friction on legacy Zig names:</strong> Upstream compiler code loves locals named <code>scope</code> and <code>raw</code>. Both are keywords in Gig 0.2, so the port renamed them (<code>sc_idx</code>, <code>raw_str</code>) or escaped them (<code>@"scope"</code>, <code>@"raw"</code>) &mdash; a useful sanity check on how disruptive Gig&rsquo;s 12 keywords feel across 96k lines of systems code.</li>
+            <li><strong>Borrow checker catching a latent interior pointer:</strong> Moving <code>sb: unique SourceBuffer</code> into <code>Zcu.File</code> while <code>tree: unique Ast</code> was still alive in the same scope failed immediately with a live-borrow error, forcing the clean non-self-referential layout in <code>Zcu.gig</code>.</li>
+          </ul>
+        </section>
+
+        <section id="bootstrap">
+          <h2>Bootstrap and current scope</h2>
+          <p>
+            To keep expectations accurate for a pre-1.0 release, here is what &ldquo;self-hosted&rdquo; does and does not mean in <code>v0.2.0</code>:
+          </p>
+          <ul>
+            <li><strong>Stage-0 remains the bootstrap seed:</strong> <code>zig build gigc -Dno-lib</code> compiles <code>src/main.gig</code> using the Stage-0 Zig <code>0.17.1</code> compiler (<code>zig-out/bin/gig</code>), which stays in tree for bootstrapping and for targets where <code>gigc</code> is not yet bundled. On Linux <code>x86_64</code>, the release archive and <code>amd64</code> <code>.deb</code> ship both <code>gig</code> and <code>gigc</code> (in the local <code>v0.2.0</code> archive, <code>gigc</code> is ~10 MB vs. ~22 MB for <code>gig</code>).</li>
+            <li><strong>Supported CLI commands in <code>gigc</code>:</strong> <code>build-exe</code>, <code>build-obj</code>, <code>build-lib</code>, <code>run</code>, <code>test</code>, <code>fmt</code>, <code>ast-check</code>, <code>targets</code>, <code>env</code>, and <code>version</code>, with automatic standard-library discovery via <code>GIG_LIB_DIR</code>, <code>ZIG_LIB_DIR</code>, <code>./lib</code>, or paths relative to <code>/proc/self/exe</code>.</li>
+            <li><strong>Active backend in <code>gigc</code>:</strong> <code>Compilation.gig</code> drives the full frontend, safety verifier, and lowerer through the portable ISO C11 backend (<code>-ofmt=c</code>) and invokes the system <code>cc</code> for native Linux <code>x86_64</code> executables, objects, shared libraries, and test runners. The pure-Gig <code>x86_64</code> instruction encoder, disassembler, MIR, and register manager are ported as well, ready to wire in.</li>
+            <li><strong>Out of scope by design in v0.2.0:</strong> Non-Linux linker backends (<code>MachO</code>, <code>COFF</code>, <code>mingw</code>), LLVM/Clang C++ bindings, WebAssembly, and <code>gig build</code> / <code>init</code> / <code>fetch</code> (awaiting the pure-Gig build runner <code>Maker.gig</code>).</li>
+          </ul>
+          <aside class="support-box" aria-label="Note on verification scope">
+            <p>
+              <strong>Note:</strong> <code>v0.2.0</code> achieves a complete pure-Gig compiler implementation built and tested by Stage-0 <code>gig</code> under <code>-Werror</code>. It is tested via <code>zig build test-compiler-gig -Dno-lib</code> (formatting checks across all 76 files plus full-stack end-to-end compilation tests in <code>src/Compilation.gig</code>).
+            </p>
+          </aside>
+        </section>
+
+        <section id="try">
+          <h2>Build and run <code>gigc</code></h2>
+          <p>
+            From a checkout of <a href="https://github.com/GigLang/gig"><code>github.com/GigLang/gig</code></a>, you can build Stage-0 <code>gig</code>, compile the pure-Gig <code>gigc</code> binary, run its formatting and end-to-end test suite, and invoke it directly:
+          </p>
+          <pre><code class="language-sh"><span class="hl-cmt"># Build Stage-0 gig (`zig-out/bin/gig`) and pure-Gig gigc (`zig-out/bin/gigc`):</span>
+<span class="hl-fn">zig</span> build <span class="hl-bi">-Dno-lib</span> <span class="hl-bi">-j64</span>
+<span class="hl-fn">zig</span> build gigc <span class="hl-bi">-Dno-lib</span> <span class="hl-bi">-j64</span>
+
+<span class="hl-cmt"># Format-check all 76 `src/**/*.gig` modules and run compiler E2E tests:</span>
+<span class="hl-fn">zig</span> build test-compiler-gig <span class="hl-bi">-Dno-lib</span> <span class="hl-bi">-j64</span>
+
+<span class="hl-cmt"># Run `gigc` directly:</span>
+<span class="hl-fn">./zig-out/bin/gigc</span> version
+<span class="hl-fn">./zig-out/bin/gigc</span> run hello.gig
+<span class="hl-fn">./zig-out/bin/gigc</span> test hello.gig
+<span class="hl-fn">./zig-out/bin/gigc</span> build-exe <span class="hl-bi">-O</span> ReleaseFast <span class="hl-bi">-femit-bin=hello</span> hello.gig
+<span class="hl-fn">./zig-out/bin/gigc</span> build-exe <span class="hl-bi">-ofmt=c</span> <span class="hl-bi">-femit-bin=hello.c</span> hello.gig</code></pre>
+          <p>
+            On Linux <code>x86_64</code>, you can also grab prebuilt <code>gigc</code> inside the archive or <code>amd64</code> <code>.deb</code> on the <a href="install.html#downloads">Install page</a>. Next up are wiring the remaining pure-Gig toolchain pieces (<code>Maker.gig</code> for <code>gig build</code>), expanding <code>lib/std</code>, and tightening native codegen and async OS I/O &mdash; see the <a href="status.html">Language Status</a> page and the <a href="gig-0-2-0.html">v0.2.0 release notes</a> for the full picture.
+          </p>
+        </section>
+      </article>
+
+      <nav class="page-pager" aria-label="More blog posts">
+        <a href="blog.html">&larr; All posts</a>
+        <a href="gig-0-2-0.html">Gig v0.2.0 release &rarr;</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="logo.svg" width="28" height="28" alt="">
+          <span>Gig Programming Language</span>
+        </div>
+        <p>
+          Memory-safe systems programming with structured concurrency. MIT License.
+        </p>
+        <p>
+          No JavaScript, animations, cookies or trackers.
+        </p>
+      </div>
+
+      <div>
+        <p class="footer-heading">Explore Gig</p>
+        <ul class="footer-links">
+          <li><a href="install.html">Install</a></li>
+          <li><a href="docs.html">Documentation</a> &middot; <a href="gig-migration.html">v0.1 &rarr; v0.2</a></li>
+          <li><a href="source.html">Source</a></li>
+          <li><a href="support.html">Support &amp; Sponsors</a></li>
+          <li><a href="blog.html">Blog</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-heading">About Gig</p>
+        <p>
+          Created by <strong>Dr Maxim Orlovsky</strong>.<br>
+          &copy; 2026 <a href="https://ubideco.org">UBIDECO Labs</a>, Institute for Distributed and Cognitive Systems, Switzerland.
+        </p>
+        <p>
+          <a href="https://github.com/GigLang/gig">github.com/GigLang/gig</a> &middot;
+          <a href="https://x.com/Gig_Lang">@Gig_Lang on X</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

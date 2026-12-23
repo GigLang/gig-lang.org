@@ -115,6 +115,7 @@
       <div class="sidebar-group">
         <p class="sidebar-title">Releases</p>
         <ul class="sidebar-list">
+          <li><a href="gig-self-hosted.html">Self-hosted compiler in v0.2</a></li>
           <li><a href="gig-0-2-0.html">Gig v0.2.0 release</a></li>
           <li><a href="gig-0-2.html">Local vars in v0.2</a></li>
           <li><a href="gig-0-1.html">Gig v0.1</a></li>
@@ -123,6 +124,17 @@
     </aside>
 
     <main class="doc-main">
+      <article id="gig-self-hosted" class="blog-post">
+        <p class="blog-meta">
+          <time class="blog-date" datetime="2026-12-23">2026-12-23</time>
+          <span>Dr Maxim Orlovsky</span>
+          <span>Deep Dive &middot; v0.2.0</span>
+        </p>
+        <h2><a href="gig-self-hosted.html">How the Gig compiler became self-hosted in v0.2.0</a></h2>
+        <p>Porting 96,016 lines of compiler code from Zig <code>0.17.1</code> to pure Gig 0.2: zero global mutable <code>var</code>s, zero <code>unsafe fn</code>s, 16 narrow <code>unsafe</code> expressions, single-owner IRs, and what dogfooding caught.</p>
+        <a href="gig-self-hosted.html">Read the self-hosting post &rarr;</a>
+      </article>
+
       <article id="gig-0-2-0" class="blog-post">
         <p class="blog-meta">
           <time class="blog-date" datetime="2026-12-23">2026-12-23</time>
